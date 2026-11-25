@@ -10176,6 +10176,19 @@
       "settingSaved": "A runtime beállítás elmentve.",
       "storefrontOverridesLabel": "Storefront-felülírások (JSON)",
       "storefrontOverridesHelp": "Nagybetűs, hárombetűs storefront-kódokhoz rendelj true vagy false értéket. Üres objektummal mindenhol a globális kapcsoló érvényesül. A támogatott országkódokat a Core ellenőrzi; ez önmagában nem kapcsolja be az AreYouIn szekciót.",
+      "plusLock": {
+        "title": "Az élő és közelgő eseményekhez PLUS kell",
+        "copy": "Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit. A PLUS tagok mindent látnak.",
+        "defaultLabel": "Alapérték minden storefrontra",
+        "overridesLabel": "Storefrontonkénti felülírások",
+        "on": "Be",
+        "off": "Ki",
+        "summaryDefault": "Alapértelmezés: {value}",
+        "summaryOverrides": "Storefront-felülírások: {values}",
+        "summaryNoOverrides": "Nincs storefront-felülírás: minden storefront az alapértéket követi.",
+        "unreadable": "A Core olyan formában küldte ezt a kapcsolót, amelyet ez a konzol nem tud olvasni, ezért az állapotát nem mutatjuk. Töltsd újra az oldalt; ha így marad, ellenőrizd a Core kiadását.",
+        "overridesInvalid": "Adj meg egy JSON-objektumot, amely nagybetűs, hárombetűs storefront-kódokhoz true vagy false értéket rendel."
+      },
       "runtimeHelp": {
         "button": "? Súgó",
         "eyebrow": "AreYouIn üzemeltetési útmutató",
@@ -10244,6 +10257,10 @@
           "eventSuggestion": {
             "title": "A tagok eseményjavaslatai",
             "copy": "A kapcsoló, a korlátok, a figyelmeztetési szabály és a hozzájárulás verziója ahhoz a csatornához, amelyen a tagok nyilvános eseményeket javasolnak. A javaslatból ugyanaz az MI készít vázlatot, és ember ellenőrzi; amíg a javaslatkapcsoló ki van kapcsolva, itt semmi nem lép érvénybe."
+          },
+          "plusLock": {
+            "title": "PLUS-zár az élő és közelgő eseményekre",
+            "copy": "Teljes egészében látják-e a PLUS nélküli tagok az élő és közelgő eseményeket, alapértelmezésben és storefrontonként. A szervezés ingyenes marad, és a Core biztonságosan olvassa a kapcsolót: csak a tárolt true érték kapcsolja be."
           }
         },
         "settings": {
@@ -10540,6 +10557,18 @@
             "purpose": "Engedélyezi, hogy a Core magától publikálja egy tag javaslatát, ha minden automatikus ellenőrzés teljesül. Alapértéke KI; csak a pontosan true logikai érték kapcsolja be.",
             "effect": "BE állapotban csak akkor publikál javaslatot, ha az egyetlen eseményére a teljes engedélyezési lista teljesül, semmi nem utal duplikátumra, senki nem ellenőrzi éppen, nem felülvizsgálat, és a beküldőnek nincs figyelmeztetése. Az ilyen esemény a bizonyítékai szerinti szintet kapja, és a négy adminisztrátori megerősítés egyikét sem.",
             "caution": "Bekapcsolva olyan események is eljutnak a tagokhoz, amelyeket ember nem ellenőrzött. Hagyd kikapcsolva, hacsak a tulajdonos másként nem döntött; három tagi bejelentés az ilyen eseményt is visszahúzza, mint bármelyiket."
+          },
+          "dates_plus_lock_live_events": {
+            "title": "Az élő és közelgő eseményekhez PLUS kell",
+            "purpose": "Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit. A PLUS tagok mindent látnak. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
+            "effect": "Ahol egy storefrontnak saját felülírása van, ott az dönt az alapérték helyett. A listák darabszámai nem változnak, a zár csak az eseménysorokra vonatkozik. Egy megosztott eseménylink továbbra is megnyitja azt az egy eseményt.",
+            "caution": "Csak azután kapcsold be, hogy kint van a zárat elmagyarázó alkalmazásverzió (kiadási sorrend: Core, Webadmin, majd az iOS-alkalmazás). Kikapcsolva egyszerre minden feloldódik; az eseményadatok egyik irányban sem változnak."
+          },
+          "dates_plus_lock_live_events_overrides": {
+            "title": "PLUS-zár storefrontonként",
+            "purpose": "Nagybetűs, hárombetűs storefront-kódonként felülírja a PLUS-zárat, például hogy csak az Egyesült Államokban legyen bekapcsolva.",
+            "effect": "A hiányzó kód az alapértelmezett kapcsolót követi; üres objektum minden felülírást eltávolít. Az érvénytelen felülírások úgy számítanak, mintha nem lenne felülírás.",
+            "caution": "Az értékek JSON-logikai értékek legyenek, ne szövegek. A külső események kapcsolójával ellentétben ehhez a sorhoz a Core nem ad vissza storefrontonkénti eredményt: a kártya összefoglalóját olvasd az alapértékről és a felülírásokról."
           }
         }
       },

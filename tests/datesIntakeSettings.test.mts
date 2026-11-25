@@ -8,6 +8,7 @@ import {
 import { DATES_RUNTIME_HELP_GROUPS, DATES_RUNTIME_HELP_KEYS } from "../lib/datesRuntimeHelp.ts";
 import { DATES_AI_PROVIDERS } from "../lib/datesIntakeAdmin.ts";
 import { LEADERBOARD_SETTING_KEYS, isLeaderboardSettingKey } from "../lib/datesSuggestionLeaderboard.ts";
+import { PLUS_LOCK_SETTING_KEYS } from "../lib/datesPlusLock.ts";
 
 // T-865 P2a / P2b: the intake settings of the Dates configuration read. Core serves them only to a request that
 // carries the Admin intake contract selector (D-143): the genuine body is `admin-configuration.json` of the intake
@@ -146,19 +147,28 @@ test("the intake settings have their own help group and full help in both langua
   const suggestion = DATES_RUNTIME_HELP_GROUPS.find((item) => item.id === "eventSuggestion");
   assert.ok(suggestion);
   assert.deepEqual([...suggestion.settingKeys], SUGGESTION.map(([key]) => key));
-  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-17), [...INTAKE, ...SUGGESTION].map(([key]) => key));
+  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-19, -2), [...INTAKE, ...SUGGESTION].map(([key]) => key));
+  // D-154 (T-941): the PLUS lock's two rows close the help, in the order Core serves them.
+  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-2), [...PLUS_LOCK_SETTING_KEYS]);
   // Every setting the generic list shows is documented: nothing falls into the "undocumented" list of the help dialog.
   // (Not rows of that list: the section switch, and the leaderboard's four, whose help is their card's and the page's.)
   const served = (fixture("configuration").settings as Array<{ key: string }>).map((row) => row.key).filter((key) => key !== "dates_enabled" && !isLeaderboardSettingKey(key));
   assert.equal(served.length, 49);
   assert.deepEqual(served.filter((key) => !(DATES_RUNTIME_HELP_KEYS as string[]).includes(key)), []);
+  // With the PLUS lock console selector as well, Core appends the switch's two rows after the leaderboard's
+  // (team/handoffs/areyouin-plus-lock-contract.md section 8; no Core capture is pinned yet): 51, all documented.
+  const withPlusLock = [...served, ...PLUS_LOCK_SETTING_KEYS];
+  assert.equal(withPlusLock.length, 51);
+  assert.deepEqual(withPlusLock.filter((key) => !(DATES_RUNTIME_HELP_KEYS as string[]).includes(key)), []);
   for (const locale of ["en", "hu"]) {
     const configuration = JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")).datesAdmin.configuration;
     assert.ok(configuration.runtimeHelp.groups.eventIntake.title.length > 10 && configuration.runtimeHelp.groups.eventIntake.copy.length > 80);
     assert.ok(configuration.runtimeHelp.groups.eventSuggestion.title.length > 10 && configuration.runtimeHelp.groups.eventSuggestion.copy.length > 80);
     for (const key of ["dates_external_suggestions_enabled", "dates_external_autopublish_enabled"])
       assert.match(configuration.runtimeHelp.settings[key].purpose, locale === "en" ? /default is OFF/ : /Alapértéke KI/, key);
-    for (const [key] of [...INTAKE, ...SUGGESTION]) for (const field of ["title", "purpose", "effect", "caution"])
+    assert.ok(configuration.runtimeHelp.groups.plusLock.title.length > 10 && configuration.runtimeHelp.groups.plusLock.copy.length > 80);
+    assert.match(configuration.runtimeHelp.settings.dates_plus_lock_live_events.purpose, locale === "en" ? /default is OFF/ : /Alapértéke KI/);
+    for (const [key] of [...INTAKE, ...SUGGESTION, ...PLUS_LOCK_SETTING_KEYS.map((key) => [key])]) for (const field of ["title", "purpose", "effect", "caution"])
       assert.ok(configuration.runtimeHelp.settings[key][field].length > (field === "title" ? 8 : 40), `${locale}.${key}.${field}`);
     for (const key of ["unknownTypeLabel", "unknownTypeHelp", "stringLabel", "stringHelp", "modelIdHelp", "modelIdInvalid", "orderedListLabel", "orderedListUp",
       "orderedListDown", "orderedListRemove", "orderedListAdd", "orderedListHelp", "stringListLabel", "stringListHelp", "ticketDomainsHelp"]) assert.ok(configuration[key], `${locale}.${key}`);

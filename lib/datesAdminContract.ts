@@ -110,6 +110,24 @@ export function datesExternalAdminContractParams(action: string): Record<string,
 }
 
 /**
+ * D-154 (T-941): the PLUS lock console selector. Core serves the two rows of the
+ * "Live and upcoming events need PLUS" switch (`dates_plus_lock_live_events` and
+ * its storefront overrides) in the configuration read, and lets them be saved,
+ * ONLY for a request that carries BOTH the intake selector above and this one
+ * (team/handoffs/areyouin-plus-lock-contract.md, section 8). Without it the read is
+ * byte-identical to the intake console's. A Core from before the lock reads named
+ * parameters only and ignores it, so it is sent on the configuration read and save
+ * only, and only beside the intake selector, without which it asks for nothing.
+ */
+const DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR: DatesAdminContractSelector = { parameter: "dates_plus_lock_admin_contract_version", value: 1 };
+export const DATES_ADMIN_PLUS_LOCK_ROUTES: readonly string[] = ["dates_configuration", "dates_configuration_save"];
+export function datesAdminPlusLockContractParams(action: string, selector: DatesAdminContractSelector | null = DATES_ADMIN_INTAKE_CONTRACT_SELECTOR):
+  Record<string, number | string> {
+  return selector !== null && DATES_ADMIN_PLUS_LOCK_ROUTES.includes(action)
+    ? { [DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR.parameter]: DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR.value } : {};
+}
+
+/**
  * The parameters the generic bridge hands to Core, with the selectors written
  * LAST into the same object: whatever the browser's body carried under those
  * names is overwritten, and the object keeps the null prototype
@@ -118,7 +136,7 @@ export function datesExternalAdminContractParams(action: string): Record<string,
 export function withDatesAdminContract(action: string, params: Record<string, unknown>,
   selector: DatesAdminContractSelector | null = DATES_ADMIN_INTAKE_CONTRACT_SELECTOR): Record<string, unknown> {
   for (const [key, value] of Object.entries({ ...datesAdminContractParams(action, selector), ...datesAdminCommandContractParams(action), ...datesAdminResearchContractParams(action, params),
-    ...datesExternalAdminContractParams(action) })) params[key] = value;
+    ...datesExternalAdminContractParams(action), ...datesAdminPlusLockContractParams(action, selector) })) params[key] = value;
   if (action === "dates_event_icons" || action === "dates_event_icons_save") params.dates_event_icon_contract_version = 2;
   if (["dates_activity_detail", "dates_moderation_evidence", "dates_moderation_resolve"].includes(action)) params.dates_event_media_contract_version = 1;
   return params;

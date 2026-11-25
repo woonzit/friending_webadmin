@@ -9,6 +9,7 @@ import {
   datesReasonDeactivateReceipt, datesSettingSaveReceipt,
 } from "../lib/datesCommandReceipts.ts";
 import { DATES_RECEIPT_CHECKS_PENDING, datesCommandOutcome, datesExternalRefusal } from "../lib/datesExternalAdmin.ts";
+import { isPlusLockSettingKey, plusLockSaveValue } from "../lib/datesPlusLock.ts";
 import {
   DatesCaseReadFence, datesConsoleCommandReceipt, datesLegalHoldCommandReceipt, datesLegalHoldReceipt, datesTrailEvidenceCommandReceipt, datesTrailEvidenceReceipt,
   isDatesConsoleCommand,
@@ -746,7 +747,7 @@ test("configuration saves: a lost reply is an unknown outcome; creating a reason
       const errors: unknown[] = [], unknown: Array<string | null> = [], problems: string[] = [], sent: Array<Record<string, unknown>> = []; let saved = 0;
       const context: any = { exports: {}, editable: true, reason: "Raised after the pilot.", busy: false, value: "12", items: [], setting: { key, type: "integer", revision },
         DATES_AI_MODEL_SETTING_KEYS: [], datesModelIdValid: () => true, datesStringListProblem: () => null, configurationInputValue: (_type: string, value: string) => Number(value),
-        DATES_CONSENT_VERSION_SETTING: "dates_event_suggestion_consent_version",
+        DATES_CONSENT_VERSION_SETTING: "dates_event_suggestion_consent_version", isPlusLockSettingKey, plusLockSaveValue,
         datesCommandOutcome, datesSettingSaveReceipt, createAdminIdempotencyKey, t: translator(""), setProblem: (text: string) => { if (text !== "") problems.push(text); }, setBusy: () => {},
         adminCall: async (_action: string, body: Record<string, unknown>) => { sent.push(plain(body)); return reply; },
         onError: (error: unknown) => errors.push(error), onUnknown: (error: string | null) => unknown.push(error), onSaved: async () => { saved++; } };
@@ -790,7 +791,8 @@ test("configuration saves: a lost reply is an unknown outcome; creating a reason
   assert.equal(intake("admin-configuration-save-consent-text-missing-denied").error, "dates-configuration-value-invalid");
   for (const check of ["datesSettingSaveReceipt", "datesActivityTypeSaveReceipt", "datesReasonDeactivateReceipt"])
     assert.ok(configuration.includes(`datesCommandOutcome(response, ${check}(response, request), "fresh")`), check);
-  assert.equal((configuration.match(/onError=\{failure\} onUnknown=\{unknown\}/g) ?? []).length, 4, "every editor reports an unknown outcome");
+  // Five places an editor is drawn: the generic setting list, the PLUS lock card (D-154), activity types, the new reason and each reason.
+  assert.equal((configuration.match(/onError=\{failure\} onUnknown=\{unknown\}/g) ?? []).length, 5, "every editor reports an unknown outcome");
   assert.match(configuration, /function unknown\(error: string \| null\) \{\s+setFeedback\(\{ tone: "error", text: commandOutcome\(error === null \? "unknown" : "unknownAnswered", \{ error: error \?\? "" \}\) \}\);\s+\}/);
   assert.doesNotMatch(configuration, /"kept"/);
 });

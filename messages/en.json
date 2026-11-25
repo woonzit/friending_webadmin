@@ -10176,6 +10176,19 @@
       "settingSaved": "The runtime setting was saved.",
       "storefrontOverridesLabel": "Storefront overrides (JSON)",
       "storefrontOverridesHelp": "Map uppercase three-letter storefront codes to true or false. Use an empty object to inherit the global switch everywhere. Core validates the supported country codes; this never enables the AreYouIn section itself.",
+      "plusLock": {
+        "title": "Live and upcoming events need PLUS",
+        "copy": "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything.",
+        "defaultLabel": "Default for every storefront",
+        "overridesLabel": "Per-storefront overrides",
+        "on": "On",
+        "off": "Off",
+        "summaryDefault": "By default: {value}",
+        "summaryOverrides": "Storefront overrides: {values}",
+        "summaryNoOverrides": "No storefront overrides: every storefront follows the default.",
+        "unreadable": "Core sent this switch in a shape this console cannot read, so its state is not shown. Reload the page; if it stays, check the Core release.",
+        "overridesInvalid": "Enter a JSON object that maps uppercase three-letter storefront codes to true or false."
+      },
       "runtimeHelp": {
         "button": "? Help",
         "eyebrow": "AreYouIn operations guide",
@@ -10244,6 +10257,10 @@
           "eventSuggestion": {
             "title": "Members' event suggestions",
             "copy": "The switch, the limits, the strike rule and the consent version of the channel through which members suggest public events. A suggestion is drafted by the same AI and reviewed by a person; nothing here takes effect while the suggestion switch is off."
+          },
+          "plusLock": {
+            "title": "PLUS lock for live and upcoming events",
+            "copy": "Whether members without PLUS see live and upcoming events in full, by default and per storefront. Hosting stays free, and Core reads the switch fail-closed: only a stored true turns it on."
           }
         },
         "settings": {
@@ -10540,6 +10557,18 @@
             "purpose": "Lets Core publish a member's suggestion by itself when every automatic check holds. Its default is OFF; only the exact stored boolean true turns it on.",
             "effect": "ON publishes a suggestion only when the whole allow-list holds for its single event, nothing suggests a duplicate, nobody is reviewing it, it is not a second look and its submitter has no strike. Such an event carries the tier its evidence supports and none of the four administrator confirmations.",
             "caution": "With this on, events reach members that no person has checked. Leave it off unless the owner has decided otherwise; three member reports pull such an event back like any other."
+          },
+          "dates_plus_lock_live_events": {
+            "title": "Live and upcoming events need PLUS",
+            "purpose": "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything. Its default is OFF; only the exact stored boolean true turns it on.",
+            "effect": "Where a storefront has its own override, that override decides instead of this default. The counts in lists stay as they are; only the event rows follow the lock. A shared event link still opens that one event.",
+            "caution": "Turn it on only after the app build that explains the lock is out (release order: Core, Webadmin, then the iOS app). Turning it off unlocks everything at once; no event data changes either way."
+          },
+          "dates_plus_lock_live_events_overrides": {
+            "title": "PLUS lock by storefront",
+            "purpose": "Overrides the PLUS lock for individual uppercase three-letter storefront codes, for example to turn it on in the United States only.",
+            "effect": "A missing code follows the default switch; an empty object removes every override. Overrides that do not validate count as no override.",
+            "caution": "Values must be JSON booleans, not strings. Unlike the external-event switch, Core returns no per-storefront result for this row: read the card's summary of the default and the overrides."
           }
         }
       },

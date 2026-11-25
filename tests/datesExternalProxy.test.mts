@@ -217,7 +217,8 @@ test("a leaderboard setting is forwarded only in its closed value; every other D
   for (const command of [{ ...base, key: "dates_suggestion_leaderboard_scope_overrides", value: '{"HUN":"city"}' }, { ...base, key: "dates_suggestion_leaderboard_enabled_overrides", value: '{"HUN":true}' },
     { ...base, key: "dates_suggestion_leaderboard_enabled", value: true }, { ...base, key: "dates_suggestion_leaderboard_scope", value: "city" }]) {
     assert.equal((await h.send("dates_configuration_save", command)).status, 200);
-    assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { ...command, admin_email: email, dates_event_intake_admin_contract_version: 1 });
+    assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { ...command, admin_email: email, dates_event_intake_admin_contract_version: 1,
+      dates_plus_lock_admin_contract_version: 1 });
   }
   // The generic editor's save of another setting is not this check's business.
   const generic = { key: "dates_report_sla_hours", value: 12, expected_revision: 1, reason: "SLA", idempotency_key: "dates-configuration-save:1" };
@@ -229,6 +230,21 @@ test("a leaderboard setting is forwarded only in its closed value; every other D
     assert.deepEqual(await h.send("dates_configuration_save", body), { status: 400, body: { success: false, status_code: 400, error: "invalid-input" } });
   }
   assert.deepEqual(h.state.calls.slice(forwarded).map((call) => call.action), Array(6).fill("admin_me"));
+});
+
+test("D-154: the configuration read and save carry the PLUS lock console selector beside the intake one, set by the server; no other route does", async () => {
+  const h = harness();
+  // The browser's own value under either name does not survive: the server writes both last.
+  assert.equal((await h.send("dates_configuration", { dates_plus_lock_admin_contract_version: 0, dates_event_intake_admin_contract_version: 7 })).status, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { admin_email: email, dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 1 });
+  for (const command of [{ key: "dates_plus_lock_live_events", value: true, expected_revision: 0, reason: "PLUS lock for the US launch", idempotency_key: "dates-configuration-save:00000001" },
+    { key: "dates_plus_lock_live_events_overrides", value: '{"HUN":false,"USA":true}', expected_revision: 2, reason: "US only", idempotency_key: "dates-configuration-save:00000002" }]) {
+    assert.equal((await h.send("dates_configuration_save", { ...command, dates_plus_lock_admin_contract_version: 2 })).status, 200);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { ...command, admin_email: email, dates_event_intake_admin_contract_version: 1,
+      dates_plus_lock_admin_contract_version: 1 });
+  }
+  assert.equal((await h.send("dates_external_pins", {})).status, 200);
+  assert.equal(Object.hasOwn(h.state.calls.at(-1)!.body, "dates_plus_lock_admin_contract_version"), false);
 });
 
 test("D-149: the re-research and corrections routes forward only their closed shapes, with the v2 selector and the right capability", async () => {

@@ -90,6 +90,14 @@ export const DATES_RUNTIME_HELP_GROUPS = [
       "dates_external_autopublish_enabled",
     ],
   },
+  {
+    // D-154 (T-941): live and upcoming events need PLUS. Edited in its own card (lib/datesPlusLock.ts).
+    id: "plusLock",
+    settingKeys: [
+      "dates_plus_lock_live_events",
+      "dates_plus_lock_live_events_overrides",
+    ],
+  },
 ] as const;
 
 export const DATES_RUNTIME_HELP_KEYS = DATES_RUNTIME_HELP_GROUPS.flatMap(

@@ -41,6 +41,7 @@ import {
   datesLiveRetentionUnset,
 } from "@/lib/datesRuntimeHelp";
 import { isLeaderboardSettingKey, leaderboardSettings, type LeaderboardRead } from "@/lib/datesSuggestionLeaderboard";
+import { isPlusLockSettingKey, plusLockSaveValue, plusLockSettings, type PlusLockRead } from "@/lib/datesPlusLock";
 import { formatDate } from "@/lib/format";
 import { projectDatesAdminReasons, datesReasonSaveReceipt, type DatesReasonDisplayRow as Reason, type DatesReasonUnreadableRow } from "@/lib/datesReasons";
 
@@ -102,6 +103,8 @@ export default function DatesConfigurationPage() {
   const [leaderboardHold, setLeaderboardHold] = useState(false);
   // The four leaderboard settings of the last configuration that was read; they are edited in their own card only.
   const [leaderboard, setLeaderboard] = useState<LeaderboardRead>({ status: "absent" });
+  // D-154: the two rows of "Live and upcoming events need PLUS", shown as one control of their own; absent on an older Core.
+  const [plusLock, setPlusLock] = useState<PlusLockRead<Setting>>({ status: "absent" });
 
   const load = useCallback(async () => {
     if (settings.length === 0) setState("loading");
@@ -118,9 +121,10 @@ export default function DatesConfigurationPage() {
       return;
     }
     setSettings((configuration.settings as Setting[]).filter(
-      (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key),
+      (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key) && !isPlusLockSettingKey(setting?.key),
     ));
     setLeaderboard(leaderboardSettings(configuration.settings));
+    setPlusLock(plusLockSettings<Setting>(configuration.settings));
     setActivityTypes(configuration.activity_types as ActivityType[]);
     setReasons(nextReasons.reasons); setUnreadableReasons(nextReasons.unreadable_rows);
     setLimitation(String(configuration.known_limitation || ""));
@@ -177,6 +181,19 @@ export default function DatesConfigurationPage() {
         </div>
       </section>
 
+      {plusLock.status !== "absent" && <section className="panel dates-section" aria-labelledby="dates-plus-lock-title">
+        <div className="panel-header"><div><h2 id="dates-plus-lock-title">{t("plusLock.title")}</h2><p>{t("plusLock.copy")}</p></div></div>
+        {plusLock.status === "unreadable" ? <p className="alert alert-error" role="status">{t("plusLock.unreadable")}</p> : <>
+          <p className="alert alert-info" role="status">{t("plusLock.summaryDefault", { value: t(plusLock.values.enabled ? "plusLock.on" : "plusLock.off") })} · {Object.keys(plusLock.values.overrides).length === 0 ? t("plusLock.summaryNoOverrides")
+            : t("plusLock.summaryOverrides", { values: Object.entries(plusLock.values.overrides).map(([code, on]) => `${code}: ${t(on ? "plusLock.on" : "plusLock.off")}`).join(" · ") })}</p>
+          <div className="dates-setting-list">
+            {[{ setting: plusLock.enabled, label: t("plusLock.defaultLabel") }, { setting: plusLock.overrides, label: t("plusLock.overridesLabel") }].map(({ setting, label }) =>
+              <SettingEditor key={`${setting.key}-${setting.revision}`} setting={setting} label={label} booleanLabels={{ on: t("plusLock.on"), off: t("plusLock.off") }} canManage={canManageConfiguration}
+                onSaved={async () => { success(t("settingSaved")); await load(); }} onError={failure} onUnknown={unknown} />)}
+          </div>
+        </>}
+      </section>}
+
       <section className="panel dates-section">
         <div className="panel-header"><div><h2>{t("typesTitle")}</h2><p>{t("typesCopy")}</p></div></div>
         <div className="dates-card-list">
@@ -207,13 +224,13 @@ export default function DatesConfigurationPage() {
           </div>)}
         </div>
       </section>
-      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={settings} onClose={() => setRuntimeHelpOpen(false)} />}
+      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={plusLock.status === "ready" ? [...settings, plusLock.enabled, plusLock.overrides] : settings} onClose={() => setRuntimeHelpOpen(false)} />}
       </>}
     </>
   );
 }
 
-function SettingEditor({ setting, canManage, onSaved, onError, onUnknown }: { setting: Setting; canManage: boolean; onSaved: () => Promise<void>; onError: (error: unknown) => void; onUnknown: (error: string | null) => void }) {
+function SettingEditor({ setting, label, booleanLabels, canManage, onSaved, onError, onUnknown }: { setting: Setting; label?: string; booleanLabels?: { on: string; off: string }; canManage: boolean; onSaved: () => Promise<void>; onError: (error: unknown) => void; onUnknown: (error: string | null) => void }) {
   const t = useTranslations("datesAdmin.configuration");
   const common = useTranslations("common");
   const [value, setValue] = useState(datesConfigurationRawValue(setting.type, setting.value));
@@ -238,11 +255,14 @@ function SettingEditor({ setting, canManage, onSaved, onError, onUnknown }: { se
     }
     const listProblem = setting.type === "string_list" ? datesStringListProblem(setting, items) : null;
     if (listProblem) { setProblem(t(`stringListProblems.${listProblem}`, { minimum: setting.minimum ?? 0, maximum: setting.maximum ?? 0 })); return; }
+    // D-154: a PLUS lock row is sent in its closed form (a boolean, or the JSON text of an alpha-3 -> boolean map).
+    const plusLockValue = isPlusLockSettingKey(setting.key) ? plusLockSaveValue(setting.key, value) : undefined;
+    if (plusLockValue === null) { setProblem(t("plusLock.overridesInvalid")); return; }
     setProblem("");
     setBusy(true);
     const request = {
       key: setting.key,
-      value: configurationInputValue(setting.type, value, setting.key),
+      value: plusLockValue ?? configurationInputValue(setting.type, value, setting.key),
       expected_revision: setting.revision,
       reason: reason.trim(),
       idempotency_key: createAdminIdempotencyKey("dates-configuration-save"),
@@ -258,14 +278,14 @@ function SettingEditor({ setting, canManage, onSaved, onError, onUnknown }: { se
   }
 
   const quiet = setting.type === "quiet_hours" ? value.split("|") : null;
-  const booleans = { on: common("enabled"), off: common("disabled") };
+  const booleans = booleanLabels ?? { on: common("enabled"), off: common("disabled") };
   const storefronts = datesSettingStorefrontEffective(setting);
   return <form className="dates-setting-row" onSubmit={save}>
-    <div className="dates-setting-copy"><strong>{humanizeMachineKey(setting.key)}</strong><small>{t("revision", { revision: setting.revision })} · {t("effective", { value: datesSettingEffectiveText(setting.type, setting.effective_value, booleans) })}</small>{storefronts.status === "ready" && storefronts.rows.length > 0 && <small>{t("effectiveByStorefront", { values: storefronts.rows.map((row) => `${row.storefront}: ${row.effective ? booleans.on : booleans.off}`).join(" · ") })}</small>}{storefronts.status === "invalid" && <span className="dates-danger-text">{t("effectiveByStorefrontInvalid")}</span>}{!setting.valid && <span className="dates-danger-text">{t("invalidStoredValue")}</span>}</div>
+    <div className="dates-setting-copy"><strong>{label ?? humanizeMachineKey(setting.key)}</strong><small>{t("revision", { revision: setting.revision })} · {t("effective", { value: datesSettingEffectiveText(setting.type, setting.effective_value, booleans) })}</small>{storefronts.status === "ready" && storefronts.rows.length > 0 && <small>{t("effectiveByStorefront", { values: storefronts.rows.map((row) => `${row.storefront}: ${row.effective ? booleans.on : booleans.off}`).join(" · ") })}</small>}{storefronts.status === "invalid" && <span className="dates-danger-text">{t("effectiveByStorefrontInvalid")}</span>}{!setting.valid && <span className="dates-danger-text">{t("invalidStoredValue")}</span>}</div>
     <div className="dates-setting-control">
-      {setting.type === "boolean" ? <select value={value} disabled={!canManage || busy} onChange={(event) => setValue(event.target.value)}><option value="true">{common("enabled")}</option><option value="false">{common("disabled")}</option></select>
+      {setting.type === "boolean" ? <select value={value} disabled={!canManage || busy} onChange={(event) => setValue(event.target.value)}><option value="true">{booleans.on}</option><option value="false">{booleans.off}</option></select>
         : setting.type === "enum" ? <select value={value} disabled={!canManage || busy} onChange={(event) => setValue(event.target.value)}>{(setting.allowed_values || []).map((item) => <option key={item} value={item}>{humanizeMachineKey(item)}</option>)}</select>
-          : setting.type === "storefront_overrides" ? <label className="field"><span>{t("storefrontOverridesLabel")}</span><textarea value={value} maxLength={16000} rows={4} spellCheck={false} disabled={!canManage || busy} onChange={(event) => setValue(event.target.value)} /><small>{t("storefrontOverridesHelp")}</small></label>
+          : setting.type === "storefront_overrides" ? <label className="field"><span>{t("storefrontOverridesLabel")}</span><textarea value={value} maxLength={16000} rows={4} spellCheck={false} disabled={!canManage || busy} onChange={(event) => change(event.target.value)} /><small>{t("storefrontOverridesHelp")}</small></label>
             : quiet ? <div className="dates-quiet-hours"><input type="time" value={quiet[0] || ""} disabled={!canManage || busy} onChange={(event) => setValue(`${event.target.value}|${quiet[1] || ""}`)} /><span>→</span><input type="time" value={quiet[1] || ""} disabled={!canManage || busy} onChange={(event) => setValue(`${quiet[0] || ""}|${event.target.value}`)} /></div>
             : !editable ? <label className="field"><span>{t("unknownTypeLabel", { type: setting.type })}</span><code className="dates-external-payload">{datesConfigurationRawValue(setting.type, setting.value) || "—"}</code><small>{t("unknownTypeHelp")}</small></label>
             : setting.type === "string" ? <label className="field"><span>{t("stringLabel")}</span><input type="text" value={value} maxLength={253} spellCheck={false} autoCapitalize="none" autoCorrect="off" disabled={!canManage || busy} onChange={(event) => change(event.target.value)} /><small>{t((DATES_AI_MODEL_SETTING_KEYS as readonly string[]).includes(setting.key) ? "modelIdHelp" : "stringHelp")}</small></label>
