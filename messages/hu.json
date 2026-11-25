@@ -10566,7 +10566,7 @@
           },
           "dates_plus_lock_live_events_overrides": {
             "title": "PLUS-zár storefrontonként",
-            "purpose": "Nagybetűs, hárombetűs storefront-kódonként felülírja a PLUS-zárat, például hogy csak az Egyesült Államokban legyen bekapcsolva.",
+            "purpose": "Nagybetűs, hárombetűs storefront-kódonként felülírja a PLUS-zárat. Csak azokra a tagokra hat, akiknek a storefrontját egy App Store-vásárlás igazolta; ha minden ingyenes tagra érvényes legyen, kapcsold be az alapértelmezett kapcsolót.",
             "effect": "A hiányzó kód az alapértelmezett kapcsolót követi; üres objektum minden felülírást eltávolít. Az érvénytelen felülírások úgy számítanak, mintha nem lenne felülírás.",
             "caution": "Az értékek JSON-logikai értékek legyenek, ne szövegek. A külső események kapcsolójával ellentétben ehhez a sorhoz a Core nem ad vissza storefrontonkénti eredményt: a kártya összefoglalóját olvasd az alapértékről és a felülírásokról."
           }

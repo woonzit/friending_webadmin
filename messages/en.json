@@ -10566,7 +10566,7 @@
           },
           "dates_plus_lock_live_events_overrides": {
             "title": "PLUS lock by storefront",
-            "purpose": "Overrides the PLUS lock for individual uppercase three-letter storefront codes, for example to turn it on in the United States only.",
+            "purpose": "Overrides the PLUS lock for individual uppercase three-letter storefront codes. It applies only to members whose storefront an App Store purchase verified; to lock every free member, turn the default switch On.",
             "effect": "A missing code follows the default switch; an empty object removes every override. Overrides that do not validate count as no override.",
             "caution": "Values must be JSON booleans, not strings. Unlike the external-event switch, Core returns no per-storefront result for this row: read the card's summary of the default and the overrides."
           }
