@@ -10179,15 +10179,28 @@
       "plusLock": {
         "title": "Az élő és közelgő eseményekhez PLUS kell",
         "copy": "Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit. A PLUS tagok mindent látnak.",
-        "defaultLabel": "Alapérték minden storefrontra",
-        "overridesLabel": "Storefrontonkénti felülírások",
+        "countryHelp": "A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Azok a tagok, akiknek az országához nincs saját beállítás, a „Saját beállítás nélküli országok” értékét kapják.",
+        "globalLabel": "Globális kapcsoló",
+        "globalHint": "Ki: senkinek sem kell PLUS az élő és közelgő eseményekhez, bármit mondanak is az alábbi országbeállítások.",
+        "fallbackLabel": "Saját beállítás nélküli országok",
+        "fallbackHint": "Minden olyan országra vonatkozik, amely nem szerepel az „Országonként” listában, és azokra a tagokra, akiknek az országa nem ismert.",
+        "overridesLabel": "Országonként",
+        "overridesHint": "Az itt felsorolt ország a fenti helyett a saját értékét kapja.",
+        "overridesFieldLabel": "Országok (JSON)",
+        "overridesFieldHelp": "Nagybetűs, hárombetűs ISO-országkódokhoz (például USA, CAN, GBR) rendelj true (PLUS kell) vagy false (ingyenes) értéket. Üres objektummal egyetlen országot sem sorolsz fel. A kódokat a Core ellenőrzi.",
+        "overridesListed": "A listában: {values}",
+        "unknownCountry": "{code} (ismeretlen kód)",
         "on": "Be",
         "off": "Ki",
-        "summaryDefault": "Alapértelmezés: {value}",
-        "summaryOverrides": "Storefront-felülírások: {values}",
-        "summaryNoOverrides": "Nincs storefront-felülírás: minden storefront az alapértéket követi.",
+        "needed": "PLUS kell",
+        "free": "Ingyenes",
+        "summaryOff": "Most: mindenhol ki (a globális kapcsoló Ki)",
+        "summaryEverywhere": "Most: mindenhol PLUS kell",
+        "summaryNowhere": "Most: mindenhol ingyenes (egyetlen országban sem kell PLUS)",
+        "summaryNeededIn": "Most: PLUS kell itt: {countries}; mindenhol máshol ingyenes",
+        "summaryFreeIn": "Most: ingyenes itt: {countries}; mindenhol máshol PLUS kell",
         "unreadable": "A Core olyan formában küldte ezt a kapcsolót, amelyet ez a konzol nem tud olvasni, ezért az állapotát nem mutatjuk. Töltsd újra az oldalt; ha így marad, ellenőrizd a Core kiadását.",
-        "overridesInvalid": "Adj meg egy JSON-objektumot, amely nagybetűs, hárombetűs storefront-kódokhoz true vagy false értéket rendel."
+        "overridesInvalid": "Adj meg egy JSON-objektumot, amely nagybetűs, hárombetűs országkódokhoz true vagy false értéket rendel."
       },
       "runtimeHelp": {
         "button": "? Súgó",
@@ -10260,7 +10273,7 @@
           },
           "plusLock": {
             "title": "PLUS-zár az élő és közelgő eseményekre",
-            "copy": "Teljes egészében látják-e a PLUS nélküli tagok az élő és közelgő eseményeket, alapértelmezésben és storefrontonként. A szervezés ingyenes marad, és a Core biztonságosan olvassa a kapcsolót: csak a tárolt true érték kapcsolja be."
+            "copy": "Teljes egészében látják-e a PLUS nélküli tagok az élő és közelgő eseményeket: egy globális kapcsoló, egy érték a saját beállítás nélküli országokra és egy beállítás országonként. A szervezés ingyenes marad, és a Core biztonságosan olvassa a kapcsolókat: csak a tárolt true érték kapcsol be egyet."
           }
         },
         "settings": {
@@ -10558,17 +10571,23 @@
             "effect": "BE állapotban csak akkor publikál javaslatot, ha az egyetlen eseményére a teljes engedélyezési lista teljesül, semmi nem utal duplikátumra, senki nem ellenőrzi éppen, nem felülvizsgálat, és a beküldőnek nincs figyelmeztetése. Az ilyen esemény a bizonyítékai szerinti szintet kapja, és a négy adminisztrátori megerősítés egyikét sem.",
             "caution": "Bekapcsolva olyan események is eljutnak a tagokhoz, amelyeket ember nem ellenőrzött. Hagyd kikapcsolva, hacsak a tulajdonos másként nem döntött; három tagi bejelentés az ilyen eseményt is visszahúzza, mint bármelyiket."
           },
-          "dates_plus_lock_live_events": {
-            "title": "Az élő és közelgő eseményekhez PLUS kell",
-            "purpose": "Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit. A PLUS tagok mindent látnak. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
-            "effect": "Ahol egy storefrontnak saját felülírása van, ott az dönt az alapérték helyett. A listák darabszámai nem változnak, a zár csak az eseménysorokra vonatkozik. Egy megosztott eseménylink továbbra is megnyitja azt az egy eseményt.",
+          "dates_plus_lock_global": {
+            "title": "PLUS-zár: globális kapcsoló",
+            "purpose": "Mindenhol be- vagy kikapcsolja a PLUS-zárat az élő és közelgő eseményekre. Ki: senkinek sem kell PLUS, bármit mondanak is az országbeállítások. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
+            "effect": "Bekapcsolva minden tag az országa saját beállítását kapja, saját beállítás nélküli ország esetén pedig a „Saját beállítás nélküli országok” értékét. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa.",
             "caution": "Csak azután kapcsold be, hogy kint van a zárat elmagyarázó alkalmazásverzió (kiadási sorrend: Core, Webadmin, majd az iOS-alkalmazás). Kikapcsolva egyszerre minden feloldódik; az eseményadatok egyik irányban sem változnak."
           },
+          "dates_plus_lock_live_events": {
+            "title": "PLUS-zár: saját beállítás nélküli országok",
+            "purpose": "Kell-e PLUS az élő és közelgő eseményekhez azoknak a tagoknak, akiknek az országához nincs saját beállítás. Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit; a PLUS tagok mindent látnak. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
+            "effect": "Csak akkor hat, ha a globális kapcsoló Be. Azokra a tagokra is vonatkozik, akiknek az országa nem ismert. A listák darabszámai nem változnak, a zár csak az eseménysorokra vonatkozik. Egy megosztott eseménylink továbbra is megnyitja azt az egy eseményt.",
+            "caution": "Bekapcsolva minden olyan ország zárolva lesz, amely nem szerepel az országonkénti beállításban, azok is, ahol kevés tagunk van; ha egy ország maradjon ingyenes, ott false értékkel sorold fel."
+          },
           "dates_plus_lock_live_events_overrides": {
-            "title": "PLUS-zár storefrontonként",
-            "purpose": "Nagybetűs, hárombetűs storefront-kódonként felülírja a PLUS-zárat. Csak azokra a tagokra hat, akiknek a storefrontját egy App Store-vásárlás igazolta; ha minden ingyenes tagra érvényes legyen, kapcsold be az alapértelmezett kapcsolót.",
-            "effect": "A hiányzó kód az alapértelmezett kapcsolót követi; üres objektum minden felülírást eltávolít. Az érvénytelen felülírások úgy számítanak, mintha nem lenne felülírás.",
-            "caution": "Az értékek JSON-logikai értékek legyenek, ne szövegek. A külső események kapcsolójával ellentétben ehhez a sorhoz a Core nem ad vissza storefrontonkénti eredményt: a kártya összefoglalóját olvasd az alapértékről és a felülírásokról."
+            "title": "PLUS-zár országonként",
+            "purpose": "Országonként állítja a PLUS-zárat: nagybetűs, hárombetűs ISO-országkódokhoz true (PLUS kell) vagy false (ingyenes) érték tartozik. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Ha nincs tárolt érték, Kanadában, az Egyesült Királyságban és az Egyesült Államokban kell PLUS.",
+            "effect": "A listában nem szereplő ország a „Saját beállítás nélküli országok” értékét kapja; üres objektummal egyetlen ország sincs felsorolva. Az érvénytelen lista úgy számít, mintha egy ország sem szerepelne benne. Amíg a globális kapcsoló Ki, ebből semmi sem hat.",
+            "caution": "Az értékek JSON-logikai értékek legyenek, ne szövegek. A helyet a tag eszköze jelenti: aki a helyét másik országba teszi át, annak az országnak a beállítását kapja. Jersey, Guernsey és a Man-sziget saját kóddal rendelkezik (JEY, GGY, IMN), és nem része a GBR-nek. Ehhez a sorhoz a Core nem ad vissza országonkénti eredményt: a kártya összefoglaló sorát olvasd."
           }
         }
       },

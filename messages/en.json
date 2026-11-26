@@ -10179,15 +10179,28 @@
       "plusLock": {
         "title": "Live and upcoming events need PLUS",
         "copy": "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything.",
-        "defaultLabel": "Default for every storefront",
-        "overridesLabel": "Per-storefront overrides",
+        "countryHelp": "A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. Members of a country without its own setting get the value of \"Countries without their own setting\".",
+        "globalLabel": "Global switch",
+        "globalHint": "Off: nobody needs PLUS for live and upcoming events, whatever the countries below say.",
+        "fallbackLabel": "Countries without their own setting",
+        "fallbackHint": "Applies to every country not listed under \"Per country\", and to members whose country is not known.",
+        "overridesLabel": "Per country",
+        "overridesHint": "A country listed here gets its own value instead of the one above.",
+        "overridesFieldLabel": "Countries (JSON)",
+        "overridesFieldHelp": "Map uppercase three-letter ISO country codes (for example USA, CAN, GBR) to true (PLUS needed) or false (free). Use an empty object to list no country. Core validates the codes.",
+        "overridesListed": "Listed: {values}",
+        "unknownCountry": "{code} (unknown code)",
         "on": "On",
         "off": "Off",
-        "summaryDefault": "By default: {value}",
-        "summaryOverrides": "Storefront overrides: {values}",
-        "summaryNoOverrides": "No storefront overrides: every storefront follows the default.",
+        "needed": "PLUS needed",
+        "free": "Free",
+        "summaryOff": "Now: off everywhere (global switch Off)",
+        "summaryEverywhere": "Now: PLUS needed everywhere",
+        "summaryNowhere": "Now: free everywhere (no country needs PLUS)",
+        "summaryNeededIn": "Now: PLUS needed in {countries}; free everywhere else",
+        "summaryFreeIn": "Now: free in {countries}; PLUS needed everywhere else",
         "unreadable": "Core sent this switch in a shape this console cannot read, so its state is not shown. Reload the page; if it stays, check the Core release.",
-        "overridesInvalid": "Enter a JSON object that maps uppercase three-letter storefront codes to true or false."
+        "overridesInvalid": "Enter a JSON object that maps uppercase three-letter country codes to true or false."
       },
       "runtimeHelp": {
         "button": "? Help",
@@ -10260,7 +10273,7 @@
           },
           "plusLock": {
             "title": "PLUS lock for live and upcoming events",
-            "copy": "Whether members without PLUS see live and upcoming events in full, by default and per storefront. Hosting stays free, and Core reads the switch fail-closed: only a stored true turns it on."
+            "copy": "Whether members without PLUS see live and upcoming events in full: a global switch, a value for the countries without their own setting, and a setting per country. Hosting stays free, and Core reads the switches fail-closed: only a stored true turns one on."
           }
         },
         "settings": {
@@ -10558,17 +10571,23 @@
             "effect": "ON publishes a suggestion only when the whole allow-list holds for its single event, nothing suggests a duplicate, nobody is reviewing it, it is not a second look and its submitter has no strike. Such an event carries the tier its evidence supports and none of the four administrator confirmations.",
             "caution": "With this on, events reach members that no person has checked. Leave it off unless the owner has decided otherwise; three member reports pull such an event back like any other."
           },
-          "dates_plus_lock_live_events": {
-            "title": "Live and upcoming events need PLUS",
-            "purpose": "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything. Its default is OFF; only the exact stored boolean true turns it on.",
-            "effect": "Where a storefront has its own override, that override decides instead of this default. The counts in lists stay as they are; only the event rows follow the lock. A shared event link still opens that one event.",
+          "dates_plus_lock_global": {
+            "title": "PLUS lock: global switch",
+            "purpose": "Turns the PLUS lock for live and upcoming events on or off everywhere. Off: nobody needs PLUS, whatever the country settings say. Its default is OFF; only the exact stored boolean true turns it on.",
+            "effect": "When on, each member gets their country's own setting, or, for a country without one, the value of \"Countries without their own setting\". A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country.",
             "caution": "Turn it on only after the app build that explains the lock is out (release order: Core, Webadmin, then the iOS app). Turning it off unlocks everything at once; no event data changes either way."
           },
+          "dates_plus_lock_live_events": {
+            "title": "PLUS lock: countries without their own setting",
+            "purpose": "Whether members of a country without its own setting need PLUS for live and upcoming events. When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days; PLUS members see everything. Its default is OFF; only the exact stored boolean true turns it on.",
+            "effect": "It takes effect only while the global switch is On. It also applies to a member whose country is not known. The counts in lists stay as they are; only the event rows follow the lock. A shared event link still opens that one event.",
+            "caution": "Turning it on locks every country not listed in the per-country setting, including countries with few members; list a country as false there to keep it free."
+          },
           "dates_plus_lock_live_events_overrides": {
-            "title": "PLUS lock by storefront",
-            "purpose": "Overrides the PLUS lock for individual uppercase three-letter storefront codes. It applies only to members whose storefront an App Store purchase verified; to lock every free member, turn the default switch On.",
-            "effect": "A missing code follows the default switch; an empty object removes every override. Overrides that do not validate count as no override.",
-            "caution": "Values must be JSON booleans, not strings. Unlike the external-event switch, Core returns no per-storefront result for this row: read the card's summary of the default and the overrides."
+            "title": "PLUS lock by country",
+            "purpose": "Sets the PLUS lock per country: uppercase three-letter ISO country codes mapped to true (PLUS needed) or false (free). A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. When nothing is stored, Canada, the United Kingdom and the United States need PLUS.",
+            "effect": "A country not in the map gets the value of \"Countries without their own setting\"; an empty object lists no country. A map that does not validate counts as no country listed. Nothing here takes effect while the global switch is Off.",
+            "caution": "Values must be JSON booleans, not strings. The location is reported by the member's device: a member who moves their location to another country gets that country's setting. Jersey, Guernsey and the Isle of Man have their own codes (JEY, GGY, IMN) and are not part of GBR. Core returns no per-country result for this row: read the card's summary line."
           }
         }
       },

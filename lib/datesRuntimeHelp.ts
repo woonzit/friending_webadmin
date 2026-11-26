@@ -91,9 +91,11 @@ export const DATES_RUNTIME_HELP_GROUPS = [
     ],
   },
   {
-    // D-154 (T-941): live and upcoming events need PLUS. Edited in its own card (lib/datesPlusLock.ts).
+    // D-154 / D-154d (T-941, T-947): live and upcoming events need PLUS, globally and per country. Edited in its own
+    // card (lib/datesPlusLock.ts), in the order Core serves the rows.
     id: "plusLock",
     settingKeys: [
+      "dates_plus_lock_global",
       "dates_plus_lock_live_events",
       "dates_plus_lock_live_events_overrides",
     ],

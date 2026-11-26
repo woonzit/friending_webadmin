@@ -110,16 +110,20 @@ export function datesExternalAdminContractParams(action: string): Record<string,
 }
 
 /**
- * D-154 (T-941): the PLUS lock console selector. Core serves the two rows of the
- * "Live and upcoming events need PLUS" switch (`dates_plus_lock_live_events` and
- * its storefront overrides) in the configuration read, and lets them be saved,
- * ONLY for a request that carries BOTH the intake selector above and this one
- * (team/handoffs/areyouin-plus-lock-contract.md, section 8). Without it the read is
- * byte-identical to the intake console's. A Core from before the lock reads named
- * parameters only and ignores it, so it is sent on the configuration read and save
- * only, and only beside the intake selector, without which it asks for nothing.
+ * D-154 / D-154d (T-941, T-947): the PLUS lock console selector. With value 2 Core
+ * serves the THREE rows of the "Live and upcoming events need PLUS" card
+ * (`dates_plus_lock_global` first, then `dates_plus_lock_live_events` and its
+ * per-country map) in the configuration read, and lets them be saved, ONLY for a
+ * request that carries BOTH the intake selector above and this one
+ * (team/handoffs/areyouin-plus-lock-countries.md, "Console contract"). Value 1 is
+ * the released console's two rows; any other value, or none, serves none of them,
+ * and the read is byte-identical to the intake console's. A Core from before the
+ * lock reads named parameters only and ignores it, and a Core that knows only
+ * value 1 serves no rows for 2 (the card is absent), so it is sent on the
+ * configuration read and save only, and only beside the intake selector, without
+ * which it asks for nothing.
  */
-const DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR: DatesAdminContractSelector = { parameter: "dates_plus_lock_admin_contract_version", value: 1 };
+const DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR: DatesAdminContractSelector = { parameter: "dates_plus_lock_admin_contract_version", value: 2 };
 export const DATES_ADMIN_PLUS_LOCK_ROUTES: readonly string[] = ["dates_configuration", "dates_configuration_save"];
 export function datesAdminPlusLockContractParams(action: string, selector: DatesAdminContractSelector | null = DATES_ADMIN_INTAKE_CONTRACT_SELECTOR):
   Record<string, number | string> {

@@ -198,7 +198,9 @@ const EXPECTED_RUNTIME_HELP_KEYS = [
   "dates_event_suggestion_ban_days",
   "dates_event_suggestion_consent_version",
   "dates_external_autopublish_enabled",
-  // D-154 (T-941): live and upcoming events need PLUS (its own card; served with the PLUS lock console selector).
+  // D-154 / D-154d (T-941, T-947): live and upcoming events need PLUS, globally and per country (its own card; served
+  // with the PLUS lock console selector 2).
+  "dates_plus_lock_global",
   "dates_plus_lock_live_events",
   "dates_plus_lock_live_events_overrides",
 ] as const;

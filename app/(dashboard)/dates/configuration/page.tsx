@@ -41,7 +41,7 @@ import {
   datesLiveRetentionUnset,
 } from "@/lib/datesRuntimeHelp";
 import { isLeaderboardSettingKey, leaderboardSettings, type LeaderboardRead } from "@/lib/datesSuggestionLeaderboard";
-import { isPlusLockSettingKey, plusLockSaveValue, plusLockSettings, type PlusLockRead } from "@/lib/datesPlusLock";
+import { isPlusLockSettingKey, plusLockOverridesListed, plusLockSaveValue, plusLockSettings, plusLockSummary, type PlusLockRead } from "@/lib/datesPlusLock";
 import { formatDate } from "@/lib/format";
 import { projectDatesAdminReasons, datesReasonSaveReceipt, type DatesReasonDisplayRow as Reason, type DatesReasonUnreadableRow } from "@/lib/datesReasons";
 
@@ -103,7 +103,7 @@ export default function DatesConfigurationPage() {
   const [leaderboardHold, setLeaderboardHold] = useState(false);
   // The four leaderboard settings of the last configuration that was read; they are edited in their own card only.
   const [leaderboard, setLeaderboard] = useState<LeaderboardRead>({ status: "absent" });
-  // D-154: the two rows of "Live and upcoming events need PLUS", shown as one control of their own; absent on an older Core.
+  // D-154 / D-154d: the three rows of "Live and upcoming events need PLUS", shown as one control of their own; absent on an older Core.
   const [plusLock, setPlusLock] = useState<PlusLockRead<Setting>>({ status: "absent" });
 
   const load = useCallback(async () => {
@@ -158,6 +158,14 @@ export default function DatesConfigurationPage() {
     const storefronts = datesSettingStorefrontEffective(row);
     return row.effective_value === true || (storefronts.status === "ready" && storefronts.rows.some((storefront) => storefront.effective));
   }, [settings]);
+  // D-154d: what the PLUS lock's three rows put in effect, in one line, and the countries the per-country text lists, by name.
+  const plusLockSummaryNow = plusLock.status === "ready" ? plusLockSummary(plusLock.values, locale) : null;
+  function plusLockListed(value: string) {
+    const listed = plusLockOverridesListed(value, locale);
+    if (listed === null || listed.length === 0) return null;
+    return <p className="field-hint">{t("plusLock.overridesListed", { values: listed.map(({ code, name, known, on }) =>
+      `${known ? `${name} (${code})` : t("plusLock.unknownCountry", { code })}: ${t(on ? "plusLock.needed" : "plusLock.free")}`).join(" · ") })}</p>;
+  }
 
   // The icon editor, the third-party pin editor and the leaderboard card each keep one place in this tree in every
   // state of the page. While one holds unsaved edits or a save in doubt, a failed page reload shows its error above
@@ -182,13 +190,17 @@ export default function DatesConfigurationPage() {
       </section>
 
       {plusLock.status !== "absent" && <section className="panel dates-section" aria-labelledby="dates-plus-lock-title">
-        <div className="panel-header"><div><h2 id="dates-plus-lock-title">{t("plusLock.title")}</h2><p>{t("plusLock.copy")}</p></div></div>
+        <div className="panel-header"><div><h2 id="dates-plus-lock-title">{t("plusLock.title")}</h2><p>{t("plusLock.copy")}</p><p>{t("plusLock.countryHelp")}</p></div></div>
         {plusLock.status === "unreadable" ? <p className="alert alert-error" role="status">{t("plusLock.unreadable")}</p> : <>
-          <p className="alert alert-info" role="status">{t("plusLock.summaryDefault", { value: t(plusLock.values.enabled ? "plusLock.on" : "plusLock.off") })} · {Object.keys(plusLock.values.overrides).length === 0 ? t("plusLock.summaryNoOverrides")
-            : t("plusLock.summaryOverrides", { values: Object.entries(plusLock.values.overrides).map(([code, on]) => `${code}: ${t(on ? "plusLock.on" : "plusLock.off")}`).join(" · ") })}</p>
+          {plusLockSummaryNow && <p className="alert alert-info" role="status">{t(`plusLock.${plusLockSummaryNow.message}`, { countries: plusLockSummaryNow.countries })}</p>}
           <div className="dates-setting-list">
-            {[{ setting: plusLock.enabled, label: t("plusLock.defaultLabel") }, { setting: plusLock.overrides, label: t("plusLock.overridesLabel") }].map(({ setting, label }) =>
-              <SettingEditor key={`${setting.key}-${setting.revision}`} setting={setting} label={label} booleanLabels={{ on: t("plusLock.on"), off: t("plusLock.off") }} canManage={canManageConfiguration}
+            {[
+              { setting: plusLock.global, label: t("plusLock.globalLabel"), hint: t("plusLock.globalHint"), booleanLabels: { on: t("plusLock.on"), off: t("plusLock.off") } },
+              { setting: plusLock.fallback, label: t("plusLock.fallbackLabel"), hint: t("plusLock.fallbackHint"), booleanLabels: { on: t("plusLock.needed"), off: t("plusLock.free") } },
+              { setting: plusLock.overrides, label: t("plusLock.overridesLabel"), hint: t("plusLock.overridesHint"), booleanLabels: { on: t("plusLock.needed"), off: t("plusLock.free") },
+                overridesCopy: { label: t("plusLock.overridesFieldLabel"), help: t("plusLock.overridesFieldHelp") }, after: plusLockListed },
+            ].map(({ setting, ...copy }) =>
+              <SettingEditor key={`${setting.key}-${setting.revision}`} setting={setting} {...copy} canManage={canManageConfiguration}
                 onSaved={async () => { success(t("settingSaved")); await load(); }} onError={failure} onUnknown={unknown} />)}
           </div>
         </>}
@@ -224,13 +236,20 @@ export default function DatesConfigurationPage() {
           </div>)}
         </div>
       </section>
-      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={plusLock.status === "ready" ? [...settings, plusLock.enabled, plusLock.overrides] : settings} onClose={() => setRuntimeHelpOpen(false)} />}
+      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={plusLock.status === "ready" ? [...settings, plusLock.global, plusLock.fallback, plusLock.overrides] : settings} onClose={() => setRuntimeHelpOpen(false)} />}
       </>}
     </>
   );
 }
 
-function SettingEditor({ setting, label, booleanLabels, canManage, onSaved, onError, onUnknown }: { setting: Setting; label?: string; booleanLabels?: { on: string; off: string }; canManage: boolean; onSaved: () => Promise<void>; onError: (error: unknown) => void; onUnknown: (error: string | null) => void }) {
+function SettingEditor({ setting, label, hint, booleanLabels, overridesCopy, after, canManage, onSaved, onError, onUnknown }: {
+  setting: Setting; label?: string; hint?: string; booleanLabels?: { on: string; off: string };
+  /** The label and help of a `storefront_overrides` text box, where the shared external-events wording does not fit. */
+  overridesCopy?: { label: string; help: string };
+  /** Drawn under the control from its current text (the PLUS lock's countries by name). */
+  after?: (value: string) => React.ReactNode;
+  canManage: boolean; onSaved: () => Promise<void>; onError: (error: unknown) => void; onUnknown: (error: string | null) => void;
+}) {
   const t = useTranslations("datesAdmin.configuration");
   const common = useTranslations("common");
   const [value, setValue] = useState(datesConfigurationRawValue(setting.type, setting.value));
@@ -255,7 +274,7 @@ function SettingEditor({ setting, label, booleanLabels, canManage, onSaved, onEr
     }
     const listProblem = setting.type === "string_list" ? datesStringListProblem(setting, items) : null;
     if (listProblem) { setProblem(t(`stringListProblems.${listProblem}`, { minimum: setting.minimum ?? 0, maximum: setting.maximum ?? 0 })); return; }
-    // D-154: a PLUS lock row is sent in its closed form (a boolean, or the JSON text of an alpha-3 -> boolean map).
+    // D-154: a PLUS lock row is sent in its closed form (a switch as a boolean, the per-country map as the JSON text of an alpha-3 -> boolean map).
     const plusLockValue = isPlusLockSettingKey(setting.key) ? plusLockSaveValue(setting.key, value) : undefined;
     if (plusLockValue === null) { setProblem(t("plusLock.overridesInvalid")); return; }
     setProblem("");
@@ -281,11 +300,11 @@ function SettingEditor({ setting, label, booleanLabels, canManage, onSaved, onEr
   const booleans = booleanLabels ?? { on: common("enabled"), off: common("disabled") };
   const storefronts = datesSettingStorefrontEffective(setting);
   return <form className="dates-setting-row" onSubmit={save}>
-    <div className="dates-setting-copy"><strong>{label ?? humanizeMachineKey(setting.key)}</strong><small>{t("revision", { revision: setting.revision })} · {t("effective", { value: datesSettingEffectiveText(setting.type, setting.effective_value, booleans) })}</small>{storefronts.status === "ready" && storefronts.rows.length > 0 && <small>{t("effectiveByStorefront", { values: storefronts.rows.map((row) => `${row.storefront}: ${row.effective ? booleans.on : booleans.off}`).join(" · ") })}</small>}{storefronts.status === "invalid" && <span className="dates-danger-text">{t("effectiveByStorefrontInvalid")}</span>}{!setting.valid && <span className="dates-danger-text">{t("invalidStoredValue")}</span>}</div>
+    <div className="dates-setting-copy"><strong>{label ?? humanizeMachineKey(setting.key)}</strong>{hint && <small>{hint}</small>}<small>{t("revision", { revision: setting.revision })} · {t("effective", { value: datesSettingEffectiveText(setting.type, setting.effective_value, booleans) })}</small>{storefronts.status === "ready" && storefronts.rows.length > 0 && <small>{t("effectiveByStorefront", { values: storefronts.rows.map((row) => `${row.storefront}: ${row.effective ? booleans.on : booleans.off}`).join(" · ") })}</small>}{storefronts.status === "invalid" && <span className="dates-danger-text">{t("effectiveByStorefrontInvalid")}</span>}{!setting.valid && <span className="dates-danger-text">{t("invalidStoredValue")}</span>}</div>
     <div className="dates-setting-control">
       {setting.type === "boolean" ? <select value={value} disabled={!canManage || busy} onChange={(event) => setValue(event.target.value)}><option value="true">{booleans.on}</option><option value="false">{booleans.off}</option></select>
         : setting.type === "enum" ? <select value={value} disabled={!canManage || busy} onChange={(event) => setValue(event.target.value)}>{(setting.allowed_values || []).map((item) => <option key={item} value={item}>{humanizeMachineKey(item)}</option>)}</select>
-          : setting.type === "storefront_overrides" ? <label className="field"><span>{t("storefrontOverridesLabel")}</span><textarea value={value} maxLength={16000} rows={4} spellCheck={false} disabled={!canManage || busy} onChange={(event) => change(event.target.value)} /><small>{t("storefrontOverridesHelp")}</small></label>
+          : setting.type === "storefront_overrides" ? <label className="field"><span>{overridesCopy?.label ?? t("storefrontOverridesLabel")}</span><textarea value={value} maxLength={16000} rows={4} spellCheck={false} disabled={!canManage || busy} onChange={(event) => change(event.target.value)} /><small>{overridesCopy?.help ?? t("storefrontOverridesHelp")}</small></label>
             : quiet ? <div className="dates-quiet-hours"><input type="time" value={quiet[0] || ""} disabled={!canManage || busy} onChange={(event) => setValue(`${event.target.value}|${quiet[1] || ""}`)} /><span>→</span><input type="time" value={quiet[1] || ""} disabled={!canManage || busy} onChange={(event) => setValue(`${quiet[0] || ""}|${event.target.value}`)} /></div>
             : !editable ? <label className="field"><span>{t("unknownTypeLabel", { type: setting.type })}</span><code className="dates-external-payload">{datesConfigurationRawValue(setting.type, setting.value) || "—"}</code><small>{t("unknownTypeHelp")}</small></label>
             : setting.type === "string" ? <label className="field"><span>{t("stringLabel")}</span><input type="text" value={value} maxLength={253} spellCheck={false} autoCapitalize="none" autoCorrect="off" disabled={!canManage || busy} onChange={(event) => change(event.target.value)} /><small>{t((DATES_AI_MODEL_SETTING_KEYS as readonly string[]).includes(setting.key) ? "modelIdHelp" : "stringHelp")}</small></label>
@@ -300,6 +319,7 @@ function SettingEditor({ setting, label, booleanLabels, canManage, onSaved, onEr
                 <small>{t("orderedListHelp")}</small></div>
             : setting.type === "string_list" ? <label className="field"><span>{t("stringListLabel")}</span><textarea value={value} rows={Math.min(12, Math.max(4, items.length + 1))} maxLength={16000} spellCheck={false} autoCapitalize="none" disabled={!canManage || busy} onChange={(event) => change(event.target.value)} /><small>{t(setting.key === "dates_event_ticket_domains" ? "ticketDomainsHelp" : "stringListHelp")}</small></label>
             : <input type="number" min={setting.minimum ?? undefined} max={setting.maximum ?? undefined} value={value} disabled={!canManage || busy} placeholder={setting.key === DATES_LIVE_TRAIL_RETENTION_KEY ? t("liveRetentionPlaceholder") : setting.type === "nullable_integer" ? t("noLimit") : undefined} onChange={(event) => setValue(event.target.value)} />}
+      {after?.(value)}
       {problem && <small className="field-error" role="alert">{problem}</small>}
     </div>
     {canManage && editable && <><label className="field"><span>{t("auditReason")}</span><input required maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} /></label><button className="button button-primary button-small" disabled={busy} type="submit">{busy ? common("saving") : common("save")}</button></>}
