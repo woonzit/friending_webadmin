@@ -20,7 +20,7 @@ const request: DiditRequest = { contract_version: 1, state: "all", limit: 25, cu
 const all = load("list-all.json");
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 // Pinned from the committed provider submitted for coordinated review; every body is genuine controller output.
-const PIN = {"source": "d2e60b09b26484cdf76ae98da15e0797d52246c2", "set": "daf8b231a7b595073c17e3ca0619cdefc1ebfefaf6e50eca996a1c6c9047c245", "manifest": "44065d89eb7cef6e27d4a296a1b05ddda631df6bd84dc4e50c67c72ce777c2f0"};
+const PIN = {"source": "b8ce0f5c1007c97746f03351a8ce8dd8044f0abf", "set": "daf8b231a7b595073c17e3ca0619cdefc1ebfefaf6e50eca996a1c6c9047c245", "manifest": "f0a30e94d1320ae4a6cad4f8334a8e559a4c5ce3a92a95f5e7c28d099d35fb60"};
 
 test("Didit list corpus is genuine Core output with exact inventory and hashes", () => {
   assert.equal(hash(readFileSync(new URL("manifest.json", directory))), PIN.manifest);

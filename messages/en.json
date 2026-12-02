@@ -13474,7 +13474,7 @@
       "document_unreadable": "The document could not be read reliably.",
       "document_unsupported": "This document type is not supported.",
       "document_not_original": "The document may be a copy or have an altered portrait.",
-      "document_data_mismatch": "The document’s machine-readable data and extracted text differ.",
+      "document_data_mismatch": "The document’s data could not be confirmed against each other.",
       "selfie_failed": "The selfie check failed.",
       "face_not_matched": "The face match failed.",
       "other": "Another check raised a warning. Review the details in Didit."

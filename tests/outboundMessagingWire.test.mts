@@ -29,16 +29,16 @@ import {
  * changed: stop and review, not a re-pin.
  */
 const PIN = {
-  /** The Core commit the directory was copied from (lane tip, branch claude/outbound-verify-20261112). */
-  core: "1eb790b17a3f94ce405fc9ff4a636937c2f4e56c",
+  /** The Core commit the directory was copied from (T951 rebased on released T952; 17 consent-default bodies reviewed). */
+  core: "20495c9291c49f1a828e3a37be7a11c016694804",
   /** sha256 of manifest.json. */
-  manifest: "fe755a242e760277722444aa6843a863e9b57ec56da1d7a962dd987b6f8113bc",
+  manifest: "093eb589ede8a9777f3a601847ce87c2f8acb7cfcda8ab98c87e950b2ddf721d",
   /** The manifest's source binding (an ancestor of `core`). */
-  source_commit: "1b3fba21a2e95717a1e224441cf2d227fe413393",
+  source_commit: "7adfc02296ff3054060e100a609116a3395cf14e",
   /** `fixture_set_sha256`: the 51 bodies. */
-  set: "cdc9b1b9995d681752e3d1354a81b34d799392620925388944cd388398269274",
+  set: "e914f45efab97f13d607e156718c3fc3b9d849e47c5b8ed425421a48464fc7c7",
   /** sha256 of Core's generator, tests/outbound_messaging_wire_capture_test.php. */
-  generator: "9fdd0ec5ba22f222dec7e1f6f23e3dae3629b93ed895d8ad702f2d08e288c187",
+  generator: "d3808297d550171d0f2684bfbac02870d4fb96a568d891822dd4f6b99a901720",
 };
 
 type Json = Record<string, any>;

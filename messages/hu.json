@@ -13474,7 +13474,7 @@
       "document_unreadable": "Az okmányt nem sikerült megbízhatóan kiolvasni.",
       "document_unsupported": "Ez az okmánytípus nem támogatott.",
       "document_not_original": "Az okmány másolat lehet, vagy módosított arcképet tartalmazhat.",
-      "document_data_mismatch": "Az okmány gépi kódja és a kiolvasott szöveg eltér.",
+      "document_data_mismatch": "Az okmány különböző adatainak egyezését nem sikerült igazolni.",
       "selfie_failed": "A szelfi ellenőrzése sikertelen.",
       "face_not_matched": "Az arcegyezés ellenőrzése sikertelen.",
       "other": "Más ellenőrzés jelzett problémát. A részleteket a Diditben nézheted meg."

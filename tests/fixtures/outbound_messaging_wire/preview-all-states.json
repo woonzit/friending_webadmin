@@ -71,7 +71,7 @@
                 "codename": "fern4206",
                 "channels": {
                     "email": "available",
-                    "sms": "opted_out",
+                    "sms": "channel_absent",
                     "push": "available"
                 }
             }

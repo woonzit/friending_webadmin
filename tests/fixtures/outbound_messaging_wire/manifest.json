@@ -1,11 +1,11 @@
 {
     "schema_version": 1,
     "contract": "outbound-messaging-webadmin-v1",
-    "source_commit": "1b3fba21a2e95717a1e224441cf2d227fe413393",
-    "fixture_set_sha256": "cdc9b1b9995d681752e3d1354a81b34d799392620925388944cd388398269274",
+    "source_commit": "7adfc02296ff3054060e100a609116a3395cf14e",
+    "fixture_set_sha256": "e914f45efab97f13d607e156718c3fc3b9d849e47c5b8ed425421a48464fc7c7",
     "provenance": {
         "generator": "tests/outbound_messaging_wire_capture_test.php",
-        "generator_sha256": "9fdd0ec5ba22f222dec7e1f6f23e3dae3629b93ed895d8ad702f2d08e288c187",
+        "generator_sha256": "d3808297d550171d0f2684bfbac02870d4fb96a568d891822dd4f6b99a901720",
         "wire_adapter": "WebadminSecretMiddleware -> Friending\\Core\\Router::dispatch -> Friending\\Support\\Webadmin::noStoreReply -> Friending\\Core\\Response::send",
         "source_paths": [
             "config/routes.php",
@@ -34,6 +34,7 @@
             "src/Http/Controllers/DatesReviewController.php",
             "src/Http/Controllers/DatesSafetyController.php",
             "src/Http/Controllers/DatesWallController.php",
+            "src/Http/Controllers/DiditAttemptController.php",
             "src/Http/Controllers/EmailVerificationController.php",
             "src/Http/Controllers/FeedController.php",
             "src/Http/Controllers/FootprintController.php",
@@ -45,6 +46,7 @@
             "src/Http/Controllers/HealthController.php",
             "src/Http/Controllers/HelpSupportController.php",
             "src/Http/Controllers/IcebreakerController.php",
+            "src/Http/Controllers/IdentityVerificationController.php",
             "src/Http/Controllers/IntoTagController.php",
             "src/Http/Controllers/InvitesController.php",
             "src/Http/Controllers/IosadminController.php",
@@ -174,6 +176,7 @@
             "src/Support/CannedTemplatePolicy.php",
             "src/Support/DatesEventContract.php",
             "src/Support/DatesEventSuggestionContract.php",
+            "src/Support/DiditAttemptPolicy.php",
             "src/Support/EmailVerificationCode.php",
             "src/Support/EventAi/EventImageNormalizer.php",
             "src/Support/FeatureSwitchesAdminPolicy.php",
@@ -262,7 +265,7 @@
             "consumer": "admin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "3f55107447910bb5037185b9b1802358920aca36deac36023bb1b968fe88525c"
+            "sha256": "46e0504a8b2e17cf2a52a984208ca556dbeb376b1869e388de1ccdb2a9b8e64f"
         },
         {
             "file": "preview-one-owner.json",
@@ -278,7 +281,7 @@
             "consumer": "admin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "0cdddbaf69605883ca0e359fdf6ef988358e7f2587eb0866eddd3966070f3ff4"
+            "sha256": "62a15b6852dccc3687fa46f594d5882c82698a1cbcb34176e4c7c88a978de1e0"
         },
         {
             "file": "preview-viewer-denied.json",
@@ -502,7 +505,7 @@
             "consumer": "owner",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "5bae791124f04d68f264045788b5fded8ab8195873d1292733ad0f3cd9087b24"
+            "sha256": "70d23d736378bdf352dacf09ad0f732eebe3831fe9e39f6678e53c61c594e14a"
         },
         {
             "file": "history-full-viewer.json",
@@ -510,7 +513,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "bcbbb9e89560fee7e3728c9b69c027c8eabd130d7025855484403c1cbc11a3f3"
+            "sha256": "a4f41ed129eadcd1863ed6643e8ca3147765d390be7186b4fa3ad41617ed78ec"
         },
         {
             "file": "history-page-1-admin.json",
@@ -518,7 +521,7 @@
             "consumer": "admin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "768e80e0996382e1f0c228dabc7bdbf4720a1e8c486c1b60792b8f1c0c4d7d27"
+            "sha256": "cfe3769f425585f7ad7529e611be67dfba4dca3bb2c13e8224868d9855ad1a5a"
         },
         {
             "file": "history-page-2-admin.json",
@@ -526,7 +529,7 @@
             "consumer": "admin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "380acf0cc678c3f510d570dfce8fae956dc46158ba5d676c96ec41bdf8b54cb9"
+            "sha256": "e4a9f01322532e9d9aef776c0a0c1effa62197f42e14ee20d0bbe58c315e192b"
         },
         {
             "file": "history-skipped.json",
@@ -534,7 +537,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "531af17696642919077ee4d27fc4e9f1128e508692db457dfec768ade5fbe2ec"
+            "sha256": "78fa6b353d4518ab3dda197560992e9decaa7a3ebe7eda47c3fae5f338541ebd"
         },
         {
             "file": "history-imported-push.json",
@@ -542,7 +545,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "42c3c86a5fd8f7df9f027f86c44080e5444d4714b8c47e277ae7513d1315a3ec"
+            "sha256": "a08cf963ca603f760ecf83d17648abfb75cfb660bc8ea4c7f91573040f488ad4"
         },
         {
             "file": "history-suppressed.json",
@@ -550,7 +553,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "ede3ed2c1bd2ceac3e8ae461c07847d3475401fff69aa3ac6073327641929bd8"
+            "sha256": "e68cc2619bb5d6e5009c880631e2d2ffb40a412583b0593b56660a5a220f3b8f"
         },
         {
             "file": "history-empty.json",
@@ -558,7 +561,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "d9f2ce5a8d77226dd217113d510c3d7629e7744826a02570fd0157bdd13ad831"
+            "sha256": "341fa62f1c9e4a8f8b3bcbf44a3e90931ad8655773d5f75ef2d2fb787e8b1e69"
         },
         {
             "file": "history-cursor-invalid.json",
@@ -574,7 +577,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "729b8c29a2317cd6b3d518994946abc01eb54a1df974ce80c83128bc95015af2"
+            "sha256": "2321b096b9da772f51a3c7238b4cabc6637a8ad13c9a684ba7970f34218fb6e8"
         },
         {
             "file": "detail-email-template-queued.json",
@@ -582,7 +585,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "bdb18f79597cd589867d28c789abab00cffb6755035d7aec1d5febca96bdb10a"
+            "sha256": "19ff231d2c45e3f95dde614bdab449748d8165f6f5f34de8d3aeffdaddb14605"
         },
         {
             "file": "detail-sms-failed.json",
@@ -590,7 +593,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "7be18e0986ef84ab48d38f230cf08bf15e1e6ea66bd41f173bf4f3fe80d3a542"
+            "sha256": "f86b75ce8c187e015f08d48d8f283bb01b2dea316ca287b94c2f4f822acc4459"
         },
         {
             "file": "detail-sms-template-sent.json",
@@ -598,7 +601,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "c7d03c265e00b17e650397fe53f274503b1276a6ff2fbe4701997351a13a0f0b"
+            "sha256": "9e40d5ea6ee4491d4a8c1b3aaa802d8ad7d57aac992312267d4f5ccc6bf1889a"
         },
         {
             "file": "detail-push-partially-sent.json",
@@ -606,7 +609,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "3bf6e670fa283dff0935da1f33f718d88dc07f70008ed21f4c07d2db82e29606"
+            "sha256": "5deb3f7e213ee5378f2a9282c5442409db0cd517c36705a05d82121e35bd39a7"
         },
         {
             "file": "detail-push-template-queued.json",
@@ -614,7 +617,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "fc4b2069c07259de1f6a356f933b895fd84c10e313a49416c90ba06b0f850c71"
+            "sha256": "52e0e7578d64f6f0512636bca216714acfadcd6b6454d8966d1532a8ac198522"
         },
         {
             "file": "detail-suppressed.json",
@@ -622,7 +625,7 @@
             "consumer": "viewer",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "809eadcb191f33895bd17609959d84482763c067bacdcea0d51312b43cc3046e"
+            "sha256": "e8f56c360af09cf274f3d60087fe7ce54e5c4a1fe8444d65fb47c186e643177e"
         },
         {
             "file": "detail-not-found.json",

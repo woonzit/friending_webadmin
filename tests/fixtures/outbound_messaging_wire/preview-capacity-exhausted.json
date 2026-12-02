@@ -11,8 +11,8 @@
             ]
         },
         "preview_id": "aaaaaaaa-aaaa-4aaa-8aaa-000000000015",
-        "evaluated_at": 1790000021,
-        "expires_at": 1790000321,
+        "evaluated_at": 1790000020,
+        "expires_at": 1790000320,
         "requested_count": 1,
         "recipients": [
             {
@@ -20,7 +20,7 @@
                 "display_name": "Capacity 5001",
                 "codename": "capacity5001",
                 "channels": {
-                    "email": "opted_out",
+                    "email": "channel_absent",
                     "sms": "available",
                     "push": "opted_out"
                 }
