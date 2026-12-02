@@ -15038,3 +15038,44 @@ fieldset.dates-external-fields {
 @media (max-width: 800px) { .site-funnel { grid-template-columns: 1fr; } .site-journey-summary { text-align: left; width: 100%; padding-left: 22px; } .site-steps time { display: block; margin-bottom: 4px; } }
 @media (max-width: 1000px) { .stat-grid.site-analytics-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .stat-grid.site-analytics-stats { grid-template-columns: 1fr; } }
+
+/* Identity checks: board 9 information layout in the existing dark console. */
+.didit-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 18px; }
+.didit-tab { display: inline-flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 8px 6px 17px; border: 1px solid var(--border); border-radius: 24px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+.didit-tab > span { min-width: 28px; padding: 4px 8px; border-radius: 16px; background: var(--bg-soft); font-weight: 700; }
+.didit-tab.active { border-color: var(--accent); background: var(--accent-soft); }
+.didit-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.didit-failure-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; color: var(--muted); }
+.didit-failure-filter select { max-width: 320px; }
+.didit-notice { display: grid; gap: 5px; margin-bottom: 18px; }
+.didit-table { width: 100%; min-width: 1050px; table-layout: auto; }
+.didit-table th { white-space: normal; }
+.didit-table td { vertical-align: top; padding-top: 21px; padding-bottom: 21px; }
+.didit-table td:nth-child(1) { min-width: 135px; }
+.didit-table td:nth-child(2) { min-width: 112px; }
+.didit-table td:nth-child(3) { min-width: 190px; }
+.didit-table td:nth-child(4) { min-width: 195px; max-width: 310px; }
+.didit-table td:nth-child(5) { min-width: 100px; }
+.didit-member-name { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.didit-muted { color: var(--muted); font-size: 13px; }
+.didit-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+.didit-steps li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; }
+.didit-step { font-size: 12px; color: var(--muted); text-align: right; }
+.didit-step.step-passed { color: #86dab3; }
+.didit-step.step-declined { color: #ff9aab; }
+.didit-step.step-in_review { color: #f1ca7e; }
+.didit-reason { margin: 9px 0 0; color: var(--muted); line-height: 1.45; font-size: 13px; }
+.didit-actions { display: grid; justify-items: start; gap: 8px; }
+.didit-actions .button { white-space: normal; text-align: center; }
+.didit-footer { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin: 18px 0; }
+.didit-footer p { max-width: 720px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.didit-pagination { display: flex; gap: 8px; }
+#admin-granted-verification { scroll-margin-top: 24px; }
+@media (max-width: 720px) { .didit-footer { align-items: flex-start; flex-direction: column; } .didit-tab { font-size: 14px; } }
+
+.didit-attempts { min-width: 0; max-width: 100%; }
+@media (max-width: 720px) {
+  .didit-attempts .page-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .didit-attempts .page-header-copy { min-width: 0; max-width: 100%; }
+  .didit-attempts .page-header h1 { overflow-wrap: anywhere; }
+}

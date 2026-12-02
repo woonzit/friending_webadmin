@@ -1,4 +1,5 @@
 import "server-only";
+import { diditCapability } from "@/lib/diditAttempts";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { coreCall } from "@/lib/core";
@@ -39,6 +40,7 @@ type AdminIdentity = {
   role: string;
   personaConsoleReady: boolean;
   verificationConsoleReady: boolean;
+  diditAttemptsReady: boolean;
   audienceVisibilityConsoleReady: boolean;
   /**
    * T-653. Core's SIBLING `admin_me.audience_visibility_identity` block, and
@@ -127,6 +129,7 @@ const confirmedIdentity = cache(async (email: string, nonce: string, signal: Abo
     personaConsoleReady: personaCapabilityAllows(persona, "read_start_config"),
     verificationConsoleReady: verification?.contract_ready === true
       && verification.actions.includes("verification_console"),
+    diditAttemptsReady: diditCapability(data.didit_attempts)?.can_read === true,
     audienceVisibilityConsoleReady: audienceVisibility?.contract_ready === true
       && audienceVisibility.actions.includes("audience_visibility_catalog"),
     audienceVisibilityIdentityWrite: audienceVisibilityIdentityWriteAuthorized(data),

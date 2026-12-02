@@ -1,3 +1,5 @@
+import { DIDIT_ATTEMPT_ACTION, diditCapability, diditProxyAuthorized, normalizeDiditBody, normalizeDiditResponse } from "@/lib/diditAttempts";
+import { parseUniqueJson } from "@/lib/uniqueJson";
 import { normalizeIdentityBody, normalizeIdentityResponse } from "@/lib/identityVerification";
 import { NextRequest, NextResponse } from "next/server";
 import { adminBridgeCoreTransportError } from "@/lib/adminBridge";
@@ -142,6 +144,7 @@ export async function POST(
   // purpose: the session is valid, so `adminClient` must not send the operator
   // back to /login.
   const principal = adminPrincipalFrom(membership.data);
+  if (diditProxyAuthorized(action, membership.data) === false) return bridgeError("verification-capability-required", 403);
   if (eventContentProxyAuthorized(action, membership.data) === false) {
     return bridgeError("dates-admin-capability-required", 403);
   }
@@ -236,7 +239,7 @@ export async function POST(
     if (raw === null) {
       return bridgeError("too-large", 413);
     }
-    const parsed = raw ? JSON.parse(raw) : {};
+    const parsed = raw ? (action === DIDIT_ATTEMPT_ACTION ? parseUniqueJson(raw) : JSON.parse(raw)) : {};
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return bridgeError("invalid-input", 400);
     }
@@ -437,6 +440,9 @@ export async function POST(
   const identityBody = normalizeIdentityBody(action, body);
   if (identityBody === null) return bridgeError("invalid-input", 400);
   if (identityBody !== undefined) body = identityBody;
+  const diditBody = normalizeDiditBody(action, body);
+  if (diditBody === null) return bridgeError("invalid-input", 400);
+  if (diditBody !== undefined) body = diditBody;
 
   const mailDeliveryBody = normalizeMailDeliveryProxyBody(action, body);
   if (mailDeliveryBody === null) {
@@ -470,7 +476,7 @@ export async function POST(
     // parameters, after the browser's body and the actor, so it is server-owned like them.
     withDatesAdminContract(action, mergeCoreParams(body, { admin_email: session.email })),
     adminActionTimeoutMs(action),
-    { signal: request.signal, strictResponse: true },
+    { signal: request.signal, strictResponse: true, uniqueJson: action === DIDIT_ATTEMPT_ACTION },
   );
   // The action may already have run. This is an unknown outcome, not the
   // definite pre-forward membership refusal used above.
@@ -484,6 +490,11 @@ export async function POST(
   // existing feature classifiers, not membership, own their settlement.
   if (identityBody !== undefined) {
     const projected = normalizeIdentityResponse(result.data, result.status);
+    if (!projected) return bridgeError("invalid-core-response", 502);
+    return NextResponse.json(projected, { status: projected.success ? 200 : Number(projected.status_code), headers: NO_STORE_HEADERS });
+  }
+  if (diditBody !== undefined) {
+    const projected = normalizeDiditResponse(result.data, result.status, diditBody, diditCapability(membership.data.didit_attempts));
     if (!projected) return bridgeError("invalid-core-response", 502);
     return NextResponse.json(projected, { status: projected.success ? 200 : Number(projected.status_code), headers: NO_STORE_HEADERS });
   }

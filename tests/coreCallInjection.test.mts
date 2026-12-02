@@ -311,3 +311,16 @@ test("real coreCall transport failures cross the action-proxy seam into the feat
     restoreFetch();
   }
 });
+
+test("opted-in Didit transport rejects duplicate JSON keys before projection", async () => {
+  try {
+    for (const raw of ['{"success":true,"success":false}', '{"data":{"uid":1,"u\\u0069d":2}}']) {
+      globalThis.fetch = (async () => new Response(raw, { status: 200 })) as typeof fetch;
+      const answer = await coreCall("didit_attempt_list", {}, 3000, { strictResponse: true, uniqueJson: true });
+      assert.equal(answer.status, 502); assert.deepEqual(answer.data, { success: false, error: "invalid-core-response" });
+    }
+    const success = { success: true, status_code: 200, data: { uid: 1 } };
+    globalThis.fetch = (async () => new Response(JSON.stringify(success), { status: 200 })) as typeof fetch;
+    assert.deepEqual((await coreCall("didit_attempt_list", {}, 3000, { strictResponse: true, uniqueJson: true })).data, success);
+  } finally { restoreFetch(); }
+});

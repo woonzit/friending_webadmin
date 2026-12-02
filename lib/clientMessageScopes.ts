@@ -222,9 +222,9 @@ export const CLIENT_MESSAGE_SCOPES = {
   },
   verification: {
     messages: [
-      "adminMembership", "adminWriteOutcome", "common", "verificationAdmin",
+      "adminMembership", "adminWriteOutcome", "common", "diditAttempts", "verificationAdmin",
     ],
-    help: ["verification"],
+    help: ["identityChecks", "verification"],
   },
 } as const satisfies Record<string, ClientMessageScope>;
 

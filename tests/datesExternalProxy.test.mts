@@ -1,3 +1,5 @@
+import * as diditAttempts from "../lib/diditAttempts.ts";
+import { parseUniqueJson } from "../lib/uniqueJson.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -43,7 +45,7 @@ function harness() {
   // Parsing shares the production helpers' realm, so their plain-object guard
   // is tested without the artificial vm Object.prototype mismatch.
   // D-143: the route adds the Admin intake contract selector to Dates requests itself (the real function, as it is).
-  const context: any = { exports: {}, Buffer, JSON, readBoundedText, ...actions, isTrustedAdminRequest, adminBridgeCoreTransportError, webadminErrorEnvelope, ADMIN_MEMBERSHIP_UNCONFIRMED, classifyAdminMembership, withDatesAdminContract,
+  const context: any = { exports: {}, Buffer, JSON, readBoundedText, ...actions, ...diditAttempts, parseUniqueJson, isTrustedAdminRequest, adminBridgeCoreTransportError, webadminErrorEnvelope, ADMIN_MEMBERSHIP_UNCONFIRMED, classifyAdminMembership, withDatesAdminContract,
     // The route hands the browser the projection of a Dates body (lead's ruling on D-143): the real functions, as they are.
     isDatesAdminRoute, projectDatesAdminResponse,
     datesAvailabilityWriteIsRetired, datesExternalProxyCapabilityAuthorized, normalizeDatesExternalProxyBody,

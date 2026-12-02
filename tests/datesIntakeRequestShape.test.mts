@@ -1,3 +1,5 @@
+import * as diditAttempts from "../lib/diditAttempts.ts";
+import { parseUniqueJson } from "../lib/uniqueJson.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -101,7 +103,7 @@ async function bridge(action: string, browserBody: unknown, answer: unknown = { 
 }
 async function forward(action: string, browserBody: unknown, answer: unknown) {
   return capture(answer, async (core) => {
-    const context: any = { exports: {}, Buffer, JSON, readBoundedText, ...actions, isTrustedAdminRequest, adminBridgeCoreTransportError, webadminErrorEnvelope, ADMIN_MEMBERSHIP_UNCONFIRMED, classifyAdminMembership, datesAvailabilityWriteIsRetired, withDatesAdminContract,
+    const context: any = { exports: {}, Buffer, JSON, readBoundedText, ...actions, ...diditAttempts, parseUniqueJson, isTrustedAdminRequest, adminBridgeCoreTransportError, webadminErrorEnvelope, ADMIN_MEMBERSHIP_UNCONFIRMED, classifyAdminMembership, datesAvailabilityWriteIsRetired, withDatesAdminContract,
       isDatesAdminRoute, projectDatesAdminResponse,
       datesExternalProxyCapabilityAuthorized, normalizeDatesExternalProxyBody, datesExternalResolutionAuthorized, normalizeDatesExternalResolutionProxyBody,
       datesIntakeProxyCapabilityAuthorized, normalizeDatesIntakeProxyBody, ADMIN_GRANTED_VERIFICATION_CONTRACT_READY: true,

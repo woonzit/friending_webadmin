@@ -1,3 +1,5 @@
+import * as diditAttempts from "../lib/diditAttempts.ts";
+import { parseUniqueJson } from "../lib/uniqueJson.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -27,7 +29,7 @@ const code = ts.transpileModule(tree.statements.filter((node) => !ts.isImportDec
 async function bridge(answer: MembershipCase, action: string, config: { guest?: boolean; sessionThrows?: boolean; throws?: boolean; finalMe?: MembershipCase; abandonBody?: boolean; research?: boolean; body?: unknown; featureAnswer?: { status: number; data: unknown; abandoned?: boolean } } = {}) {
   const controller = new AbortController(), forwarded: string[] = [], checks: unknown[] = [];
   let bodyReads = 0;
-  const context: any = { exports: {}, Buffer, JSON, readBoundedText, ...actions, ADMIN_MEMBERSHIP_UNCONFIRMED, classifyAdminMembership,
+  const context: any = { exports: {}, Buffer, JSON, readBoundedText, ...actions, ...diditAttempts, parseUniqueJson, ADMIN_MEMBERSHIP_UNCONFIRMED, classifyAdminMembership,
     adminBridgeCoreTransportError, webadminErrorEnvelope, isTrustedAdminRequest, withDatesAdminContract,
     ADMIN_GRANTED_VERIFICATION_CONTRACT_READY: true,
     readAdminSession: async () => { if (config.sessionThrows) throw new Error("DERIVED cookie read failure"); return config.guest ? null : { email: MEMBERSHIP_EMAIL }; },

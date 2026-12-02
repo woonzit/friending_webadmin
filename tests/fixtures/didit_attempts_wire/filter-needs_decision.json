@@ -1,0 +1,49 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "state": "needs_decision",
+        "limit": 25,
+        "evaluated_at": 1796173200,
+        "can_grant": true,
+        "counts": {
+            "all": 8,
+            "needs_decision": 1,
+            "in_progress": 2,
+            "declined": 1,
+            "expired": 1,
+            "start_refused": 2,
+            "verified": 1
+        },
+        "recent_start_refused": {
+            "since": 1796000400,
+            "count": 1,
+            "latest_at": 1796173100
+        },
+        "items": [
+            {
+                "attempt_id": "000000000000000000000000000000000000000000000001",
+                "uid": 101,
+                "display_name": "Synthetic member 1",
+                "member_exists": true,
+                "started_at": 1796173100,
+                "state": "needs_decision",
+                "steps": {
+                    "document": "in_review",
+                    "selfie": "passed",
+                    "face_match": "in_review"
+                },
+                "reason": "document_data_mismatch",
+                "decided_by": "automatic",
+                "summary_observed_at": 1796173150,
+                "declines_this_month": 2,
+                "decline_limit": 3,
+                "decline_limit_applies": true,
+                "session_number": 12,
+                "didit_url": "https://business.didit.me/console/12345678-1234-1234-1234-123456789012/12345678-1234-1234-1234-123456789012/kyc/verifications/12345678-1234-1234-1234-123456789012"
+            }
+        ],
+        "next_cursor": null
+    }
+}

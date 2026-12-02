@@ -37,6 +37,7 @@ import {
 export type AdminHelpConsoleReadiness = {
   personaConsoleReady: boolean;
   verificationConsoleReady: boolean;
+  diditAttemptsReady?: boolean;
   audienceVisibilityConsoleReady: boolean;
   profileTextModerationConsoleReady: boolean;
   /** D-153: Core's `admin_me.friendinggo` block; the three FriendingGO screens refuse to render without it. */
@@ -80,6 +81,8 @@ function dynamic(parent: string): (pathname: string) => boolean {
 }
 
 export const ADMIN_HELP_PAGES = [
+  { key: "identityChecks", route: "/verification/identity-checks", sections: ["attempts"],
+    consoleReady: "diditAttemptsReady", matches: exact("/verification/identity-checks") },
   {
     key: "overview",
     route: "/",
@@ -628,7 +631,7 @@ function adminHelpPageReachable(
   readiness: AdminHelpConsoleReadiness,
 ): boolean {
   return page.ready !== false
-    && (page.consoleReady === undefined || readiness[page.consoleReady]);
+    && (page.consoleReady === undefined || readiness[page.consoleReady] === true);
 }
 
 /**

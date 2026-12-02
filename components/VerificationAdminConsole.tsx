@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -170,7 +171,7 @@ function badgeSymbol(slot: VerificationBadgeSlot): string {
   return slot === "strong" ? "◆" : "✓";
 }
 
-export default function VerificationAdminConsole({ initialTab, methodAccess }: { initialTab: VerificationTabKey; methodAccess: VerificationMethodAccess }) {
+export default function VerificationAdminConsole({ initialTab, methodAccess, diditAttemptsReady = false }: { initialTab: VerificationTabKey; methodAccess: VerificationMethodAccess; diditAttemptsReady?: boolean }) {
   const t = useTranslations("verificationAdmin");
   const locale = useLocale() === "hu" ? "hu" : "en";
   const [tab, setTab] = useState<VerificationTabKey>(initialTab);
@@ -688,7 +689,9 @@ export default function VerificationAdminConsole({ initialTab, methodAccess }: {
 
   return (
     <>
-      <PageHeader eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} actions={<button type="button" className="button button-secondary button-small" onClick={() => void load()}>{t("live.refresh")}</button>} />
+      <PageHeader eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} actions={<>
+        {diditAttemptsReady && <Link className="button button-secondary button-small" href="/verification/identity-checks">{t("identityChecks")}</Link>}
+        <button type="button" className="button button-secondary button-small" onClick={() => void load()}>{t("live.refresh")}</button></>} />
       {!data.activation_guard.non_none_publish_ready ? <div className="alert alert-warning page-alert"><strong>{t("live.activationBlocked")}</strong> {data.activation_guard.blocking_reasons.map((value) => t(`live.activationReasons.${value}`)).join(", ")}</div> : null}
       {pending ? <div className="alert alert-info page-alert"><strong>{t("live.pendingMutation")}</strong> {pending.action} · {pending.target} <button type="button" className="button button-secondary button-small" disabled={busy} onClick={() => void executeMutation(pending)}>{t("live.retryExact")}</button></div> : null}
       {notice ? <div className={`alert alert-${notice.tone} page-alert`} role="status">{notice.text}</div> : null}

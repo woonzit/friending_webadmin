@@ -1,0 +1,180 @@
+{
+    "schema_version": 1,
+    "contract_version": 1,
+    "source_commit": "4c16e8f3cef20bc2bd5d9e7962d0a6659373a86e",
+    "fixture_set_sha256": "c6b5726bbd75eaf26060977e1e644b7cc9e33afe7d20fcd0040c285b7a648b0f",
+    "provenance": {
+        "generator": "tests/didit_attempt_storage_test.php",
+        "generator_sha256": "f848ae481529129f29cb21cc40086362c6ba5b6ad9fdd3f764e2adcd813bb35d",
+        "wire_adapter": "DiditAttemptController::list / Response::raw",
+        "evaluated_at": 1796173200,
+        "source_paths": [
+            "config/",
+            "src/"
+        ]
+    },
+    "fixtures": [
+        {
+            "file": "empty.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "contract_version": "1"
+            },
+            "sha256": "04377c9de866877bf51c9862f588291f9b2d7ea4a750ec2ff26df13b419531c3"
+        },
+        {
+            "file": "filter-all.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "all",
+                "contract_version": "1"
+            },
+            "sha256": "d92858b71bcbb36c6af8bc27b7cc4285cbed1db69a3923b3e47a4e2d1fc9f09b"
+        },
+        {
+            "file": "filter-declined.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "declined",
+                "contract_version": "1"
+            },
+            "sha256": "ee632c2a77d79580ad395e9b313214e20741f463d9dfb3b13694a2a85541ea41"
+        },
+        {
+            "file": "filter-didnt_go_through.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "didnt_go_through",
+                "contract_version": "1"
+            },
+            "sha256": "ebe5569d78db72008d8eabd6ac804677725cd901e5f210fdf9a4a2ed38aa21cf"
+        },
+        {
+            "file": "filter-expired.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "expired",
+                "contract_version": "1"
+            },
+            "sha256": "e494f55b2e822964b7726787992e0ebc358b86828b3881dd60af10872f912b82"
+        },
+        {
+            "file": "filter-in_progress.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "in_progress",
+                "contract_version": "1"
+            },
+            "sha256": "7ef22e304c9c2ec4c19373c4503f19c0369ad2dd719c8ab706b2e8363e903914"
+        },
+        {
+            "file": "filter-needs_decision.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "needs_decision",
+                "contract_version": "1"
+            },
+            "sha256": "c6a3986171bb15d1fcdff9a8828349e3e51b0e384aa15deb5a88852e344d7d7c"
+        },
+        {
+            "file": "filter-start_refused.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "start_refused",
+                "contract_version": "1"
+            },
+            "sha256": "7216f0bfbd1ac2592d68e88b5c09e5eba6f3c6d7d095b6b938e5e88b71ac5905"
+        },
+        {
+            "file": "filter-verified.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "verified",
+                "contract_version": "1"
+            },
+            "sha256": "617aeba95e3b57c1a7897639403b1d9722c85f9015aa0a269f89262d8f1e9f90"
+        },
+        {
+            "file": "invalid-selector.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "cursor": "eyJzdGF0ZSI6ImFsbCIsImF0IjoxNzk2MTczMTAwLCJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9",
+                "state": "declined",
+                "contract_version": "1"
+            },
+            "sha256": "4333353fe8bd0ff6c8916c925bc429ac17f9a609565ed2290d74e17e3dedaf90"
+        },
+        {
+            "file": "list-all.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "state": "all",
+                "contract_version": "1"
+            },
+            "sha256": "d92858b71bcbb36c6af8bc27b7cc4285cbed1db69a3923b3e47a4e2d1fc9f09b"
+        },
+        {
+            "file": "list-viewer.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "contract_version": "1"
+            },
+            "sha256": "93d8b1cbe9af070261788898f01c410cb139b3ba3a224681ce4b45ef936057cc"
+        },
+        {
+            "file": "member-deleted.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "contract_version": "1"
+            },
+            "sha256": "af721e6c143e3897e500e4128859491555bb456dcb4fb106153e010c29c31be9"
+        },
+        {
+            "file": "page-2.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "limit": "2",
+                "cursor": "eyJzdGF0ZSI6ImFsbCIsImF0IjoxNzk2MTczMTAwLCJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNiJ9",
+                "contract_version": "1"
+            },
+            "sha256": "b2861dd5d82535b2dcac49af24d68a1db6a869c872c4ff284ece4d02ce095d75"
+        },
+        {
+            "file": "page-4.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "limit": "2",
+                "cursor": "eyJzdGF0ZSI6ImFsbCIsImF0IjoxNzk2MTczMTAwLCJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNCJ9",
+                "contract_version": "1"
+            },
+            "sha256": "1a61e3d3dd01a75193e829cf25f1bf1a797ebf28b4cf21cfa7eb02a6649ddea8"
+        },
+        {
+            "file": "page-6.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "limit": "2",
+                "cursor": "eyJzdGF0ZSI6ImFsbCIsImF0IjoxNzk2MTczMTAwLCJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMiJ9",
+                "contract_version": "1"
+            },
+            "sha256": "6565e9d0061c2b566442b67c1057857cf3a7fa319a0f93fdb016df75d59b1862"
+        },
+        {
+            "file": "page-first.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "limit": "2",
+                "contract_version": "1"
+            },
+            "sha256": "a5a54d663d2f384e2494d0edff7fa7989c5014a2d3b1d877859cbb91f820ac96"
+        },
+        {
+            "file": "revoked.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "contract_version": "1"
+            },
+            "sha256": "9ac8a6d67f6623432e7be382535ac55ee370f62c947aff2d2ca79a136757ef96"
+        }
+    ]
+}

@@ -53,6 +53,15 @@ export default function AdminGrantedVerificationPanel({ uid, adminMe }: { uid: n
   const t = useTranslations("userDetail.adminGrantedVerification");
   const locale = useLocale();
   const [state, setState] = useState<"loading" | "ready" | "error" | "hidden">("loading");
+  const anchoredUid = useRef<number | null>(null);
+  useEffect(() => {
+    if (state !== "ready" || anchoredUid.current === uid || window.location.hash !== "#admin-granted-verification") return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("admin-granted-verification")?.scrollIntoView({ block: "start" });
+      anchoredUid.current = uid;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [state, uid]);
   const [capability, setCapability] = useState<AdminGrantedVerificationAdminMe | null>(null);
   const [resource, setResource] = useState<AdminGrantedVerificationResource | null>(null);
   const [method, setMethod] = useState<AdminGrantedVerificationMethod>("video");
@@ -309,12 +318,12 @@ export default function AdminGrantedVerificationPanel({ uid, adminMe }: { uid: n
 
   if (state === "hidden") return null;
   if (state === "loading") return (
-    <section className="panel admin-granted-verification-panel">
+    <section id="admin-granted-verification" className="panel admin-granted-verification-panel">
       <div className="panel-body"><p className="page-subtitle">{t("live.loading")}</p></div>
     </section>
   );
   if (state === "error" || !resource || !capability) return (
-    <section className="panel admin-granted-verification-panel">
+    <section id="admin-granted-verification" className="panel admin-granted-verification-panel">
       <div className="panel-body">
         <div className="alert alert-error">{t("live.loadError")}</div>
         <button type="button" className="button button-secondary" onClick={() => void load()}>{t("live.retryLoad")}</button>
@@ -328,7 +337,7 @@ export default function AdminGrantedVerificationPanel({ uid, adminMe }: { uid: n
   const reasonCount = adminGrantedVerificationTextLength(normalizedReason ?? reason);
 
   return (
-    <section className="panel admin-granted-verification-panel">
+    <section id="admin-granted-verification" className="panel admin-granted-verification-panel">
       <div className="panel-header">
         <div><h2>{t("title")}</h2><p>{t("copy")}</p></div>
         <span className={`verification-level-pill level-${resource.effective_level}`}>

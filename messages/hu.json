@@ -3552,6 +3552,26 @@
             }
           }
         }
+      },
+      "identityChecks": {
+        "title": "Az ellenőrzési lista súgója",
+        "summary": "Itt követheted az éles Didit-ellenőrzések állapotát és eredményét. Okmányadatok és biometrikus képek nem jelennek meg ezen az oldalon.",
+        "steps": {
+          "1": "A Döntésre vár nézetben találod az átnézendő ellenőrzéseket.",
+          "2": "Döntés előtt nyisd meg a munkamenetet a Diditben, és nézd át a bizonyítékokat.",
+          "3": "A Beengedés a tag adatlapján lévő jogosultsági panelre vezet. Kövesd az ottani ellenőrzési és megerősítési lépéseket."
+        },
+        "sections": {
+          "attempts": {
+            "title": "Próbálkozások és havi elutasítások",
+            "purpose": "Minden sor egy próbálkozás. A darabszámok a korábbi és az aktuális ellenőrzéseket is tartalmazzák. Az ellenőrzött sor a próbálkozás eredményét jelzi; a tag aktuális hozzáférését az adatlapján látod.",
+            "actions": {
+              "1": "Külön is szűrhetsz az elutasított, lejárt és el sem indult ellenőrzésekre.",
+              "2": "Döntés után frissítsd a listát. A hiányzó régi összesítés azt jelenti, hogy a részeredményeket még nem mentettük el."
+            },
+            "guidance": "A befejezetlenül lejárt munkamenetek és a sikertelen indítások nem növelik az elutasítások számát. A havi korlát azokra vonatkozik, akik még sosem mentek át személyazonosság-ellenőrzésen. A sárga jelzés a közelmúltbeli indítási hibákat mutatja; az okukat nem állapítja meg."
+          }
+        }
       }
     }
   },
@@ -3625,7 +3645,8 @@
     "cannedTemplates": "Üzenetsablonok",
     "appReview": "App Review sandbox",
     "woonz": "Woonz",
-    "siteAnalytics": "Friending webstatisztika"
+    "siteAnalytics": "Friending webstatisztika",
+    "identityChecks": "Személyazonosság-ellenőrzések"
   },
   "pinger": {
     "eyebrow": "Tagok közötti interakció",
@@ -5221,7 +5242,8 @@
         "title": "Előbb az új iOS-appnak kell megjelennie.",
         "copy": "Ne tedd közzé a gesztusos fotós szelfit egyetlen sorban se, se globálisan, se storefrontban, amíg az App Store-ban meg nem jelenik az az iOS-verzió, amelyik el tudja készíteni. A régebbi appverziót használó tagok a Váróteremben ragadnának, és nem tudnák igazolni magukat."
       }
-    }
+    },
+    "identityChecks": "Személyazonosság-ellenőrzések"
   },
   "cannedTemplates": {
     "eyebrow": "Kommunikációs könyvtár",
@@ -13404,5 +13426,83 @@
     "saved": "A hitelesítési szolgáltató beállításait elmentettük.",
     "conflict": "A beállítások közben megváltoztak. Betöltöttük az aktuális értékeket; mentés előtt ellenőrizd őket.",
     "saveError": "A mentés eredménye nem igazolható. Újrapróbálás előtt ellenőrizd az újra betöltött beállításokat."
+  },
+  "diditAttempts": {
+    "eyebrow": "Ellenőrzés",
+    "title": "Személyazonosság-ellenőrzések",
+    "subtitle": "Itt látod, ki vár döntésre, melyik ellenőrzés maradt félbe, és miért nem sikerült egy próbálkozás.",
+    "refresh": "Frissítés",
+    "filters": "Ellenőrzések szűrése",
+    "failureFilter": "Sikertelen ellenőrzések szűrése",
+    "tabs": {
+      "all": "Összes",
+      "needs_decision": "Döntésre vár",
+      "in_progress": "Folyamatban",
+      "didnt_go_through": "Nem sikerült",
+      "verified": "Ellenőrzött"
+    },
+    "states": {
+      "needs_decision": "A döntésedre vár",
+      "in_progress": "Folyamatban",
+      "declined": "Elutasítva",
+      "expired": "Befejezetlenül lejárt",
+      "start_refused": "Nem indult el",
+      "verified": "Ellenőrzött",
+      "didnt_go_through": "Minden sikertelen ellenőrzés"
+    },
+    "columns": {
+      "member": "Tag",
+      "started": "Kezdés",
+      "reached": "Eddig jutott",
+      "result": "Eredmény",
+      "tries": "Havi elutasítások",
+      "action": "Művelet"
+    },
+    "stepNames": {
+      "document": "Okmány",
+      "selfie": "Szelfi",
+      "face_match": "Arcegyezés"
+    },
+    "steps": {
+      "passed": "Sikeres",
+      "in_review": "Átnézés alatt",
+      "declined": "Elutasítva",
+      "not_reached": "Nem jutott el ide",
+      "unknown": "Még nincs eredmény"
+    },
+    "reasons": {
+      "document_unreadable": "Az okmányt nem sikerült megbízhatóan kiolvasni.",
+      "document_unsupported": "Ez az okmánytípus nem támogatott.",
+      "document_data_mismatch": "Az okmány gépi kódja és a kiolvasott szöveg eltér.",
+      "selfie_failed": "A szelfi ellenőrzése sikertelen.",
+      "face_not_matched": "Az arcegyezés ellenőrzése sikertelen.",
+      "other": "Más ellenőrzés jelzett problémát. A részleteket a Diditben nézheted meg."
+    },
+    "decidedBy": {
+      "manual": "Emberi döntés",
+      "automatic": "Automatikus döntés"
+    },
+    "uid": "UID {uid}",
+    "session": "Didit #{number}",
+    "unnamed": "Név nélküli tag",
+    "deleted": "A tag már nem elérhető",
+    "noSummary": "Nincs mentett részeredmény",
+    "loadError": "Nem sikerült betölteni az ellenőrzéseket. Próbáld újra.",
+    "empty": "Nincs ilyen ellenőrzés",
+    "emptyCopy": "Válassz másik szűrőt, vagy frissítsd a listát.",
+    "startNotice": "Az elmúlt 48 órában {count} új ellenőrzést nem sikerült elindítani.",
+    "startNoticeDetail": "Legutóbbi próbálkozás: {date}. Ha ez folytatódik, nézd meg a Didit egyenlegét és a szolgáltatás állapotát.",
+    "expiredCopy": "A munkamenet befejezés előtt lejárt. Ez nem számít új elutasításnak.",
+    "refusedCopy": "Nem jött létre ellenőrzési munkamenet.",
+    "declineCount": "{count} / {limit}",
+    "declinesOnly": "{count} elutasítás",
+    "limitReached": "Elérte a havi elutasítási korlátot",
+    "openDidit": "Megnyitás a Diditben",
+    "letIn": "Beengedés",
+    "linkUnavailable": "A konzolhivatkozás nem elérhető",
+    "countNote": "Minden sor egy ellenőrzés.",
+    "monthNote": "Az első ellenőrzés korlátjába csak a szolgáltatói elutasítások számítanak bele, az aktuális UTC hónapban.",
+    "previous": "Előző",
+    "next": "Következő"
   }
 }

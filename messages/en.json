@@ -3552,6 +3552,26 @@
             }
           }
         }
+      },
+      "identityChecks": {
+        "title": "Identity checks help",
+        "summary": "Review the progress and outcome of each live Didit check. No identity documents or biometric images are shown here.",
+        "steps": {
+          "1": "Use Needs decision to find checks waiting for a review.",
+          "2": "Open the session in Didit to inspect its evidence before deciding.",
+          "3": "Let in opens the existing grant panel on the member’s page. Follow that panel’s review and confirmation steps."
+        },
+        "sections": {
+          "attempts": {
+            "title": "Checks and monthly declines",
+            "purpose": "Each row is one attempt. Counts include older attempts as well as current ones. A verified attempt records its outcome; the member’s page shows their current access.",
+            "actions": {
+              "1": "Filter declined, expired and failed starts separately.",
+              "2": "Refresh after a decision. A missing historical summary means the results have not been saved yet."
+            },
+            "guidance": "Expired unfinished checks and failed starts do not add a decline. The monthly decline limit applies to members who have never passed ID verification. An amber notice reports recent failed starts; it does not identify their cause."
+          }
+        }
       }
     }
   },
@@ -3625,7 +3645,8 @@
     "cannedTemplates": "Message templates",
     "appReview": "App Review sandbox",
     "woonz": "Woonz",
-    "siteAnalytics": "Friending website analytics"
+    "siteAnalytics": "Friending website analytics",
+    "identityChecks": "Identity checks"
   },
   "pinger": {
     "eyebrow": "Member interaction",
@@ -5221,7 +5242,8 @@
         "title": "The new iOS app has to be out first.",
         "copy": "Do not publish the gesture photo selfie for any row, global or storefront, until the iOS app version that can take it is available in the App Store. Members on older app versions would be held in the Waiting Room with no way to verify."
       }
-    }
+    },
+    "identityChecks": "Identity checks"
   },
   "cannedTemplates": {
     "eyebrow": "Communications library",
@@ -13404,5 +13426,83 @@
     "saved": "Identity provider settings saved.",
     "conflict": "Settings changed elsewhere. The current settings have been reloaded. Review them before saving.",
     "saveError": "Save could not be confirmed. Check the reloaded settings before trying again."
+  },
+  "diditAttempts": {
+    "eyebrow": "Verification",
+    "title": "Identity checks",
+    "subtitle": "See who is waiting for a decision, which checks are unfinished, and why a check did not go through.",
+    "refresh": "Refresh",
+    "filters": "Filter identity checks",
+    "failureFilter": "Show unsuccessful checks",
+    "tabs": {
+      "all": "All",
+      "needs_decision": "Needs decision",
+      "in_progress": "In progress",
+      "didnt_go_through": "Didn’t go through",
+      "verified": "Verified"
+    },
+    "states": {
+      "needs_decision": "Waiting for your decision",
+      "in_progress": "In progress",
+      "declined": "Declined",
+      "expired": "Expired unfinished",
+      "start_refused": "Could not start",
+      "verified": "Verified",
+      "didnt_go_through": "All unsuccessful checks"
+    },
+    "columns": {
+      "member": "Member",
+      "started": "Started",
+      "reached": "Reached",
+      "result": "Result",
+      "tries": "Declines this month",
+      "action": "Action"
+    },
+    "stepNames": {
+      "document": "Document",
+      "selfie": "Selfie",
+      "face_match": "Face match"
+    },
+    "steps": {
+      "passed": "Passed",
+      "in_review": "In review",
+      "declined": "Declined",
+      "not_reached": "Not reached",
+      "unknown": "No result yet"
+    },
+    "reasons": {
+      "document_unreadable": "The document could not be read reliably.",
+      "document_unsupported": "This document type is not supported.",
+      "document_data_mismatch": "The document’s machine-readable data and extracted text differ.",
+      "selfie_failed": "The selfie check failed.",
+      "face_not_matched": "The face match failed.",
+      "other": "Another check raised a warning. Review the details in Didit."
+    },
+    "decidedBy": {
+      "manual": "Manual decision",
+      "automatic": "Automatic decision"
+    },
+    "uid": "UID {uid}",
+    "session": "Didit #{number}",
+    "unnamed": "Unnamed member",
+    "deleted": "Member no longer available",
+    "noSummary": "No saved step results",
+    "loadError": "Could not load identity checks. Try again.",
+    "empty": "No checks in this view",
+    "emptyCopy": "Choose another filter or refresh to check again.",
+    "startNotice": "{count, plural, one {# new check could not be started in the last 48 hours.} other {# new checks could not be started in the last 48 hours.}}",
+    "startNoticeDetail": "Latest attempt: {date}. Check Didit’s balance and service status if this continues.",
+    "expiredCopy": "The session ended before completion. It does not count as a new decline.",
+    "refusedCopy": "No verification session was created.",
+    "declineCount": "{count} of {limit}",
+    "declinesOnly": "{count} declines",
+    "limitReached": "Monthly decline limit reached",
+    "openDidit": "Open in Didit",
+    "letIn": "Let in",
+    "linkUnavailable": "Console link unavailable",
+    "countNote": "Each row is one check.",
+    "monthNote": "Only provider declines count toward the first-verification limit, in the current UTC month.",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

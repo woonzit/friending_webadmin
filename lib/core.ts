@@ -1,4 +1,5 @@
 import "server-only";
+import { parseUniqueJson } from "@/lib/uniqueJson";
 
 type CoreResult<T = Record<string, unknown>> = {
   status: number;
@@ -11,6 +12,8 @@ export type CoreCallOptions = {
   membershipCheck?: boolean;
   /** Opt-in for post-forward outcome checking: HTTP errors / late bodies are not successes. */
   strictResponse?: boolean;
+  /** Opt-in closed contracts reject duplicate JSON object keys before projection. */
+  uniqueJson?: boolean;
 };
 
 const CORE_API_BASE = (process.env.CORE_API_BASE ?? "https://core.friending.com").replace(/\/+$/, "");
@@ -134,7 +137,7 @@ export async function coreCall<T = Record<string, unknown>>(
 
   let data: T | null = null;
   try {
-    data = (await response.json()) as T;
+    data = (options.uniqueJson ? parseUniqueJson(await response.text()) : await response.json()) as T;
   } catch {
     return { status: 502, data: { success: false, error: "invalid-core-response" } as T };
   }

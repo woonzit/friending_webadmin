@@ -1,0 +1,27 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "state": "all",
+        "limit": 25,
+        "evaluated_at": 1796173200,
+        "can_grant": true,
+        "counts": {
+            "all": 0,
+            "needs_decision": 0,
+            "in_progress": 0,
+            "declined": 0,
+            "expired": 0,
+            "start_refused": 0,
+            "verified": 0
+        },
+        "recent_start_refused": {
+            "since": 1796000400,
+            "count": 0,
+            "latest_at": null
+        },
+        "items": [],
+        "next_cursor": null
+    }
+}

@@ -25,7 +25,8 @@ const NAV: Array<{ href: string; key: string; icon: IconName; exact?: boolean; r
   { href: "/text-moderation", key: "textModeration", icon: "reportedContent", ready: PROFILE_TEXT_MODERATION_CONTRACT_READY },
   { href: "/into-tag-moderation", key: "intoTagModeration", icon: "intoTagModeration" },
   { href: "/profile-verification", key: "profileVerification", icon: "verification" },
-  { href: "/verification", key: "verificationSettings", icon: "verification" },
+  { href: "/verification", key: "verificationSettings", icon: "verification", exact: true },
+  { href: "/verification/identity-checks", key: "identityChecks", icon: "verification" },
   { href: "/persona", key: "persona", icon: "persona" },
   { href: "/profile-location", key: "profileLocation", icon: "profileLocation" },
   { href: "/dates", key: "dates", icon: "dates" },
@@ -117,6 +118,7 @@ export default function Shell({
   adminEmail,
   personaConsoleReady,
   verificationConsoleReady,
+  diditAttemptsReady = false,
   audienceVisibilityConsoleReady,
   profileTextModerationConsoleReady,
   friendingGoConsoleReady,
@@ -125,6 +127,7 @@ export default function Shell({
   adminEmail: string;
   personaConsoleReady: boolean;
   verificationConsoleReady: boolean;
+  diditAttemptsReady?: boolean;
   audienceVisibilityConsoleReady: boolean;
   profileTextModerationConsoleReady: boolean;
   friendingGoConsoleReady: boolean;
@@ -141,10 +144,11 @@ export default function Shell({
   const helpReadiness = useMemo(() => ({
     personaConsoleReady,
     verificationConsoleReady,
+    diditAttemptsReady,
     audienceVisibilityConsoleReady,
     profileTextModerationConsoleReady,
     friendingGoConsoleReady,
-  }), [personaConsoleReady, verificationConsoleReady, audienceVisibilityConsoleReady, profileTextModerationConsoleReady, friendingGoConsoleReady]);
+  }), [personaConsoleReady, verificationConsoleReady, diditAttemptsReady, audienceVisibilityConsoleReady, profileTextModerationConsoleReady, friendingGoConsoleReady]);
 
   async function logout() {
     if (!await confirmResearchNavigation()) return;
@@ -186,6 +190,7 @@ export default function Shell({
           {NAV.filter((item) => item.ready !== false
             && (item.key !== "persona" || personaConsoleReady)
             && (item.key !== "verificationSettings" || verificationConsoleReady)
+            && (item.key !== "identityChecks" || diditAttemptsReady)
             && (item.key !== "audienceVisibility" || audienceVisibilityConsoleReady)
             && (item.key !== "textModeration" || profileTextModerationConsoleReady)
             && (item.key !== "friendingGo" || friendingGoConsoleReady)).map((item) => {
@@ -230,6 +235,7 @@ export default function Shell({
       <div className="membership-retained" hidden={membershipUnconfirmed}><AdminHelp
         personaConsoleReady={personaConsoleReady}
         verificationConsoleReady={verificationConsoleReady}
+        diditAttemptsReady={diditAttemptsReady}
         audienceVisibilityConsoleReady={audienceVisibilityConsoleReady}
         profileTextModerationConsoleReady={profileTextModerationConsoleReady}
         friendingGoConsoleReady={friendingGoConsoleReady}

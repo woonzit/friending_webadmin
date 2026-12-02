@@ -22,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         adminEmail={me.email}
         personaConsoleReady={me.personaConsoleReady}
         verificationConsoleReady={me.verificationConsoleReady}
+        diditAttemptsReady={me.diditAttemptsReady}
         audienceVisibilityConsoleReady={me.audienceVisibilityConsoleReady}
         profileTextModerationConsoleReady={me.profileTextModerationConsoleReady}
         friendingGoConsoleReady={me.friendingGoConsoleReady}

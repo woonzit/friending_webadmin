@@ -1,0 +1,70 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "state": "all",
+        "limit": 2,
+        "evaluated_at": 1796173200,
+        "can_grant": true,
+        "counts": {
+            "all": 8,
+            "needs_decision": 1,
+            "in_progress": 2,
+            "declined": 1,
+            "expired": 1,
+            "start_refused": 2,
+            "verified": 1
+        },
+        "recent_start_refused": {
+            "since": 1796000400,
+            "count": 1,
+            "latest_at": 1796173100
+        },
+        "items": [
+            {
+                "attempt_id": "000000000000000000000000000000000000000000000003",
+                "uid": 103,
+                "display_name": "Synthetic member 3",
+                "member_exists": true,
+                "started_at": 1796173100,
+                "state": "in_progress",
+                "steps": {
+                    "document": null,
+                    "selfie": null,
+                    "face_match": null
+                },
+                "reason": null,
+                "decided_by": null,
+                "summary_observed_at": null,
+                "declines_this_month": 2,
+                "decline_limit": 3,
+                "decline_limit_applies": true,
+                "session_number": null,
+                "didit_url": "https://business.didit.me/console/12345678-1234-1234-1234-123456789012/12345678-1234-1234-1234-123456789012/kyc/verifications/12345678-1234-1234-1234-123456789012"
+            },
+            {
+                "attempt_id": "000000000000000000000000000000000000000000000002",
+                "uid": 102,
+                "display_name": "Synthetic member 2",
+                "member_exists": true,
+                "started_at": 1796173100,
+                "state": "in_progress",
+                "steps": {
+                    "document": null,
+                    "selfie": null,
+                    "face_match": null
+                },
+                "reason": null,
+                "decided_by": null,
+                "summary_observed_at": null,
+                "declines_this_month": 0,
+                "decline_limit": 3,
+                "decline_limit_applies": true,
+                "session_number": null,
+                "didit_url": "https://business.didit.me/console/12345678-1234-1234-1234-123456789012/12345678-1234-1234-1234-123456789012/kyc/verifications/12345678-1234-1234-1234-123456789012"
+            }
+        ],
+        "next_cursor": "eyJzdGF0ZSI6ImFsbCIsImF0IjoxNzk2MTczMTAwLCJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMiJ9"
+    }
+}
