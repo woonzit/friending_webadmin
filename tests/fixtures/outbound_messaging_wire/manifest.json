@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "contract": "outbound-messaging-webadmin-v1",
-    "source_commit": "7adfc02296ff3054060e100a609116a3395cf14e",
+    "source_commit": "bfc8266ee9c69afb62d243a7bb1d340a55563355",
     "fixture_set_sha256": "e914f45efab97f13d607e156718c3fc3b9d849e47c5b8ed425421a48464fc7c7",
     "provenance": {
         "generator": "tests/outbound_messaging_wire_capture_test.php",
@@ -36,6 +36,7 @@
             "src/Http/Controllers/DatesWallController.php",
             "src/Http/Controllers/DiditAttemptController.php",
             "src/Http/Controllers/EmailVerificationController.php",
+            "src/Http/Controllers/ExploreEarlyController.php",
             "src/Http/Controllers/FeedController.php",
             "src/Http/Controllers/FootprintController.php",
             "src/Http/Controllers/ForcedVerificationAdminController.php",

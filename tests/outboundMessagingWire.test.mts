@@ -30,11 +30,11 @@ import {
  */
 const PIN = {
   /** The Core commit the directory was copied from (T951 rebased on released T952; 17 consent-default bodies reviewed). */
-  core: "20495c9291c49f1a828e3a37be7a11c016694804",
+  core: "39b48d23f33049120058928326b3fbc853407686",
   /** sha256 of manifest.json. */
-  manifest: "093eb589ede8a9777f3a601847ce87c2f8acb7cfcda8ab98c87e950b2ddf721d",
+  manifest: "b1e083294f77d364fc55dd3d2357e6089924adacef810a0d0289381c59d48a53",
   /** The manifest's source binding (an ancestor of `core`). */
-  source_commit: "7adfc02296ff3054060e100a609116a3395cf14e",
+  source_commit: "bfc8266ee9c69afb62d243a7bb1d340a55563355",
   /** `fixture_set_sha256`: the 51 bodies. */
   set: "e914f45efab97f13d607e156718c3fc3b9d849e47c5b8ed425421a48464fc7c7",
   /** sha256 of Core's generator, tests/outbound_messaging_wire_capture_test.php. */
