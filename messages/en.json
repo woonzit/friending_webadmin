@@ -13473,6 +13473,7 @@
     "reasons": {
       "document_unreadable": "The document could not be read reliably.",
       "document_unsupported": "This document type is not supported.",
+      "document_not_original": "The document may be a copy or have an altered portrait.",
       "document_data_mismatch": "The document’s machine-readable data and extracted text differ.",
       "selfie_failed": "The selfie check failed.",
       "face_not_matched": "The face match failed.",
@@ -13495,7 +13496,7 @@
     "expiredCopy": "The session ended before completion. It does not count as a new decline.",
     "refusedCopy": "No verification session was created.",
     "declineCount": "{count} of {limit}",
-    "declinesOnly": "{count} declines",
+    "declinesOnly": "{count, plural, one {# decline} other {# declines}}",
     "limitReached": "Monthly decline limit reached",
     "openDidit": "Open in Didit",
     "letIn": "Let in",

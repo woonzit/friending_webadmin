@@ -1,11 +1,11 @@
 {
     "schema_version": 1,
     "contract_version": 1,
-    "source_commit": "4c16e8f3cef20bc2bd5d9e7962d0a6659373a86e",
-    "fixture_set_sha256": "c6b5726bbd75eaf26060977e1e644b7cc9e33afe7d20fcd0040c285b7a648b0f",
+    "source_commit": "d2e60b09b26484cdf76ae98da15e0797d52246c2",
+    "fixture_set_sha256": "daf8b231a7b595073c17e3ca0619cdefc1ebfefaf6e50eca996a1c6c9047c245",
     "provenance": {
         "generator": "tests/didit_attempt_storage_test.php",
-        "generator_sha256": "f848ae481529129f29cb21cc40086362c6ba5b6ad9fdd3f764e2adcd813bb35d",
+        "generator_sha256": "6f4a6f4fe4c71b49474df4949218566e66eb46c40aa5fc1c7949c272d7ac066c",
         "wire_adapter": "DiditAttemptController::list / Response::raw",
         "evaluated_at": 1796173200,
         "source_paths": [
@@ -14,6 +14,14 @@
         ]
     },
     "fixtures": [
+        {
+            "file": "document-not-original.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "contract_version": "1"
+            },
+            "sha256": "869667a55f7fee556a4b3e921a4ec8e11922a9cb6605487135b2407eeb935ca1"
+        },
         {
             "file": "empty.json",
             "route": "/v1/webadmin/didit_attempt_list",
@@ -29,7 +37,7 @@
                 "state": "all",
                 "contract_version": "1"
             },
-            "sha256": "d92858b71bcbb36c6af8bc27b7cc4285cbed1db69a3923b3e47a4e2d1fc9f09b"
+            "sha256": "83cf66eee7abda56623a00235d395c36a8453876406422a89e138b11e8eade84"
         },
         {
             "file": "filter-declined.json",
@@ -74,7 +82,7 @@
                 "state": "needs_decision",
                 "contract_version": "1"
             },
-            "sha256": "c6a3986171bb15d1fcdff9a8828349e3e51b0e384aa15deb5a88852e344d7d7c"
+            "sha256": "daf0ff9ced92396ee8308a2c6270ae34496db12e88421fa5330b4e7d0899c095"
         },
         {
             "file": "filter-start_refused.json",
@@ -111,7 +119,7 @@
                 "state": "all",
                 "contract_version": "1"
             },
-            "sha256": "d92858b71bcbb36c6af8bc27b7cc4285cbed1db69a3923b3e47a4e2d1fc9f09b"
+            "sha256": "83cf66eee7abda56623a00235d395c36a8453876406422a89e138b11e8eade84"
         },
         {
             "file": "list-viewer.json",
@@ -119,7 +127,7 @@
             "request": {
                 "contract_version": "1"
             },
-            "sha256": "93d8b1cbe9af070261788898f01c410cb139b3ba3a224681ce4b45ef936057cc"
+            "sha256": "9fd0b152ea1ff46dc2210c27ba29ad8013e9149d80ddee940007c3b26373f128"
         },
         {
             "file": "member-deleted.json",
@@ -127,7 +135,15 @@
             "request": {
                 "contract_version": "1"
             },
-            "sha256": "af721e6c143e3897e500e4128859491555bb456dcb4fb106153e010c29c31be9"
+            "sha256": "ae48e1aef12b1c17c28344715ccec47a9ca957c0207b578250b8339fd440f5c3"
+        },
+        {
+            "file": "normalized-name-and-clock.json",
+            "route": "/v1/webadmin/didit_attempt_list",
+            "request": {
+                "contract_version": "1"
+            },
+            "sha256": "66c688a1040cde7ece26508b97204f1b688f797fd95dcc9c99de92da533335a6"
         },
         {
             "file": "page-2.json",
@@ -157,7 +173,7 @@
                 "cursor": "eyJzdGF0ZSI6ImFsbCIsImF0IjoxNzk2MTczMTAwLCJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMiJ9",
                 "contract_version": "1"
             },
-            "sha256": "6565e9d0061c2b566442b67c1057857cf3a7fa319a0f93fdb016df75d59b1862"
+            "sha256": "518725a28098eebac4560eb54cd00a04941b8542013e2530ce3728ecdcde1139"
         },
         {
             "file": "page-first.json",

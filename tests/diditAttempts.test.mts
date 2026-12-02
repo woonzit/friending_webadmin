@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { NextIntlClientProvider } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { DiditAttemptsView } from "../components/DiditAttemptsConsole.tsx";
 import { DIDIT_ATTEMPT_ACTION, diditCapability, diditProxyAuthorized, normalizeDiditBody, normalizeDiditResponse, parseDiditList, type DiditRequest } from "../lib/diditAttempts.ts";
 import { parseUniqueJson } from "../lib/uniqueJson.ts";
@@ -20,7 +20,7 @@ const request: DiditRequest = { contract_version: 1, state: "all", limit: 25, cu
 const all = load("list-all.json");
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 // Pinned from the committed provider submitted for coordinated review; every body is genuine controller output.
-const PIN = {"source": "4c16e8f3cef20bc2bd5d9e7962d0a6659373a86e", "set": "c6b5726bbd75eaf26060977e1e644b7cc9e33afe7d20fcd0040c285b7a648b0f", "manifest": "dfca773c40cb4c5492e66af1621d3dff4c0451573fdee78188fdee5c6c57b0d7"};
+const PIN = {"source": "d2e60b09b26484cdf76ae98da15e0797d52246c2", "set": "daf8b231a7b595073c17e3ca0619cdefc1ebfefaf6e50eca996a1c6c9047c245", "manifest": "44065d89eb7cef6e27d4a296a1b05ddda631df6bd84dc4e50c67c72ce777c2f0"};
 
 test("Didit list corpus is genuine Core output with exact inventory and hashes", () => {
   assert.equal(hash(readFileSync(new URL("manifest.json", directory))), PIN.manifest);
@@ -47,6 +47,15 @@ test("every genuine list and refusal decodes, including cursor pages, manual app
   assert.equal(all.data.items[0].decided_by, "manual");
   assert.equal(all.data.items[0].steps.document, "in_review");
   assert.equal(all.data.items[1].summary_observed_at, null);
+  assert.equal(load("document-not-original.json").data.items[0].reason, "document_not_original");
+  assert.equal(load("normalized-name-and-clock.json").data.items[0].display_name, "Fallback");
+});
+
+test("decline copy uses English singular and plural", () => {
+  const messages = JSON.parse(readFileSync(new URL("../messages/en.json", import.meta.url), "utf8"));
+  const t = createTranslator({ locale: "en", messages });
+  assert.equal(t("diditAttempts.declinesOnly", { count: 1 }), "1 decline");
+  assert.equal(t("diditAttempts.declinesOnly", { count: 2 }), "2 declines");
 });
 
 test("read capability and strict browser input cannot be replaced by a role or extra fields", () => {
@@ -78,6 +87,7 @@ test("malformed or private Core fields, duplicate rows, unsafe links, wrong coun
     value => { value.data.items[0].member_exists = false; }, value => { value.data.items[0].uid = 0; },
     value => { value.data.items[0].started_at = value.data.evaluated_at + 1; }, value => { value.data.items[0].display_name = "x".repeat(161); },
     value => { delete value.data.items[0].decided_by; }, value => { value.data.items = []; },
+    value => { value.data.items.find((row: {state: string}) => row.state === "needs_decision").decided_by = "automatic"; },
   ];
   for (const mutate of mutations) {
     const value = structuredClone(all); mutate(value);

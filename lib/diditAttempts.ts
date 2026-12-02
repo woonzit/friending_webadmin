@@ -2,7 +2,7 @@ export const DIDIT_ATTEMPT_ACTION = "didit_attempt_list";
 export const DIDIT_STATES = ["needs_decision", "in_progress", "declined", "expired", "start_refused", "verified"] as const;
 export const DIDIT_FILTERS = ["all", ...DIDIT_STATES, "didnt_go_through"] as const;
 export const DIDIT_STEPS = ["passed", "in_review", "declined", "not_reached"] as const;
-export const DIDIT_REASONS = ["document_unreadable", "document_unsupported", "document_data_mismatch", "selfie_failed", "face_not_matched", "other"] as const;
+export const DIDIT_REASONS = ["document_unreadable", "document_unsupported", "document_not_original", "document_data_mismatch", "selfie_failed", "face_not_matched", "other"] as const;
 export type DiditState = typeof DIDIT_STATES[number];
 export type DiditFilter = typeof DIDIT_FILTERS[number];
 export type DiditStep = typeof DIDIT_STEPS[number] | null;
@@ -76,6 +76,7 @@ function parseItem(value: unknown, now: number): DiditAttempt | null {
       || value.display_name.length === 0 || Array.from(value.display_name).length > 160 || /[\x00-\x1f\x7f]/.test(value.display_name)))) return null;
   if ((!value.member_exists && (value.display_name !== null || value.didit_url !== null || value.declines_this_month !== null || value.decline_limit_applies))
     || (value.member_exists && value.declines_this_month === null)
+    || (value.state !== "verified" && value.state !== "declined" && value.decided_by !== null)
     || (value.summary_observed_at === null && (Object.values(value.steps).some(v => v !== null) || value.reason !== null || value.decided_by !== null))
     || (value.state === "verified" && value.reason !== null)) return null;
   // All keys and nested values have been checked; reconstruct to keep the bridge projection closed.

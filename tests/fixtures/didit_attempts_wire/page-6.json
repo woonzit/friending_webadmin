@@ -35,7 +35,7 @@
                     "face_match": "in_review"
                 },
                 "reason": "document_data_mismatch",
-                "decided_by": "automatic",
+                "decided_by": null,
                 "summary_observed_at": 1796173150,
                 "declines_this_month": 2,
                 "decline_limit": 3,
