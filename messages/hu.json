@@ -84,24 +84,24 @@
         "title": "Szerkesztőségi súgó",
         "summary": "Írj saját cikket, készíts piszkozatot egy megadott forrásból, és válaszd ki a nyilvános híroldal vezető anyagát.",
         "steps": {
-          "1": "A saját kéziratot a Saját cikk írása gombbal kezdd.",
+          "1": "Válaszd ki a Friending vagy az AttendeeMatch kiadványt, majd kattints a Saját cikk írása gombra.",
           "2": "A Cikk forrásból űrlap webcímet, beillesztett szöveget vagy képernyőképet fogad.",
-          "3": "A Cikkek listában válassz kiemelt anyagot a megjelent írásokból."
+          "3": "A Cikkek listában válassz kiemelt anyagot az adott kiadványhoz."
         },
         "sections": {
           "articles": {
             "title": "Írás és közzététel",
-            "purpose": "A szerkesztő a WordPressben tárolja a piszkozatokat, a megjelent cikkeket, a képeket és a besorolást.",
-            "guidance": "Kiadás előtt ellenőrizd a címet, a bevezetőt, a rovatot, a képeket és a teljes szöveget.",
+            "purpose": "Mindkét kiadványnak saját cikklistája, piszkozatai és kiemelt cikke van.",
+            "guidance": "Ellenőrizd a cikket és a képeket. Ha fel szeretnéd tüntetni a forrást, add meg a webcímét a cikk végén található mezőben.",
             "actions": {
-              "1": "A mentett WordPress-piszkozat iOS-en és a webadminban is folytatható.",
+              "1": "A mentett piszkozat iOS-en és a webadminban is folytatható.",
               "2": "Alkalmazás előtt olvasd el a kért AI-szövegjavaslatot."
             }
           },
           "featured": {
             "title": "Kiemelt cikk",
             "purpose": "A nyilvános főoldal és a hírarchívum ugyanazt a kiemelt cikket jeleníti meg.",
-            "guidance": "A főoldalon a vezető cikk mellett három további friss írás szerepel.",
+            "guidance": "A Friending főoldalán három további friss írás szerepel. Az AttendeeMatch híroldalán a kiemelést a többi cikk követi, a legújabbtól kezdve.",
             "actions": {
               "1": "A megjelent cikk mellett a Kiemelés gombbal választhatsz vezető anyagot.",
               "2": "Az automatikus sorrendhez válaszd a Legfrissebb kiemelése lehetőséget."

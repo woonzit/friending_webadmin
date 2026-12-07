@@ -84,15 +84,15 @@
         "title": "Newsroom help",
         "summary": "Create original articles, prepare drafts from an individual source and choose which published story leads the public newsroom.",
         "steps": {
-          "1": "Choose Write an article for your own manuscript.",
+          "1": "Select Friending or AttendeeMatch, then choose Write an article for your own manuscript.",
           "2": "Use Import a source to prepare an editable draft from a URL, text or screenshot.",
-          "3": "Open Articles to select the featured story from published work."
+          "3": "Open Articles to select a featured story for this publication."
         },
         "sections": {
           "articles": {
             "title": "Writing and publishing",
-            "purpose": "The editor stores drafts, published stories, cover images and categories in Friending WordPress.",
-            "guidance": "Review the headline, introduction, category, images and article body before publishing.",
+            "purpose": "Each publication has its own articles, drafts and featured selection.",
+            "guidance": "Review the story and its images. To credit a source, enter the URL in the optional field at the end of the article.",
             "actions": {
               "1": "Save a draft to continue in the iOS app or webadmin.",
               "2": "Review an AI suggestion before applying it to a passage."
@@ -101,7 +101,7 @@
           "featured": {
             "title": "Featured story",
             "purpose": "The public homepage and news archive use the same featured article selection.",
-            "guidance": "The homepage shows the lead article followed by three other recent stories.",
+            "guidance": "Friending also shows three recent stories on its homepage. The AttendeeMatch news page lists its other stories newest first.",
             "actions": {
               "1": "Choose Feature on a published article to move it to the front.",
               "2": "Choose Use latest article to restore automatic selection."
