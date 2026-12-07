@@ -151,6 +151,7 @@
       "outbound-message-rate-limited": "The operator’s message limit has been reached.",
       "dates-admin-stale-revision": "Another administrator changed this setting. Review its current value.",
       "dates-waitlist-already-announced": "This area has already been announced.",
+      "dates-waitlist-events-unconfirmed": "We couldn't confirm a published event near this area yet (too many unpublished candidates to check). Nothing was announced.",
       "dates-waitlist-area-has-no-events": "There are no published live or upcoming events within 50 mi.",
       "waitlist-selection-changed": "The selected membership changed. Refresh the selection.",
       "outbound-message-recipient-limit": "Choose up to 100 members."

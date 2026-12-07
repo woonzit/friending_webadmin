@@ -53,7 +53,7 @@ const settings = shape({ enabled: bool, goal_default: int, switch_revision: int,
 const budget = shape({ month: string(16), cap_micro_usd: int, spent_micro_usd: int, reserved_micro_usd: int,
   research_spent_micro_usd: int, research_stop_at_micro_usd: int, research_paused: bool, remaining_micro_usd: int,
   research_remaining_micro_usd: int });
-const events = shape({ live: int, upcoming: int });
+const events = shape({ live: int, upcoming: int, complete: bool });
 const scope = shape({ kind: oneOf("city", "radius"), radius_km: nullable(decimal) });
 const campaign = { campaign_id: oid, actor: string(320), channel, reason: string(500), created_at: int,
   status: oneOf("pending", "completed"), audit_id: audit, resume: nullable(shape({ request_id: uuid, preview_id: uuid })), counts: shape({ sent: int, queued: int, skipped: int, failed: int }),
@@ -86,6 +86,11 @@ export type Answer<A extends WaitlistAction> = Guarded<typeof ANSWERS[A]>;
 export type Area = Guarded<typeof area>;
 export type Member = Guarded<typeof member>;
 export type Campaign = Answer<"waitlist_campaigns">["rows"][number];
+export function waitlistAnnouncementRefusal(announced: boolean, counts: Guarded<typeof events>): string | null {
+  if (announced) return "dates-waitlist-already-announced";
+  if (!counts.complete) return "dates-waitlist-events-unconfirmed";
+  return counts.live + counts.upcoming === 0 ? "dates-waitlist-area-has-no-events" : null;
+}
 export function waitlistData<A extends WaitlistAction>(action: A, value: unknown): Answer<A> | null {
   const valid: Guard<Answer<A>> = ANSWERS[action] as Guard<Answer<A>>;
   return valid(value) ? value : null;
@@ -116,7 +121,7 @@ const REFUSALS = new Set([
   "unauthorized", "admin-session-invalid", "admin-revoked", "admin-write-required", "waitlist-input-invalid",
   "waitlist-read-limit", "waitlist-unavailable", "waitlist-area-covered", "waitlist-selection-changed",
   "waitlist-empty-audience", "waitlist-campaign-busy", "waitlist-campaign-unknown", "waitlist-preview-expired",
-  "dates-waitlist-area-unknown", "dates-waitlist-area-has-no-events", "dates-waitlist-already-announced",
+  "dates-waitlist-area-unknown", "dates-waitlist-area-has-no-events", "dates-waitlist-events-unconfirmed", "dates-waitlist-already-announced",
   "dates-waitlist-unavailable", "dates-waitlist-request-invalid", "dates-waitlist-goal-invalid", "dates-waitlist-label-invalid",
   "dates-admin-reason-invalid", "dates-admin-stale-revision", "dates-admin-idempotency-conflict", "dates-admin-command-in-progress",
   "dates-admin-capability-required", "dates-research-place-unavailable", "dates-configuration-key-invalid", "dates-configuration-value-invalid",

@@ -61,7 +61,7 @@
     "openingHelp": "A megnyitással elindul a környék eseményeinek kutatása. A tagok akkor kapnak hírt, amikor bejelented a közzétett eseményeket.",
     "cityBounds": "Városhatár",
     "radius": "{km} km-es sugár",
-    "researchConfirm": "Eseménykutatás indítása ezen a környéken: {area}.\nKutatási terület · {scope}\nKutatási gyakoriság · {hours} óránként\nHavi keret · {cap}\nElköltve · {spent}\nLefoglalva · {reserved}\nFennmaradó keret · {remaining}\nA kutatás leállási határa · {stop}\nKutatásra még felhasználható · {headroom}",
+    "researchConfirm": "Az eseménykutatás helyszíne · {area}\nKutatási terület · {scope}\nKutatási gyakoriság · {hours} óránként\nHavi keret · {cap}\nElköltve · {spent}\nLefoglalva · {reserved}\nFennmaradó keret · {remaining}\nA kutatás leállási határa · {stop}\nKutatásra még felhasználható · {headroom}",
     "eventCounts": "50 mérföldön belül {live} jelenlegi és {upcoming} közelgő esemény van.",
     "launchPreview": "Az indulási értesítés előnézete",
     "launchCounts": "{members} tag · {push} push · {email} e-mail · {none} csatorna nélkül · {moderated} moderált · {early} már értesítve",
@@ -151,6 +151,7 @@
       "outbound-message-rate-limited": "Az adminisztrátor elérte az üzenetküldési korlátot.",
       "dates-admin-stale-revision": "Egy másik adminisztrátor módosította a beállítást. Ellenőrizd az aktuális értéket.",
       "dates-waitlist-already-announced": "Ezt a környéket már bejelentették.",
+      "dates-waitlist-events-unconfirmed": "Egyelőre nem sikerült megerősíteni, hogy van közzétett esemény a környéken (túl sok a közzé nem tett jelölt). Bejelentés nem történt.",
       "dates-waitlist-area-has-no-events": "50 mérföldön belül nincs közzétett, folyamatban lévő vagy közelgő esemény.",
       "waitlist-selection-changed": "Változott a kijelölt tagok listája. Frissítsd a kijelölést.",
       "outbound-message-recipient-limit": "Legfeljebb 100 tagot jelölj ki."

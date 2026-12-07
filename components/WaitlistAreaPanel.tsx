@@ -8,7 +8,7 @@ import WaitlistPager from "@/components/WaitlistPager";
 import WaitlistMemberMarks from "@/components/WaitlistMemberMarks";
 import { adminCall } from "@/lib/adminClient";
 import { formatDate } from "@/lib/format";
-import { CHANNELS, waitlistData, type Answer, type Campaign, type Channel } from "@/lib/waitlist";
+import { CHANNELS, waitlistAnnouncementRefusal, waitlistData, type Answer, type Campaign, type Channel } from "@/lib/waitlist";
 import { useWaitlistRead, type Confirm } from "@/lib/waitlistClient";
 
 export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm, resume }: { areaKey: string; revision: number; canWrite: boolean; confirm: Confirm; resume: (campaign: Campaign) => void }) {
@@ -87,8 +87,8 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
   const count = audience === "selected" ? selected.length : area.signups;
   function setEditField(field: "label_override" | "goal_override") { setValue(String(area[field] ?? "")); setEdit(field); }
   const eligible = canWrite && !working;
-  const announceRefusal = area.status === "announced" ? "dates-waitlist-already-announced"
-    : data.events.live + data.events.upcoming === 0 ? "dates-waitlist-area-has-no-events" : null;
+  const announceRefusal = waitlistAnnouncementRefusal(area.status === "announced", data.events);
+  const launchRefusal = launch && waitlistAnnouncementRefusal(launch.announced, launch.events);
   return <section className="panel wl-detail">
     <div className="wl-area-head"><div><h2>{area.label} <span className={"wl-status " + area.status}>{t("state." + area.status)}</span></h2>
       <p>{t("areaFacts", { count: area.signups, goal: area.goal || "—", date: formatDate(area.first_joined_at, locale) })}</p></div>
@@ -102,12 +102,13 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
           {announceRefusal && <small id="wl-announce-reason">{t("refusal." + announceRefusal)}</small>}</div>
       </div>
     </div>
-    <p>{t("openingHelp")} {t("eventCounts", data.events)}</p>
+    <p>{t("openingHelp")} {data.events.complete && t("eventCounts", { live: data.events.live, upcoming: data.events.upcoming })}</p>
     {launch && <div className="wl-confirm"><strong>{t("launchPreview")}</strong><p>{t("launchCounts", { members: launch.recipients.members,
       push: launch.recipients.push + launch.recipients.both, email: launch.recipients.email + launch.recipients.both,
       none: launch.recipients.none, moderated: launch.recipients.moderated, early: launch.recipients.early_notice })}</p>
-      <button disabled={!eligible || launch.announced || launch.events.live + launch.events.upcoming === 0}
-        onClick={() => confirm("waitlist_announce", { area_key: areaKey }, t("announce"), t("announceConfirm", { area: area.label }))}>{t("confirmAnnouncement")}</button></div>}
+      <button disabled={!eligible || !!launchRefusal} aria-describedby={launchRefusal ? "wl-launch-reason" : undefined}
+        onClick={() => confirm("waitlist_announce", { area_key: areaKey }, t("announce"), t("announceConfirm", { area: area.label }))}>{t("confirmAnnouncement")}</button>
+      {launchRefusal && <small id="wl-launch-reason">{t("refusal." + launchRefusal)}</small>}</div>}
     {data.announcement && <p role="status">{t("announcementProgress", { state: t("state." + data.announcement.state), ...data.announcement.totals })}</p>}
     {canWrite && <div className="wl-settings"><button onClick={() => setEditField("goal_override")}>{t("editGoal")}</button>
       <button onClick={() => setEditField("label_override")}>{t("rename")}</button>

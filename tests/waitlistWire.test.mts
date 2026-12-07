@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { WAITLIST_ACTIONS, normalizeWaitlistResponse, waitlistAction, waitlistReply } from "../lib/waitlist.ts";
+import { WAITLIST_ACTIONS, normalizeWaitlistResponse, waitlistAction, waitlistAnnouncementRefusal, waitlistReply } from "../lib/waitlist.ts";
 
 const dir = new URL("./fixtures/waitlist_admin_wire/", import.meta.url);
 const bytes = (name: string) => readFileSync(new URL(name, dir));
@@ -64,5 +64,11 @@ test("roster, receipts and recovery expose only the current role's closed projec
   assert.equal(body("pending-area-conflict").status_code, 409);
   assert.equal(body("area-before-announce").data.opening.refusal, "waitlist-area-covered");
   assert.equal(body("area-after-announce").data.area.status, "announced");
-  assert.deepEqual(body("area-members").data.events, {live:0, upcoming:0});
+  assert.deepEqual(body("area-members").data.events, {live:0, upcoming:0, complete:true});
+  const uncertain = body("area-unconfirmed").data.events;
+  assert.deepEqual(body("announce-preview-unconfirmed").data.events, uncertain);
+  assert.equal(uncertain.complete, false);
+  assert.equal(waitlistAnnouncementRefusal(false, uncertain), body("announce-unconfirmed").error);
+  assert.equal(waitlistAnnouncementRefusal(false, {...uncertain, upcoming:1}), "dates-waitlist-events-unconfirmed");
+  assert.equal(waitlistAnnouncementRefusal(false, body("area-ready").data.events), null);
 });
