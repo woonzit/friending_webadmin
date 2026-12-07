@@ -83,12 +83,13 @@ test("DERIVED production Logout warns before its POST/router transition and Stay
   const h = harness(), release = h.guard.retain("leave-confirmation", "history-warning"), calls: unknown[] = [];
   // D-153 (T-937 R3-2): a successful sign-out also forgets the tab's FriendingGO values, before the route changes.
   const context: any = { exports: {}, confirmResearchNavigation: () => h.guard.request(), fetch: async (...args: unknown[]) => { calls.push(args); return { ok: true }; },
+    storeSessionCommand: (storage: string, key: string, value: unknown) => { assert.equal(storage, "tab-storage"); assert.equal(key, "friending.waitlist.pending.v1"); assert.equal(value, null); calls.push("cleared:waitlist"); },
     friendingGoSessionStorage: () => "tab-storage", clearFriendingGoSession: (storage: unknown) => calls.push(`cleared:${String(storage)}`),
     router: { replace: (url: string) => calls.push(url), refresh: () => calls.push("refresh") } };
   vm.runInNewContext(compile(`${logout.getText(tree)}\nexports.logout=logout;`), context);
   let pending = context.exports.logout(); assert.equal(calls.length, 0); h.guard.choose(false); await pending; assert.equal(calls.length, 0);
   pending = context.exports.logout(); h.guard.choose(true); await pending;
-  assert.equal(calls.length, 4); assert.equal((calls[0] as any[])[0], "/api/auth/logout"); assert.deepEqual(calls.slice(1), ["cleared:tab-storage", "/login", "refresh"]);
+  assert.equal(calls.length, 5); assert.equal((calls[0] as any[])[0], "/api/auth/logout"); assert.deepEqual(calls.slice(1), ["cleared:tab-storage", "cleared:waitlist", "/login", "refresh"]);
   release(); h.unsubscribe();
 });
 test("DERIVED production Draft-from-source navigation warns without losing a retained batch; Stay reloads the queue", async () => {

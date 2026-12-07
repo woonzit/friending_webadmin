@@ -82,6 +82,7 @@ function dynamic(parent: string): (pathname: string) => boolean {
 }
 
 export const ADMIN_HELP_PAGES = [
+  { key: "waitlist", route: "/waitlist", sections: ["areas", "contact", "launch"], matches: exact("/waitlist") },
   { key: "identityChecks", route: "/verification/identity-checks", sections: ["attempts"],
     consoleReady: "diditAttemptsReady", matches: exact("/verification/identity-checks") },
   {

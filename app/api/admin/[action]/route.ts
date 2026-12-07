@@ -1,6 +1,7 @@
 import { DIDIT_ATTEMPT_ACTION, diditCapability, diditProxyAuthorized, normalizeDiditBody, normalizeDiditResponse } from "@/lib/diditAttempts";
 import { parseUniqueJson } from "@/lib/uniqueJson";
 import { normalizeIdentityBody, normalizeIdentityResponse } from "@/lib/identityVerification";
+import { normalizeWaitlistProxyBody, normalizeWaitlistResponse } from "@/lib/waitlist";
 import { NextRequest, NextResponse } from "next/server";
 import { adminBridgeCoreTransportError } from "@/lib/adminBridge";
 import { webadminErrorEnvelope } from "@/lib/webadminEnvelope";
@@ -450,6 +451,10 @@ export async function POST(
   }
   if (mailDeliveryBody !== undefined) body = mailDeliveryBody;
 
+  const waitlistFields = normalizeWaitlistProxyBody(action, body);
+  if (waitlistFields === null) return bridgeError("invalid-input", 400);
+  if (waitlistFields !== undefined) body = waitlistFields;
+
   // FriendingGO travels as each route's closed, canonical fields and `contract_version=1`; Core refuses
   // any other field, so nothing else is forwarded, and `export` never travels from here.
   const friendingGoBody = normalizeFriendingGoProxyBody(action, body);
@@ -509,6 +514,11 @@ export async function POST(
       : bridgeError("invalid-core-response", 502);
   }
   if (result.data === null) return bridgeError("core-unavailable", result.status || 502);
+  if (waitlistFields !== undefined) {
+    const answer = normalizeWaitlistResponse(action, result.data, result.status, waitlistFields, principal.role !== "owner" && principal.role !== "admin");
+    if (!answer) return bridgeError("invalid-core-response", 502);
+    return NextResponse.json(answer, { status: result.status, headers: NO_STORE_HEADERS });
+  }
   if (mailDeliveryBody !== undefined && (result.data as Record<string, unknown>).success === true) {
     // The browser receives only the parsed answer for the filters it asked, never Core's raw body.
     // A success that does not parse in full is not forwarded, nor one that would show a read-only

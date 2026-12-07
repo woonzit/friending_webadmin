@@ -110,6 +110,7 @@ const RAISED_BODY_LIMITS: Partial<Record<(typeof ADMIN_ACTIONS)[number], number>
   save_profile_verification_config: 512_000,
   // D-153: a FriendingGO body of 50,000 characters and up to 5,000 recipient ids; the maximal body is
   // built in tests/friendinggo.test.mts.
+  waitlist_message_preview: 400_000,
   go_email_preview: 400_000,
   go_email_send: 400_000,
 };

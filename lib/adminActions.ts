@@ -10,6 +10,7 @@ import {
   AUDIENCE_VISIBILITY_IDENTITY_ACTIONS,
 } from "@/lib/audienceVisibilityAdmin";
 import { FEATURE_SWITCHES_ACTIONS } from "@/lib/featureSwitches";
+import { WAITLIST_ACTIONS } from "@/lib/waitlist";
 import { FRIENDINGGO_ACTIONS } from "@/lib/friendinggo";
 import { INTO_TAG_MODERATION_ACTIONS } from "@/lib/intoTagModeration";
 import { MODE_CARDS_ACTIONS } from "@/lib/modeCards";
@@ -250,6 +251,7 @@ export const ADMIN_ACTIONS = [
   ...ACTIVE_MODE_CARDS_ACTIONS,
   ...ACTIVE_SECTION_TEASERS_ACTIONS,
   ...FRIENDINGGO_ACTIONS,
+  ...WAITLIST_ACTIONS,
   ...DATES_ADMIN_ACTIONS,
 ] as const;
 
@@ -572,6 +574,16 @@ export const ADMIN_ACTION_ACCESS = {
   // phones, and the bridge refuses an answer that does not mask them); a status change and every send
   // mode (test, draft, send) are Core writes for `owner`/`admin`. The CSV export is a write too, but it
   // never travels as an action: it has its own route, and `export` is refused here.
+  waitlist_areas: "read",
+  waitlist_area: "read",
+  waitlist_campaigns: "read",
+  waitlist_announce_preview: "read",
+  waitlist_setting_save: "write",
+  waitlist_area_save: "write",
+  waitlist_message_preview: "write",
+  waitlist_message_send: "write",
+  waitlist_open: "write",
+  waitlist_announce: "write",
   go_preorders: "read",
   go_preorder_set_status: "write",
   go_email_preview: "read",
@@ -778,6 +790,7 @@ const ADMIN_ACTION_BODY_LIMIT: Readonly<Record<string, number>> = {
   appearance_rules_save: APPEARANCE_RULE_BODY_LIMIT_BYTES,
   verification_method_save: VERIFICATION_METHOD_BODY_LIMIT_BYTES,
   save_profile_verification_config: PROFILE_VERIFICATION_CONFIG_BODY_LIMIT_BYTES,
+  waitlist_message_preview: FRIENDINGGO_EMAIL_BODY_LIMIT_BYTES,
   go_email_preview: FRIENDINGGO_EMAIL_BODY_LIMIT_BYTES,
   go_email_send: FRIENDINGGO_EMAIL_BODY_LIMIT_BYTES,
   // A1: this is the effective guard on Apache 2.4.52 and therefore stays

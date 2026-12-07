@@ -67,6 +67,7 @@ export const CLIENT_MESSAGE_SCOPES = {
     ],
     help: ["overview"],
   },
+  waitlist: { messages: ["adminMembership", "adminWriteOutcome", "common", "waitlist"], help: ["waitlist"] },
   admins: { messages: ["admins", "common"], help: ["admins"] },
   "app-review": { messages: ["appReview", "common"], help: ["appReview"] },
   appearance: { messages: ["appearance", "common", "imageUpload", "videoUpload"], help: ["appearance"] },

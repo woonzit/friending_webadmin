@@ -12,6 +12,7 @@ import AdminLogoutButton from "@/components/AdminLogoutButton";
 import { PROFILE_TEXT_MODERATION_CONTRACT_READY } from "@/lib/contractReadiness";
 import DatesResearchNavigationNotice from "@/components/DatesResearchNavigationNotice";
 import { confirmResearchNavigation } from "@/lib/datesResearchNavigation";
+import { storeSessionCommand } from "@/lib/sessionCommandStorage";
 import { clearFriendingGoSession, friendingGoSessionStorage } from "@/lib/friendinggoConsole";
 
 type IconName = "overview" | "users" | "membership" | "appReview" | "userGroups" | "chat" | "templates" | "invite" | "footprints" | "pinger" | "photoModeration" | "reportedContent" | "intoTagModeration" | "verification" | "persona" | "profileLocation" | "dates" | "landing" | "appLanding" | "signupOptions" | "signupPhotos" | "profileFields" | "icebreakers" | "config" | "admins" | "audit" | "mail" | "friendingGo";
@@ -30,6 +31,7 @@ const NAV: Array<{ href: string; key: string; icon: IconName; exact?: boolean; r
   { href: "/persona", key: "persona", icon: "persona" },
   { href: "/profile-location", key: "profileLocation", icon: "profileLocation" },
   { href: "/dates", key: "dates", icon: "dates" },
+  { href: "/waitlist", key: "waitlist", icon: "users" },
   // D-052: one "Appearance & placements" page replaces the People hero and App
   // landing screens once Core's appearance-rules provider is live.
   { href: "/appearance", key: "appearance", icon: "appLanding" },
@@ -160,6 +162,7 @@ export default function Shell({
     if (!response.ok) throw new Error("admin-logout-failed");
     // D-153: the next operator in this browser tab inherits no FriendingGO command, audience or text (review R3-2).
     clearFriendingGoSession(friendingGoSessionStorage());
+    storeSessionCommand(friendingGoSessionStorage(), "friending.waitlist.pending.v1", null);
     router.replace("/login");
     router.refresh();
   }
