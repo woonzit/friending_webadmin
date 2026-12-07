@@ -15,8 +15,8 @@
     "sms": "SMS",
     "email": "Email",
     "switch": "Show the waiting list in the app",
-    "enableConfirm": "Members in eligible areas will be able to join the waiting list.",
-    "disableConfirm": "The waiting list card will disappear from the app.",
+    "enableConfirm": "Members in areas without events will see the waiting list card.",
+    "disableConfirm": "Members in areas without events will stop seeing the waiting list card.",
     "defaultGoal": "Default goal",
     "goalConfirm": "Use {goal} as the sign-up goal for areas that follow the default.",
     "save": "Save",
@@ -151,10 +151,13 @@
       "outbound-message-rate-limited": "The operator’s message limit has been reached.",
       "dates-admin-stale-revision": "Another administrator changed this setting. Review its current value.",
       "dates-waitlist-already-announced": "This area has already been announced.",
-      "dates-waitlist-area-has-no-events": "Publish a live or upcoming event in this area first.",
+      "dates-waitlist-area-has-no-events": "There are no published live or upcoming events within 50 mi.",
       "waitlist-selection-changed": "The selected membership changed. Refresh the selection.",
       "outbound-message-recipient-limit": "Choose up to 100 members."
-    }
+    },
+    "on": "On",
+    "off": "Off",
+    "unnamedMember": "Unnamed member"
   },
   "common": {
     "adminBadge": "Admin",

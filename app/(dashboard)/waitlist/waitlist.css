@@ -21,7 +21,17 @@
 .wl-reach,.wl-channels,.wl-segment { display:flex; gap:8px; flex-wrap:wrap; }
 .wl-reach span { white-space:nowrap; }
 .wl-settings { justify-content:flex-start; }
-.wl-settings label { display:flex; align-items:center; gap:8px; }
+.wl-settings label,.wl-goal-control,.wl-switch-control,.wl-name { display:flex; align-items:center; gap:8px; }
+.wl-app-settings { padding:12px 18px; column-gap:28px; }
+.wl-switch-control strong { font-size:14px; }
+.wl-console button.wl-switch { display:inline-flex; align-items:center; gap:7px; background:transparent!important; border:0!important; padding:4px!important; }
+.wl-switch-track { width:32px; height:18px; border-radius:12px; background:var(--muted); position:relative; }
+.wl-switch-track::after { content:""; position:absolute; width:12px; height:12px; top:3px; left:3px; border-radius:50%; background:var(--bg); }
+.wl-switch[aria-checked=true] .wl-switch-track { background:#66cdce; }
+.wl-switch[aria-checked=true] .wl-switch-track::after { left:17px; }
+.wl-tools { align-items:flex-start; }
+.wl-tools > div { display:grid; justify-items:start; gap:3px; max-width:225px; }
+.wl-tools small { display:block; font-size:12px; }
 .wl-settings input[type=number] { width:82px; }
 .wl-list,.wl-detail { min-width:0; padding:18px; }
 .wl-filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding-bottom:14px; }
@@ -46,9 +56,10 @@
 .wl-detail { display:grid; gap:12px; }
 .wl-columns { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:22px; border-top:1px solid var(--border); padding-top:16px; }
 .wl-members { margin:6px 0; padding:0; list-style:none; max-height:430px; overflow:auto; }
-.wl-members li { display:flex; align-items:flex-start; gap:10px; border-bottom:1px solid var(--border); padding:9px 0; }
+.wl-members li { display:flex; align-items:flex-start; justify-content:flex-start; gap:10px; border-bottom:1px solid var(--border); padding:9px 0; }
 .wl-members input[type=checkbox] { margin-top:3px; }
 .wl-person { min-width:0; }
+.wl-name { justify-content:flex-start; gap:4px; }
 .wl-person a { color:var(--text); font-weight:700; }
 .wl-channels { margin-top:4px; gap:4px; }
 .wl-channels span { font-size:12px; padding:1px 5px; color:var(--muted); }

@@ -57,7 +57,7 @@ const events = shape({ live: int, upcoming: int });
 const scope = shape({ kind: oneOf("city", "radius"), radius_km: nullable(decimal) });
 const campaign = { campaign_id: oid, actor: string(320), channel, reason: string(500), created_at: int,
   status: oneOf("pending", "completed"), audit_id: audit, resume: nullable(shape({ request_id: uuid, preview_id: uuid })), counts: shape({ sent: int, queued: int, skipped: int, failed: int }),
-  results: list(shape({ uid: positive, outcome: oneOf("sent", "queued", "skipped", "failed"), reason: nullable(reasonCode) }), 100) };
+  results: list(shape({ uid: positive, display_name: string(200), outcome: oneOf("sent", "queued", "skipped", "failed"), reason: nullable(reasonCode) }), 100) };
 const version = { contract_version: oneOf(1) };
 const receipt = { audit_id: audit, replayed: bool };
 const value = (v: unknown): v is boolean | number => bool(v) || int(v);

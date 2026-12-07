@@ -86,19 +86,22 @@ export default function WaitlistConsole({ operator }: { operator: string }) {
     {pending && <div className="notice notice-error" role="status">{t("pending")} <button disabled={busy} onClick={() => submit(pending)}>{t("retryCommand")}</button></div>}
     {sent && <div className="notice" role="status"><strong>{t(sent.counts.failed || sent.counts.skipped ? "partial" : "completed")}</strong>{" · "}
       {t("outcomes", sent.counts)}<details><summary>{t("results")}</summary>{sent.results.map(r =>
-        <div key={r.uid}><a href={"/users/" + r.uid}>#{r.uid}</a> · {t("outcome." + r.outcome)} {r.reason && " · "}{r.reason && (t.has("refusal." + r.reason) ? t("refusal." + r.reason) : t.has("state." + r.reason) ? t("state." + r.reason) : r.reason)}</div>)}</details></div>}
+        <div key={r.uid}><a href={"/users/" + r.uid}>{r.display_name || t("unnamedMember")}</a> · {t("outcome." + r.outcome)} {r.reason && " · "}{r.reason && (t.has("refusal." + r.reason) ? t("refusal." + r.reason) : t.has("state." + r.reason) ? t("state." + r.reason) : r.reason)}</div>)}</details></div>}
     {error ? <ErrorPanel message={t("failed")} retry={reload} /> : !data ? <LoadingPanel /> : <>
       <section className="wl-stats" aria-label={t("overview")}>{(["signups","areas","goal_reached"] as const).map(k =>
         <div key={k}><span>{t(k)}</span><strong>{data.totals[k]}</strong></div>)}
         <div><span>{t("reach")}</span><section className="wl-reach">{CHANNELS.map(c => <span key={c}>{t(c)} <b>{data.totals[c]}</b></span>)}</section></div></section>
-      <section className="wl-settings">
-        <label><input type="checkbox" checked={data.settings.enabled} disabled={!data.can_write || locked}
-          onChange={e => confirm("waitlist_setting_save", { key: "dates_waitlist", value: e.target.checked ? "1" : "0", expected_revision: String(data.settings.switch_revision) },
-            t("switch"), t(e.target.checked ? "enableConfirm" : "disableConfirm"))} />{t("switch")}</label>
-        <label>{t("defaultGoal")} <input type="number" min="0" max="10000" value={defaultGoal} disabled={!data.can_write || locked}
+      <section className="panel wl-settings wl-app-settings">
+        <div className="wl-switch-control"><strong id="wl-switch-label">{t("switch")}</strong>
+          <button type="button" className="wl-switch" role="switch" aria-checked={data.settings.enabled} aria-labelledby="wl-switch-label"
+            disabled={!data.can_write || locked} onClick={() => confirm("waitlist_setting_save",
+              { key: "dates_waitlist", value: data.settings.enabled ? "0" : "1", expected_revision: String(data.settings.switch_revision) },
+              t("switch"), t(data.settings.enabled ? "disableConfirm" : "enableConfirm"))}>
+            <span className="wl-switch-track" aria-hidden="true" />{t(data.settings.enabled ? "on" : "off")}</button></div>
+        <div className="wl-goal-control"><label>{t("defaultGoal")} <input type="number" min="0" max="10000" value={defaultGoal} disabled={!data.can_write || locked}
           onChange={e => setDefaultGoal(e.target.value)} /></label>
         {data.can_write && <button disabled={locked || !/^(0|[1-9][0-9]{0,4})$/.test(defaultGoal) || +defaultGoal > 10000 || +defaultGoal === data.settings.goal_default}
-          onClick={() => confirm("waitlist_setting_save", { key: "dates_waitlist_goal_default", value: defaultGoal, expected_revision: String(data.settings.goal_revision) }, t("defaultGoal"), t("goalConfirm", { goal: defaultGoal }))}>{t("save")}</button>}
+          onClick={() => confirm("waitlist_setting_save", { key: "dates_waitlist_goal_default", value: defaultGoal, expected_revision: String(data.settings.goal_revision) }, t("defaultGoal"), t("goalConfirm", { goal: defaultGoal }))}>{t("save")}</button>}</div>
       </section>
       <section className="panel wl-list">
         <form className="wl-filters" onSubmit={e => { e.preventDefault(); setFilters(f => ({ ...f, q: search.trim(), country, page: "1" })); setPicked(""); }}>

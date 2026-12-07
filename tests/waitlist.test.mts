@@ -45,8 +45,10 @@ test("every locale has the service-only push hint, the SMS window, audit and rec
     const m = JSON.parse(readFileSync(new URL("../messages/" + loc + ".json", import.meta.url), "utf8"));
     assert.ok(m.nav.waitlist && m.adminHelp.pages.waitlist);
     assert.ok(Object.values(m.waitlist).some(v => typeof v === "string" && v.includes("PLUS")));
-    for (const name of ["empty","failed","partial","pending","reason","researchConfirm","announceConfirm","retryCommand"]) assert.ok(m.waitlist[name], name);
+    for (const name of ["empty","failed","partial","pending","reason","researchConfirm","announceConfirm","retryCommand","on","off","enableConfirm","disableConfirm","unnamedMember"]) assert.ok(m.waitlist[name], name);
     for (const state of ["available","opted_out","channel_absent","banned","not_migrated","waiting_for_window","no_usable_zone"]) assert.ok(m.waitlist.state[state]);
   }
   assert.equal(waitlistData("waitlist_area", {contract_version:1, members:[{phone:"1"}]}), null);
+  const hu = JSON.parse(readFileSync(new URL("../messages/hu.json", import.meta.url), "utf8")).waitlist;
+  assert.deepEqual([hu.announce, hu.state.opted_out, hu.card, hu.early_area], ["Bejelentés","Kikapcsolta","App-kártya","Korai jelzés"]);
 });

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StatePanel";
 import WaitlistPager from "@/components/WaitlistPager";
+import WaitlistMemberMarks from "@/components/WaitlistMemberMarks";
 import { adminCall } from "@/lib/adminClient";
 import { formatDate } from "@/lib/format";
 import { CHANNELS, waitlistData, type Answer, type Campaign, type Channel } from "@/lib/waitlist";
@@ -86,18 +87,22 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
   const count = audience === "selected" ? selected.length : area.signups;
   function setEditField(field: "label_override" | "goal_override") { setValue(String(area[field] ?? "")); setEdit(field); }
   const eligible = canWrite && !working;
+  const announceRefusal = area.status === "announced" ? "dates-waitlist-already-announced"
+    : data.events.live + data.events.upcoming === 0 ? "dates-waitlist-area-has-no-events" : null;
   return <section className="panel wl-detail">
     <div className="wl-area-head"><div><h2>{area.label} <span className={"wl-status " + area.status}>{t("state." + area.status)}</span></h2>
       <p>{t("areaFacts", { count: area.signups, goal: area.goal || "—", date: formatDate(area.first_joined_at, locale) })}</p></div>
       <div className="wl-tools">
-        <button disabled={!eligible || !!opening.refusal} onClick={() => confirm("waitlist_open", { area_key: areaKey, expected_revision: String(opening.revision) }, t("open"), openingText)}>{t("open")}</button>
-        <button disabled={!eligible || area.status === "announced" || data.events.live + data.events.upcoming === 0} onClick={async () => {
+        <div><button disabled={!eligible || !!opening.refusal} aria-describedby={opening.refusal ? "wl-open-reason" : undefined}
+          onClick={() => confirm("waitlist_open", { area_key: areaKey, expected_revision: String(opening.revision) }, t("open"), openingText)}>{t("open")}</button>
+          {opening.refusal && <small id="wl-open-reason">{t.has("refusal." + opening.refusal) ? t("refusal." + opening.refusal) : t("failed")}</small>}</div>
+        <div><button disabled={!eligible || !!announceRefusal} aria-describedby={announceRefusal ? "wl-announce-reason" : undefined} onClick={async () => {
           const result = await operation("waitlist_announce_preview", {}); if (result) setLaunch(result);
         }}>{t("announce")}</button>
+          {announceRefusal && <small id="wl-announce-reason">{t("refusal." + announceRefusal)}</small>}</div>
       </div>
     </div>
     <p>{t("openingHelp")} {t("eventCounts", data.events)}</p>
-    {opening.refusal && <small>{t.has("refusal." + opening.refusal) ? t("refusal." + opening.refusal) : opening.refusal}</small>}
     {launch && <div className="wl-confirm"><strong>{t("launchPreview")}</strong><p>{t("launchCounts", { members: launch.recipients.members,
       push: launch.recipients.push + launch.recipients.both, email: launch.recipients.email + launch.recipients.both,
       none: launch.recipients.none, moderated: launch.recipients.moderated, early: launch.recipients.early_notice })}</p>
@@ -119,8 +124,8 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
         <li key={member.uid}>
           {canWrite && <input aria-label={t("selectMember", { name: member.display_name })} type="checkbox" checked={selected.includes(member.uid)}
             disabled={!selected.includes(member.uid) && selected.length >= 100} onChange={e => select(e.target.checked ? [...selected, member.uid] : selected.filter(uid => uid !== member.uid))} />}
-          <div className="wl-person"><Link href={"/users/" + member.uid}>{member.display_name || "#" + member.uid}</Link>
-            {member.verified && <span className="wl-mark" title={t("verified")} aria-label={t("verified")}>✓</span>} {member.supporter && <span className="wl-mark" title={t("supporter")} aria-label={t("supporter")}>★</span>}
+          <div className="wl-person"><div className="wl-name"><Link href={"/users/" + member.uid}>{member.display_name || t("unnamedMember")}</Link>
+            <WaitlistMemberMarks verified={member.verified} supporter={member.supporter} /></div>
             <small>{t("joined", { date: formatDate(member.joined_at, locale) })} · {t(member.source)} · {t("lastSeen", { date: formatDate(member.last_seen, locale) })}</small>
             <div className="wl-channels">{CHANNELS.map(c => <span className={member.channels[c] === "available" ? "available" : ""} key={c}
               title={t("state." + member.channels[c])}>{t(c)} · {t("state." + member.channels[c])}</span>)}</div></div>
@@ -151,7 +156,7 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
           const result = await operation("waitlist_campaigns", { page: "1", campaign_id: row.campaign_id }); if (result) setCampaign(result.rows[0]);
         }}>{formatDate(row.created_at, locale, true)} · {t(row.channel)}</button> · {row.actor} · {row.reason} · {t("state." + row.status)} · {t("outcomes", row.counts)} {row.resume && canWrite && <button onClick={() => resume(row)}>{t("retryCommand")}</button>}</div>) : <p>{t("noHistory")}</p>}
         <WaitlistPager page={historyPage} more={history.data.has_more} onPage={setHistoryPage} /></>}
-      {campaign && <ul>{campaign.results.map(r => <li key={r.uid}><Link href={"/users/" + r.uid}>#{r.uid}</Link> · {t("outcome." + r.outcome)} {r.reason && (t.has("state." + r.reason) ? t("state." + r.reason) : t.has("refusal." + r.reason) ? t("refusal." + r.reason) : r.reason)}</li>)}</ul>}
+      {campaign && <ul>{campaign.results.map(r => <li key={r.uid}><Link href={"/users/" + r.uid}>{r.display_name || t("unnamedMember")}</Link> · {t("outcome." + r.outcome)} {r.reason && (t.has("state." + r.reason) ? t("state." + r.reason) : t.has("refusal." + r.reason) ? t("refusal." + r.reason) : r.reason)}</li>)}</ul>}
     </section>
   </section>;
 }
