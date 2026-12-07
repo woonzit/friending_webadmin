@@ -11,6 +11,10 @@ import { formatDate } from "@/lib/format";
 import { CHANNELS, waitlistAnnouncementRefusal, waitlistData, type Answer, type Campaign, type Channel } from "@/lib/waitlist";
 import { useWaitlistRead, type Confirm } from "@/lib/waitlistClient";
 
+function announcementInProgress(area: Answer<"waitlist_area">): boolean {
+  return area.announcement?.state === "requested" || area.announcement?.state === "running";
+}
+
 export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm, resume }: { areaKey: string; revision: number; canWrite: boolean; confirm: Confirm; resume: (campaign: Campaign) => void }) {
   const t = useTranslations("waitlist");
   const locale = useLocale();
@@ -30,7 +34,7 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
   const [errorText, setErrorText] = useState("");
   const [working, setWorking] = useState(false);
   const active = useRef<AbortController | null>(null);
-  const { data, error } = useWaitlistRead("waitlist_area", { area_key: areaKey, page: String(page) }, revision + reload);
+  const { data, error } = useWaitlistRead("waitlist_area", { area_key: areaKey, page: String(page) }, revision + reload, announcementInProgress);
   const history = useWaitlistRead("waitlist_campaigns", { area_key: areaKey, page: String(historyPage), campaign_id: "" }, revision + reload);
   function invalidate() {
     active.current?.abort(); setWorking(false); setPreview(null); setErrorText("");

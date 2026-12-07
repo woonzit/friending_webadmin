@@ -22,7 +22,8 @@ export function readPending(operator: string) {
 export function savePending(command: Pending | null) {
   return storeSessionCommand(sessionCommandStorage(), STORAGE_KEY, command);
 }
-export function useWaitlistRead<A extends WaitlistAction>(action: A, fields: Fields | null, revision: number) {
+export function useWaitlistRead<A extends WaitlistAction>(action: A, fields: Fields | null, revision: number,
+  pollWhile?: (data: Answer<A>) => boolean) {
   const serialized = fields && JSON.stringify(fields);
   const identity = JSON.stringify([action, serialized, revision]);
   const [record, setRecord] = useState<{ identity: string; data: Answer<A> | null; error: boolean } | null>(null);
@@ -30,12 +31,17 @@ export function useWaitlistRead<A extends WaitlistAction>(action: A, fields: Fie
     if (!serialized) return;
     const active = new AbortController();
     const { signal } = active;
-    void adminCall(action, JSON.parse(serialized), signal).then(reply => {
+    const body = JSON.parse(serialized);
+    let timer: number | undefined;
+    async function read() {
+      const reply = await adminCall(action, body, signal);
       if (signal.aborted) return;
       const data = reply?.success === true ? waitlistData(action, reply.data) : null;
       setRecord({ identity, data, error: data === null });
-    });
-    return () => active.abort();
-  }, [action, identity, serialized]);
+      if (data && pollWhile?.(data)) timer = window.setTimeout(read, 30000);
+    }
+    void read();
+    return () => { active.abort(); window.clearTimeout(timer); };
+  }, [action, identity, serialized, pollWhile]);
   return record?.identity === identity ? record : { data: null, error: false };
 }

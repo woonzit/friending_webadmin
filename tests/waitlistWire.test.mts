@@ -71,4 +71,9 @@ test("roster, receipts and recovery expose only the current role's closed projec
   assert.equal(waitlistAnnouncementRefusal(false, uncertain), body("announce-unconfirmed").error);
   assert.equal(waitlistAnnouncementRefusal(false, {...uncertain, upcoming:1}), "dates-waitlist-events-unconfirmed");
   assert.equal(waitlistAnnouncementRefusal(false, body("area-ready").data.events), null);
+  const progress = body("area-progress-running");
+  assert.equal(progress.data.announcement.totals.members, 1);
+  assert.equal("excluded" in progress.data.announcement.totals, false);
+  progress.data.announcement.totals.excluded = 2;
+  assert.equal(waitlistReply("waitlist_area", progress, 200), null);
 });
