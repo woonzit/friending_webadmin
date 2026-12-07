@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "contract": "waitlist_admin.v1",
-    "source_commit": "3dfff4ef4926a19de9cd4815e5a1ba6bf2e298fd",
+    "source_commit": "6ea9e6f7e90f19df69e0855b8f3f24933f90f718",
     "fixture_set_sha256": "fe60c4b5f3516154a0a56fdb3f648b289fd7fbb3eee34dc3d00c4134eaa9cc1f",
     "selectors": {
         "webadmin": {
