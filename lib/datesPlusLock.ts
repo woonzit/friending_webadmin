@@ -32,9 +32,10 @@ export const isPlusLockSettingKey = (key: unknown): key is PlusLockSettingKey =>
   typeof key === "string" && (PLUS_LOCK_SETTING_KEYS as readonly string[]).includes(key);
 
 const MAX_OVERRIDES = 512;
-const ROW_TYPES: Record<PlusLockSettingKey, string> = {
-  [PLUS_LOCK_GLOBAL]: "boolean", [PLUS_LOCK_LIVE_EVENTS]: "boolean", [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: "storefront_overrides",
-};
+type CountrySwitchKeys = readonly [string, string, string];
+export const SUPPORTER_OFFER_SETTING_KEYS = ["plus_supporter_offer_global", "plus_supporter_offer", "plus_supporter_offer_overrides"] as const;
+export const isSupporterOfferSettingKey = (key: unknown): boolean =>
+  typeof key === "string" && (SUPPORTER_OFFER_SETTING_KEYS as readonly string[]).includes(key);
 
 type PlusLockRow = { key: string; type: string; value: unknown; effective_value: unknown; valid: boolean; revision: number };
 /** What is in effect: the global switch, the value of the countries without their own setting, and the per-country map. */
@@ -70,28 +71,39 @@ function overridesMap(value: unknown, fromEditor: boolean): Record<string, boole
  * which is what members get.
  */
 export function plusLockSettings<Row extends PlusLockRow = PlusLockRow>(settings: unknown): PlusLockRead<Row> {
+  return countrySwitchSettings<Row>(settings, PLUS_LOCK_SETTING_KEYS, false);
+}
+
+export function supporterOfferSettings<Row extends PlusLockRow = PlusLockRow>(settings: unknown): PlusLockRead<Row> {
+  return countrySwitchSettings<Row>(settings, SUPPORTER_OFFER_SETTING_KEYS, true);
+}
+
+function countrySwitchSettings<Row extends PlusLockRow>(settings: unknown, keys: CountrySwitchKeys, requireValid: boolean): PlusLockRead<Row> {
   if (!Array.isArray(settings)) return { status: "unreadable" };
-  const rows = settings.filter((row): row is Record<string, unknown> => record(row) && isPlusLockSettingKey(row.key));
+  const rows = settings.filter((row): row is Record<string, unknown> => record(row) && typeof row.key === "string" && keys.includes(row.key));
   if (rows.length === 0) return { status: "absent" };
-  const found: Partial<Record<PlusLockSettingKey, Row>> = {};
-  const switches: Partial<Record<PlusLockSettingKey, boolean>> = {};
+  const [globalKey, fallbackKey, overridesKey] = keys;
+  const found = new Map<string, Row>();
+  const switches = new Map<string, boolean>();
   let overrides: Record<string, boolean> | null = null;
   for (const row of rows) {
-    const key = row.key as PlusLockSettingKey;
-    if (Object.hasOwn(found, key) || row.type !== ROW_TYPES[key] || !Number.isSafeInteger(row.revision) || (row.revision as number) < 0
-      || typeof row.valid !== "boolean") return { status: "unreadable" };
+    const key = row.key as string;
+    if (found.has(key) || row.type !== (key === overridesKey ? "storefront_overrides" : "boolean")
+      || !Number.isSafeInteger(row.revision) || (row.revision as number) < 0
+      || typeof row.valid !== "boolean" || (requireValid && !row.valid)) return { status: "unreadable" };
     const value = row.valid ? row.value : row.effective_value;
-    if (key === PLUS_LOCK_LIVE_EVENTS_OVERRIDES) {
+    if (key === overridesKey) {
       overrides = overridesMap(value, false);
-      if (overrides === null) return { status: "unreadable" };
+      if (overrides === null || (requireValid && (Object.keys(overrides).some((code) => !isForcedStorefront(code))
+        || JSON.stringify(overrides) !== JSON.stringify(overridesMap(row.effective_value, false))))) return { status: "unreadable" };
     } else {
-      if (typeof value !== "boolean") return { status: "unreadable" };
-      switches[key] = value;
+      if (typeof value !== "boolean" || (requireValid && row.effective_value !== value)) return { status: "unreadable" };
+      switches.set(key, value);
     }
-    found[key] = row as unknown as Row;
+    found.set(key, row as unknown as Row);
   }
-  const global = found[PLUS_LOCK_GLOBAL], fallback = found[PLUS_LOCK_LIVE_EVENTS], map = found[PLUS_LOCK_LIVE_EVENTS_OVERRIDES];
-  const globalOn = switches[PLUS_LOCK_GLOBAL], fallbackOn = switches[PLUS_LOCK_LIVE_EVENTS];
+  const global = found.get(globalKey), fallback = found.get(fallbackKey), map = found.get(overridesKey);
+  const globalOn = switches.get(globalKey), fallbackOn = switches.get(fallbackKey);
   if (!global || !fallback || !map || globalOn === undefined || fallbackOn === undefined || overrides === null) return { status: "unreadable" };
   return { status: "ready", global, fallback, overrides: map, values: { global: globalOn, fallback: fallbackOn, overrides } };
 }
@@ -103,10 +115,18 @@ export function plusLockSettings<Row extends PlusLockRow = PlusLockRow>(settings
  * country it knows.
  */
 export function plusLockSaveValue(key: string, raw: string): boolean | string | null {
-  if (key === PLUS_LOCK_GLOBAL || key === PLUS_LOCK_LIVE_EVENTS) return raw === "true" ? true : raw === "false" ? false : null;
-  if (key !== PLUS_LOCK_LIVE_EVENTS_OVERRIDES || raw.length > 16000) return null;
+  return countrySwitchSaveValue(key, raw, PLUS_LOCK_SETTING_KEYS);
+}
+
+export function supporterOfferSaveValue(key: string, raw: string): boolean | string | null {
+  return countrySwitchSaveValue(key, raw, SUPPORTER_OFFER_SETTING_KEYS, true);
+}
+
+function countrySwitchSaveValue(key: string, raw: string, [globalKey, fallbackKey, overridesKey]: CountrySwitchKeys, knownCountries = false): boolean | string | null {
+  if (key === globalKey || key === fallbackKey) return raw === "true" ? true : raw === "false" ? false : null;
+  if (key !== overridesKey || raw.length > 16000) return null;
   const map = editorOverrides(raw);
-  return map === null ? null : JSON.stringify(map);
+  return map === null || (knownCountries && Object.keys(map).some((code) => !isForcedStorefront(code))) ? null : JSON.stringify(map);
 }
 
 function editorOverrides(raw: string): Record<string, boolean> | null {
@@ -153,4 +173,11 @@ export function plusLockOverridesListed(raw: string, locale: string): Array<{ co
     const known = isForcedStorefront(code);
     return { code, name: known ? forcedStorefrontName(code, locale) : code, known, on };
   });
+}
+
+/** Count only countries where the effective invitation differs from the country default. */
+export function supporterOfferSummary(values: PlusLockValues): { message: "everywhere" | "nowhere" | "offIn" | "onIn"; count: number } {
+  const count = values.global ? Object.values(values.overrides).filter((value) => value !== values.fallback).length : 0;
+  if (count === 0) return { message: values.global && values.fallback ? "everywhere" : "nowhere", count };
+  return { message: values.fallback ? "offIn" : "onIn", count };
 }

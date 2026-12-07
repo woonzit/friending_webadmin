@@ -10,6 +10,7 @@ import { projectDatesAdminBody } from "../lib/datesAdminProjection.ts";
 import { datesSettingSaveReceipt } from "../lib/datesCommandReceipts.ts";
 import { datesCommandOutcome } from "../lib/datesExternalAdmin.ts";
 import {
+  SUPPORTER_OFFER_SETTING_KEYS, isSupporterOfferSettingKey, supporterOfferSaveValue, supporterOfferSettings, supporterOfferSummary,
   PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_SETTING_KEYS, isPlusLockSettingKey, plusLockOverridesListed, plusLockSaveValue,
   plusLockSettings, plusLockSummary, type PlusLockValues,
 } from "../lib/datesPlusLock.ts";
@@ -49,7 +50,7 @@ test("the PLUS lock console selector 2 goes with the configuration read and save
     assert.deepEqual(datesAdminPlusLockContractParams(action), { dates_plus_lock_admin_contract_version: 2 }, action);
     // Written last by the server: a browser value under the name does not survive.
     const sent = withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test", dates_plus_lock_admin_contract_version: 1 }));
-    assert.deepEqual({ ...sent }, { admin_email: "operator@example.test", dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 2 }, action);
+    assert.deepEqual({ ...sent }, { admin_email: "operator@example.test", dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1 }, action);
     // Core serves the rows only with both selectors: without the intake one this one asks for nothing and is not sent.
     assert.deepEqual(datesAdminPlusLockContractParams(action, null), {}, action);
     assert.deepEqual({ ...withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test" }), null) }, { admin_email: "operator@example.test" });
@@ -206,7 +207,7 @@ async function editorSave(setting: { key: string; type: string; revision: number
   const sent: Array<Record<string, unknown>> = [], problems: string[] = [], errors: unknown[] = [], unknown: Array<string | null> = []; let saved = 0;
   const context: any = { exports: {}, editable: true, reason: "PLUS lock for the US launch", busy: false, value, items: [], setting,
     DATES_AI_MODEL_SETTING_KEYS: [], datesModelIdValid: () => true, datesStringListProblem: () => null, configurationInputValue,
-    DATES_CONSENT_VERSION_SETTING: "dates_event_suggestion_consent_version", isPlusLockSettingKey, plusLockSaveValue,
+    DATES_CONSENT_VERSION_SETTING: "dates_event_suggestion_consent_version", isSupporterOfferSettingKey, supporterOfferSaveValue, isPlusLockSettingKey, plusLockSaveValue,
     datesCommandOutcome, datesSettingSaveReceipt, createAdminIdempotencyKey, t: (key: string) => key,
     setProblem: (text: string) => { if (text !== "") problems.push(text); }, setBusy: () => {},
     adminCall: async (action: string, body: Record<string, unknown>) => {
@@ -275,4 +276,54 @@ test("the card's copy exists in both languages, with the owner's wording in Engl
   assert.match(messages.hu.datesAdmin.configuration.runtimeHelp.settings.dates_plus_lock_global.purpose, /Alapértéke KI/);
   for (const key of ["title", "copy", "countryHelp", "globalLabel", "globalHint", "fallbackLabel", "fallbackHint", "overridesLabel", "overridesHint", "overridesFieldLabel",
     "overridesFieldHelp", "on", "off", "needed", "free"]) assert.ok(page.includes(`t("plusLock.${key}")`), key);
+});
+
+test("the supporter offer is absent on released Core and requires three consistent, readable rows", () => {
+  const [global, fallback, overrides] = SUPPORTER_OFFER_SETTING_KEYS;
+  const row = (key: string, value: unknown) => ({ key, type: key === overrides ? "storefront_overrides" : "boolean",
+    value, effective_value: value, valid: true, revision: 1 });
+  const a = row(global, true), b = row(fallback, false), c = row(overrides, { CAN: true });
+  assert.equal(supporterOfferSettings([row(PLUS_LOCK_GLOBAL, true)]).status, "absent");
+  const ready = supporterOfferSettings([c, a, b]);
+  assert.equal(ready.status, "ready");
+  if (ready.status === "ready") assert.deepEqual(ready.values, { global: true, fallback: false, overrides: { CAN: true } });
+  for (const bad of [null, [a], [a, b, b, c], [a, b, { ...c, valid: false }], [a, b, { ...c, type: "boolean" }],
+    [a, { ...b, effective_value: true }, c], [a, b, row(overrides, { ZZZ: true })], [a, b, row(overrides, { USA: 1 })],
+    [a, b, { ...c, effective_value: [] }], [{ ...a, value: "true" }, b, c], [a, b, { ...c, revision: -1 }]]) {
+    assert.equal(supporterOfferSettings(bad).status, "unreadable", JSON.stringify(bad));
+  }
+  assert.equal(supporterOfferSettings([a, b, { ...c, value: [], effective_value: {} }]).status, "ready");
+  assert.ok(page.indexOf('aria-labelledby="supporter-offer-title"') > page.indexOf('aria-labelledby="dates-plus-lock-title"'));
+});
+
+test("the supporter offer summary follows the global switch, default and effective country exceptions in both languages", () => {
+  for (const [locale, expected] of [["en", ["On everywhere", "Off everywhere", "Off in 2 countries", "On in 1 country"]],
+    ["hu", ["Mindenhol bekapcsolva", "Mindenhol kikapcsolva", "2 országban kikapcsolva", "1 országban bekapcsolva"]]] as const) {
+    const t = createTranslator({ locale, messages: messages[locale], namespace: "datesAdmin.configuration.supporterOffer",
+      onError: (error) => { throw error; } });
+    const cases: PlusLockValues[] = [
+      { global: true, fallback: true, overrides: { CAN: true } }, { global: false, fallback: true, overrides: { CAN: true } },
+      { global: true, fallback: true, overrides: { CAN: false, USA: false, HUN: true } }, { global: true, fallback: false, overrides: { HUN: true } },
+    ];
+    assert.deepEqual(cases.map((values) => { const { message, count } = supporterOfferSummary(values); return t(message, { count }); }), expected);
+    assert.ok(t("overridesHelp").includes("{}"));
+    assert.ok(t("countryHelp").includes("4.8.9") && t("countryHelp").includes("App Store"));
+  }
+});
+
+test("the supporter setting editor sends a typed, revision-fenced change and rejects invalid stored-country keys", async () => {
+  const [global, fallback, overrides] = SUPPORTER_OFFER_SETTING_KEYS;
+  for (const [key, type, raw, expected] of [[global, "boolean", "false", false], [fallback, "boolean", "true", true],
+    [overrides, "storefront_overrides", '{"USA":false,"CAN":true}', '{"CAN":true,"USA":false}']] as const) {
+    const result = await editorSave({ key, type, revision: 3 }, raw);
+    assert.equal(result.sent[0].value, expected);
+    assert.equal(result.sent[0].key, key);
+    assert.equal(result.sent[0].expected_revision, 3);
+    assert.equal(result.saved, 1);
+  }
+  for (const raw of ['{"USA":"false"}', '{"ZZZ":true}', '[]']) {
+    const result = await editorSave({ key: overrides, type: "storefront_overrides", revision: 0 }, raw);
+    assert.equal(result.sent.length, 0);
+    assert.equal(result.problems.length, 1);
+  }
 });

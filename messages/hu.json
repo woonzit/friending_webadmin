@@ -10517,6 +10517,20 @@
       "settingSaved": "A runtime beállítás elmentve.",
       "storefrontOverridesLabel": "Storefront-felülírások (JSON)",
       "storefrontOverridesHelp": "Nagybetűs, hárombetűs storefront-kódokhoz rendelj true vagy false értéket. Üres objektummal mindenhol a globális kapcsoló érvényesül. A támogatott országkódokat a Core ellenőrzi; ez önmagában nem kapcsolja be az AreYouIn szekciót.",
+      "supporterOffer": {
+        "title": "Támogatói ajánlat",
+        "copy": "Kikapcsolva az ingyenes tagok nem látják a „Legyél támogató” sort a profiljukon és a Beállításokban, a vásárlási gombot a támogatói jelvény adatlapján és a támogatói előfizetési ajánlatot, ha nincs a közelükben PLUS-hoz kötött AreYouIn-esemény.",
+        "kept": "A közeli, PLUS-hoz kötött eseményeknél továbbra is megjelenik az eseményajánlat. A PLUS-funkcióknál az általános előfizetési képernyő nyílik meg. A támogatók megtartják a jelvényüket, az üdvözlőképernyőt és az előfizetés kezelését. A vásárlások érvényesek és mindenki visszaállíthatja őket.",
+        "countryHelp": "Az alkalmazás 4.8.9-es verziójától érvényes. A tag App Store-országa számít. Ha ez nem ismert, sorrendben a jelenlegi tartózkodási helye, a regisztrációkor megadott helye, majd a hitelesített áruházi országa dönt.",
+        "globalHint": "Kikapcsolva minden országban eltűnik a támogatói ajánlat.",
+        "overridesHint": "Az itt felsorolt App Store-országokhoz külön állíthatod be az ajánlatot.",
+        "overridesHelp": "Minden hárombetűs ISO-országkódhoz adj true értéket az ajánlat megjelenítéséhez vagy false értéket az elrejtéséhez. Üres objektummal ('{}') mindenhol az alapbeállítás érvényes.",
+        "everywhere": "Mindenhol bekapcsolva",
+        "nowhere": "Mindenhol kikapcsolva",
+        "offIn": "{count} országban kikapcsolva",
+        "onIn": "{count} országban bekapcsolva",
+        "unreadable": "A támogatói ajánlat beállításai nem olvashatók. Frissítsd az oldalt az aktuális értékek lekéréséhez."
+      },
       "plusLock": {
         "title": "Az élő és közelgő eseményekhez PLUS kell",
         "copy": "Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit. A PLUS tagok mindent látnak.",

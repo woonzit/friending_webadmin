@@ -10517,6 +10517,20 @@
       "settingSaved": "The runtime setting was saved.",
       "storefrontOverridesLabel": "Storefront overrides (JSON)",
       "storefrontOverridesHelp": "Map uppercase three-letter storefront codes to true or false. Use an empty object to inherit the global switch everywhere. Core validates the supported country codes; this never enables the AreYouIn section itself.",
+      "supporterOffer": {
+        "title": "Supporter offer",
+        "copy": "Turning this off hides “Become a supporter” in Profile and Settings, the buy button on a supporter badge, and the supporter paywall when a free member has no locked AreYouIn events nearby.",
+        "kept": "Members with locked events still see the events offer. PLUS features still open a standard paywall. Supporters keep their badge, welcome screen and plan management. Everyone can restore purchases, and purchases are honored.",
+        "countryHelp": "Applies from app version 4.8.9. The app uses the member’s App Store country. If it is unavailable, the member’s current location, signup location or verified storefront supplies the country.",
+        "globalHint": "Turn off to hide the invitation in every country.",
+        "overridesHint": "Set the invitation separately for the App Store countries listed here.",
+        "overridesHelp": "Enter three-letter ISO country codes with true to show the invitation or false to hide it. Enter '{}' to use the country default everywhere.",
+        "everywhere": "On everywhere",
+        "nowhere": "Off everywhere",
+        "offIn": "Off in {count, plural, one {# country} other {# countries}}",
+        "onIn": "On in {count, plural, one {# country} other {# countries}}",
+        "unreadable": "The supporter offer settings could not be read. Refresh to check their current values."
+      },
       "plusLock": {
         "title": "Live and upcoming events need PLUS",
         "copy": "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything.",
