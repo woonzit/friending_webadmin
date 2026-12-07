@@ -283,3 +283,7 @@ not about a message); a chat message whose thread Core cannot place (`surface: n
 have all decided; a host removal with nothing kept, kept content without text, a snapshot whose row names no author;
 and, of a membership row: a release before or after a host removal, a moderation removal over an older host note, a
 removed member whose row names nobody, a ban whose host is not named.
+
+## Waiting list operator routes (T-956)
+
+The file `tests/support/waitlistProviderPin.json` identifies the Core provider commit, the last scoped source commit, the controller manifest, the body-set digest and the generator digest. The provider holds the captured bytes at `tests/fixtures/waitlist_admin_wire/`. Copy the manifest and every listed body from that Git object. Run `npx tsx --test tests/waitlistWire.test.mts` to check the closed inventory and each byte digest against the production Webadmin decoder. The fixtures cover all ten routes, including viewer refusals, campaign recovery, mixed delivery outcomes and both area actions.

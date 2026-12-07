@@ -1,0 +1,31 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "preview_id": "b0000000-0000-4000-8000-000000000004",
+        "expires_at": 1800018300,
+        "rendered": {
+            "subject": "Events near you",
+            "body": "<p>Thank you for joining the area list.</p>",
+            "format": "sanitized_html"
+        },
+        "counts": {
+            "available": 2,
+            "channel_absent": 0,
+            "opted_out": 0,
+            "banned": 0,
+            "not_migrated": 0,
+            "left_area": 0,
+            "waiting_for_window": 0,
+            "no_usable_zone": 0
+        },
+        "remaining": {
+            "overall": 493,
+            "sms_push": 196
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

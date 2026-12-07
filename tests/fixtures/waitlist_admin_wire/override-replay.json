@@ -1,0 +1,16 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "area_key": "wla_00000000000000000000000000000001",
+        "field": "goal_override",
+        "value": 5,
+        "revision": 1,
+        "audit_id": "aud_00000000000000000000000000000002",
+        "replayed": true
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

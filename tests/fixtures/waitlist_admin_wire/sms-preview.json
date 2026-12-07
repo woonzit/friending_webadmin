@@ -1,0 +1,31 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "preview_id": "b0000000-0000-4000-8000-000000000003",
+        "expires_at": 1800018300,
+        "rendered": {
+            "subject": "",
+            "body": "Your area update.",
+            "format": "plain_text"
+        },
+        "counts": {
+            "available": 3,
+            "channel_absent": 1,
+            "waiting_for_window": 1,
+            "banned": 1,
+            "opted_out": 0,
+            "not_migrated": 0,
+            "left_area": 0,
+            "no_usable_zone": 0
+        },
+        "remaining": {
+            "overall": 500,
+            "sms_push": 200
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

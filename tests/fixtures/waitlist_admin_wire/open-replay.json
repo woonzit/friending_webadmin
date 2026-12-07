@@ -1,0 +1,24 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "research_area_id": "rar_00000000000000000000000000000001",
+        "budget": {
+            "month": "2027-01",
+            "cap_micro_usd": 50000000,
+            "spent_micro_usd": 0,
+            "reserved_micro_usd": 0,
+            "research_spent_micro_usd": 0,
+            "research_stop_at_micro_usd": 35000000,
+            "research_paused": false,
+            "remaining_micro_usd": 50000000,
+            "research_remaining_micro_usd": 35000000
+        },
+        "audit_id": "aud_0000000000000000000000000000000c",
+        "replayed": true
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

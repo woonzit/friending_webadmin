@@ -1,0 +1,31 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "can_write": true,
+        "settings": {
+            "enabled": false,
+            "goal_default": 25,
+            "switch_revision": 0,
+            "goal_revision": 0
+        },
+        "totals": {
+            "areas": 0,
+            "signups": 0,
+            "goal_reached": 0,
+            "push": 0,
+            "sms": 0,
+            "email": 0
+        },
+        "matching": 0,
+        "page": 1,
+        "page_size": 20,
+        "has_more": false,
+        "audit_id": null,
+        "rows": []
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

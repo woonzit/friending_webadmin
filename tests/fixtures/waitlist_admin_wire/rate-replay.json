@@ -1,0 +1,39 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "campaign_id": "000000000000000000000006",
+        "created_at": 1800018000,
+        "actor": "admin@example.test",
+        "reason": "Local operators reviewed the area",
+        "channel": "email",
+        "status": "completed",
+        "counts": {
+            "failed": 2,
+            "queued": 0,
+            "sent": 0,
+            "skipped": 0
+        },
+        "results": [
+            {
+                "uid": 5001,
+                "outcome": "failed",
+                "reason": "outbound-message-rate-limited",
+                "display_name": "Maya Reed"
+            },
+            {
+                "uid": 5003,
+                "outcome": "failed",
+                "reason": "outbound-message-rate-limited",
+                "display_name": "Ravi Patel"
+            }
+        ],
+        "audit_id": "aud_0000000000000000000000000000000b",
+        "resume": null,
+        "replayed": true
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

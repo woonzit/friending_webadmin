@@ -1,0 +1,31 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "rows": [
+            {
+                "campaign_id": "000000000000000000000001",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "email",
+                "status": "completed",
+                "counts": {
+                    "queued": 3,
+                    "skipped": 3,
+                    "sent": 0,
+                    "failed": 0
+                },
+                "results": [],
+                "audit_id": "aud_00000000000000000000000000000006",
+                "resume": null
+            }
+        ],
+        "page": 1,
+        "has_more": false
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}
