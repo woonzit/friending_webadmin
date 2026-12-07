@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
     "contract": "waitlist_admin.v1",
-    "source_commit": "4b0c29b65bf289c4bd4e0034ae747b4c229757d9",
-    "fixture_set_sha256": "28b97286ecc8f0ce5778fb3ece9f01fc3cff0b8c406fd3977bc7e8be2b5e0fad",
+    "source_commit": "ca0e3e376cf1a1242ba97d4b9c550322c9cc3d20",
+    "fixture_set_sha256": "567aa502620624a35a9c9949dc32a385d3678890fb2bc3f819e0248fdd3d0736",
     "refusal_codes": [
         "admin-revoked",
         "admin-session-invalid",
@@ -17,9 +17,11 @@
         "dates-admin-revision-required",
         "dates-admin-stale-revision",
         "dates-configuration-key-invalid",
+        "dates-configuration-key-managed-elsewhere",
         "dates-configuration-value-invalid",
         "dates-research-place-invalid",
         "dates-research-place-unavailable",
+        "dates-research-values-invalid",
         "dates-waitlist-already-announced",
         "dates-waitlist-area-has-no-events",
         "dates-waitlist-area-unknown",
@@ -90,7 +92,7 @@
     },
     "provenance": {
         "generator": "tests/waitlist_admin_storage_test.php",
-        "generator_sha256": "68767b4df6bd51ed697119295b1404ca7be300438d332f23b16c613b5f497044",
+        "generator_sha256": "c5639d0639dd21b38ad45bea36e2d81f5e532d48889b9aca9363913ea3c1dcc2",
         "source_paths": [
             "config/routes.php",
             "src/Core/Config.php",
@@ -589,6 +591,14 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
+            "sha256": "718f4353a598e63cbffe3cf0a10377babaa4173c352ff93680767b4b4e0061c0"
+        },
+        {
+            "file": "campaign-detail-admin.json",
+            "route": "/v1/webadmin/waitlist_campaigns",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
             "sha256": "73952563c2209fc3128f4db56b5a11672ad7c5b5d2ddd15ab942dab817f93e35"
         },
         {
@@ -950,6 +960,14 @@
             "http_status": 200,
             "status_code": 200,
             "sha256": "c6b86fe5d4a610b029d1269b255e109a4677770da874ba9670cd7881827bc6d1"
+        },
+        {
+            "file": "open-invalid-region.json",
+            "route": "/v1/webadmin/waitlist_open_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "fa677ed2e10dcac0ddb371217b0bac2225ec71758b710f2f0cdba08ce4c76be1"
         },
         {
             "file": "open-preview-radius.json",

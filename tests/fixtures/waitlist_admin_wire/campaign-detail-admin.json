@@ -1,0 +1,70 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "rows": [
+            {
+                "campaign_id": "000000000000000000000001",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "email",
+                "status": "completed",
+                "counts": {
+                    "queued": 3,
+                    "skipped": 3,
+                    "sent": 0,
+                    "failed": 0
+                },
+                "results": [
+                    {
+                        "uid": 5001,
+                        "outcome": "queued",
+                        "reason": null,
+                        "display_name": "Maya Reed"
+                    },
+                    {
+                        "uid": 5002,
+                        "outcome": "skipped",
+                        "reason": "opted_out",
+                        "display_name": "Jordan Kim"
+                    },
+                    {
+                        "uid": 5003,
+                        "outcome": "queued",
+                        "reason": null,
+                        "display_name": "Ravi Patel"
+                    },
+                    {
+                        "uid": 5004,
+                        "outcome": "skipped",
+                        "reason": "banned",
+                        "display_name": "Sam Torres"
+                    },
+                    {
+                        "uid": 5005,
+                        "outcome": "skipped",
+                        "reason": "channel_absent",
+                        "display_name": "Lena Martin"
+                    },
+                    {
+                        "uid": 5006,
+                        "outcome": "queued",
+                        "reason": null,
+                        "display_name": "Alex Lee"
+                    }
+                ],
+                "audit_id": "aud_00000000000000000000000000000006",
+                "close_at": null,
+                "closure": null,
+                "resume": null
+            }
+        ],
+        "page": 1,
+        "has_more": false
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

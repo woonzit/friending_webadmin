@@ -27,7 +27,7 @@
                     {
                         "uid": 5002,
                         "outcome": "skipped",
-                        "reason": "opted_out",
+                        "reason": "unavailable",
                         "display_name": "Jordan Kim"
                     },
                     {
@@ -39,13 +39,13 @@
                     {
                         "uid": 5004,
                         "outcome": "skipped",
-                        "reason": "banned",
+                        "reason": "unavailable",
                         "display_name": "Sam Torres"
                     },
                     {
                         "uid": 5005,
                         "outcome": "skipped",
-                        "reason": "channel_absent",
+                        "reason": "unavailable",
                         "display_name": "Lena Martin"
                     },
                     {
