@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
-import { WAITLIST_ACTIONS, normalizeWaitlistResponse, waitlistAction, waitlistAnnouncementRefusal, waitlistReply } from "../lib/waitlist.ts";
+import { WAITLIST_ACTIONS, WAITLIST_REFUSALS, waitlistMemberName, normalizeWaitlistResponse, waitlistAction, waitlistAnnouncementRefusal, waitlistReply } from "../lib/waitlist.ts";
 
 const dir = new URL("./fixtures/waitlist_admin_wire/", import.meta.url);
 const bytes = (name: string) => readFileSync(new URL(name, dir));
@@ -43,10 +43,16 @@ test("the pinned Core controller corpus binds every body, selector and route to 
 });
 
 test("roster, receipts and recovery expose only the current role's closed projection", () => {
-  const roster = body("area-ready");
+  const roster = body("area-members-viewer");
   const area_key = roster.data.area.area_key;
   assert.ok(normalizeWaitlistResponse("waitlist_area", roster, 200, {area_key, page:"1"}, true));
   assert.equal(normalizeWaitlistResponse("waitlist_area", roster, 200, {area_key:"other", page:"1"}, true), null);
+  assert.equal(normalizeWaitlistResponse("waitlist_area", body("area-ready"), 200, {area_key,page:"1"}, true), null);
+  roster.data.members[0].display_name = " A😀".repeat(200);
+  assert.ok(waitlistReply("waitlist_area", roster, 200)?.success);
+  assert.equal([...waitlistMemberName(roster.data.members[0].display_name, "Member")].length, 100);
+  roster.data.members[0].display_name = {old: true};
+  assert.ok(waitlistReply("waitlist_area", roster, 200)?.success);
   roster.data.members[0].phone = "private";
   assert.equal(waitlistReply("waitlist_area", roster, 200), null);
   assert.equal(normalizeWaitlistResponse("waitlist_areas", body("areas-owner"), 200, {page:"1"}, true), null);
@@ -69,11 +75,21 @@ test("roster, receipts and recovery expose only the current role's closed projec
   assert.deepEqual(body("announce-preview-unconfirmed").data.events, uncertain);
   assert.equal(uncertain.complete, false);
   assert.equal(waitlistAnnouncementRefusal(false, uncertain), body("announce-unconfirmed").error);
-  assert.equal(waitlistAnnouncementRefusal(false, {...uncertain, upcoming:1}), "dates-waitlist-events-unconfirmed");
+  assert.equal(waitlistAnnouncementRefusal(false, {...uncertain, upcoming:1}), null);
   assert.equal(waitlistAnnouncementRefusal(false, body("area-ready").data.events), null);
   const progress = body("area-progress-running");
-  assert.equal(progress.data.announcement.totals.members, 1);
-  assert.equal("excluded" in progress.data.announcement.totals, false);
-  progress.data.announcement.totals.excluded = 2;
+  assert.equal(progress.data.announcement.delivery.reachable, 1);
+  assert.equal("excluded" in progress.data.announcement.delivery, false);
+  progress.data.announcement.delivery.excluded = 2;
   assert.equal(waitlistReply("waitlist_area", progress, 200), null);
+});
+
+test("every declared Core refusal has specific English and Hungarian copy", () => {
+  const codes: string[] = body("manifest").refusal_codes;
+  assert.deepEqual([...WAITLIST_REFUSALS].sort(), codes);
+  for (const locale of ["en", "hu"]) {
+    const catalogue = JSON.parse(readFileSync(new URL("../messages/" + locale + ".json", import.meta.url), "utf8"));
+    for (const code of codes) assert.ok(catalogue.waitlist.refusal[code]?.trim(), locale + " " + code);
+    if (locale === "hu") assert.doesNotMatch(JSON.stringify([catalogue.waitlist, catalogue.adminHelp.pages.waitlist]), /körzet/iu);
+  }
 });

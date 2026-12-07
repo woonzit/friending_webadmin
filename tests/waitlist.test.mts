@@ -18,7 +18,7 @@ test("the registered operator routes use the role from current membership and sh
       assert.equal(isAdminActionAuthorized(action, adminPrincipalFrom({role})), role !== "viewer" || reads.has(action));
     }
   }
-  const command = { area_key: area, expected_revision: "0", request_id: key, reason: "Research nearby events" };
+  const command = { area_key: area, expected_revision: "0", scope_token: "a".repeat(64), request_id: key, reason: "Research nearby events" };
   assert.deepEqual(normalizeWaitlistProxyBody("waitlist_open", command), { ...command, contract_version:"1" });
   for (const extra of [{ admin_email:"another@example.test" }, { secret:"local" }, { contract_version:"2" }, { lat:"0" }]) {
     assert.equal(waitlistBody("waitlist_open", { ...command, ...extra }), null);

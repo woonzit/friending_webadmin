@@ -55,11 +55,14 @@
 .wl-pager { justify-content:flex-end; padding-top:10px; font-size:13px; }
 .wl-detail { display:grid; gap:12px; }
 .wl-columns { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:22px; border-top:1px solid var(--border); padding-top:16px; }
-.wl-members { margin:6px 0; padding:0; list-style:none; max-height:430px; overflow:auto; }
+.wl-members { margin:6px 0; padding:0; list-style:none; }
 .wl-members li { display:flex; align-items:flex-start; justify-content:flex-start; gap:10px; border-bottom:1px solid var(--border); padding:9px 0; }
 .wl-members input[type=checkbox] { margin-top:3px; }
 .wl-person { min-width:0; }
-.wl-name { justify-content:flex-start; gap:4px; }
+.wl-name { justify-content:flex-start; gap:4px; min-width:0; }
+.wl-name a { overflow-wrap:anywhere; }
+.wl-delivery { margin:8px 0; }
+.wl-delivery ul { margin:4px 0; padding-inline-start:20px; }
 .wl-person a { color:var(--text); font-weight:700; }
 .wl-channels { margin-top:4px; gap:4px; }
 .wl-channels span { font-size:12px; padding:1px 5px; color:var(--muted); }
