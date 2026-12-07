@@ -11,6 +11,7 @@ import {
 } from "@/lib/audienceVisibilityAdmin";
 import { FEATURE_SWITCHES_ACTIONS } from "@/lib/featureSwitches";
 import { WAITLIST_ACTIONS } from "@/lib/waitlist";
+import { DEFAULT_ADMIN_REQUEST_TIMEOUT_MS } from "@/lib/requestGuard";
 import { FRIENDINGGO_ACTIONS } from "@/lib/friendinggo";
 import { INTO_TAG_MODERATION_ACTIONS } from "@/lib/intoTagModeration";
 import { MODE_CARDS_ACTIONS } from "@/lib/modeCards";
@@ -824,7 +825,6 @@ export function adminActionBodyLimit(action: string): number {
  * call is not free — it widens the window in which the operator cannot tell whether the write
  * landed, which is why `core-timeout` is reported distinctly from `core-unavailable`.
  */
-const DEFAULT_CORE_TIMEOUT_MS = 10_000;
 const BULK_CATALOG_TIMEOUT_MS = 30_000;
 /**
  * Matches the three upload routes. Core decodes the JPEG and writes six files —
@@ -856,7 +856,7 @@ const ACTION_TIMEOUT: ReadonlyMap<string, number> = new Map(
 );
 
 export function adminActionTimeoutMs(action: string): number {
-  return ACTION_TIMEOUT.get(action) ?? DEFAULT_CORE_TIMEOUT_MS;
+  return ACTION_TIMEOUT.get(action) ?? DEFAULT_ADMIN_REQUEST_TIMEOUT_MS;
 }
 
 export function isAdminActionAllowed(action: string): boolean {

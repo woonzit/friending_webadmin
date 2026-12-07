@@ -206,7 +206,9 @@
       "dates-configuration-value-invalid": "Check the value for this setting.",
       "dates-waitlist-unavailable": "The launch service is temporarily unavailable. Try again shortly.",
       "dates-waitlist-request-invalid": "The launch request was invalid. Refresh the area.",
-      "dates-research-place-invalid": "The resolved locality has an invalid place ID. Review the research location."
+      "dates-research-place-invalid": "The resolved locality has an invalid place ID. Review the research location.",
+      "dates-research-values-invalid": "The research location has invalid details. Review the city and region before trying again.",
+      "dates-configuration-key-managed-elsewhere": "Open the configuration section that manages this setting."
     },
     "on": "On",
     "off": "Off",
@@ -215,6 +217,7 @@
     "checkStatus": "Check status",
     "statusFailed": "The status could not be read. The saved request is available here.",
     "statusPending": "The operation is still in progress.",
+    "statusNotRecordedYet": "Not recorded yet. Check again in a moment.",
     "statusAbsent": "No operation was recorded for this request.",
     "statusCreated": "The operation was recorded.",
     "totalsLocation": "These totals cover the selected location filter.",

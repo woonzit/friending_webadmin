@@ -60,6 +60,19 @@ test("roster, receipts and recovery expose only the current role's closed projec
   assert.ok(owner.data.rows[0].resume);
   assert.equal(normalizeWaitlistResponse("waitlist_campaigns", owner, 200, {page:"1"}, true), null);
   assert.equal(body("pending-other-admin").data.rows[0].resume, null);
+  const viewerHistory = body("campaign-detail");
+  const writerHistory = body("campaign-detail-admin");
+  const detail = {area_key, campaign_id: viewerHistory.data.rows[0].campaign_id};
+  assert.ok(normalizeWaitlistResponse("waitlist_campaigns", viewerHistory, 200, detail, true)?.success);
+  assert.ok(normalizeWaitlistResponse("waitlist_campaigns", writerHistory, 200, detail, false)?.success);
+  assert.equal(normalizeWaitlistResponse("waitlist_campaigns", writerHistory, 200, detail, true), null);
+  const immediate = body("campaign-partial");
+  assert.ok(normalizeWaitlistResponse("waitlist_message_send", immediate, 200, {area_key}, false)?.success);
+  assert.equal(normalizeWaitlistResponse("waitlist_message_send", immediate, 200, {area_key}, true), null);
+  const viewerSkip = viewerHistory.data.rows[0].results.find((r: {outcome: string}) => r.outcome === "skipped");
+  assert.equal(viewerSkip.reason, "unavailable");
+  viewerSkip.reason = "waiting_for_window";
+  assert.equal(normalizeWaitlistResponse("waitlist_campaigns", viewerHistory, 200, detail, true), null);
   const partial = body("partial-failure-recovered");
   assert.deepEqual(partial.data.results.map((r: {display_name: string; outcome: string}) => [r.display_name, r.outcome]),
     [["Maya Reed", "failed"], ["Ravi Patel", "queued"]]);

@@ -6,6 +6,8 @@ import { act, create, type ReactTestInstance, type ReactTestRenderer } from "rea
 import { NextIntlClientProvider } from "next-intl";
 import WaitlistConsole from "../components/WaitlistConsole.tsx";
 import WaitlistDelivery from "../components/WaitlistDelivery.tsx";
+import { DEFAULT_ADMIN_REQUEST_TIMEOUT_MS } from "../lib/requestGuard.ts";
+import { readPending, STORAGE_KEY } from "../lib/waitlistClient.ts";
 
 // The repository test runner uses the classic JSX transform for Next client components.
 Object.assign(globalThis, {React});
@@ -41,13 +43,16 @@ test("launch confirmation and receipt show unique reachable members, inclusive c
   }
 });
 
-test("an unknown command stays with its area, another area works, and Check status clears an absent receipt", async () => {
+test("an unknown command stays with its area and an absent receipt clears only after the bridge timeout", async () => {
   const messages = catalogue("en");
   const area = fixture("area-ready").data.area.area_key;
   const list = fixture("areas-ready");
   const second = list.data.rows.find((row: {area_key: string}) => row.area_key !== area);
   assert.ok(second);
   const storage = new Map<string,string>();
+  const realNow = Date.now;
+  let now = 1_800_018_000_000;
+  Date.now = () => now;
   const calls: { action: string; fields: Record<string,string> }[] = [];
   const original = Object.fromEntries(["window","document","fetch","self"].map(k => [k, Object.getOwnPropertyDescriptor(globalThis,k)]));
   const setGlobal = (key: string, value: unknown) => Object.defineProperty(globalThis, key, { value, writable:true, configurable:true });
@@ -85,12 +90,19 @@ test("an unknown command stays with its area, another area works, and Check stat
     await act(async () => { root.findByProps({role:"alertdialog"}).findByType("textarea").props.onChange({target:{value:"Local opening check"}}); });
     await act(async () => { void button(root, messages.waitlist.confirm).props.onClick(); });
     assert.equal(storage.size, 1, "saved before dispatch returns");
+    const [saved] = JSON.parse(storage.get(STORAGE_KEY)!);
+    assert.equal(saved.sentAt, now);
     assert.equal(button(root, messages.waitlist.checkStatus).props.disabled, true);
     await act(async () => { releaseOpen(Response.json({success:false,status_code:503,error:"waitlist-unavailable",message:200,status:200,can_send:0},{status:503})); });
     assert.equal(button(root, messages.waitlist.checkStatus).props.disabled, false);
     assert.equal(button(root, messages.waitlist.open).props.disabled, true);
     await act(async () => { button(root, second.label).props.onClick(); });
     assert.equal(button(root, messages.waitlist.open).props.disabled, false, "an unknown request in the first area cannot disable the second");
+    now += DEFAULT_ADMIN_REQUEST_TIMEOUT_MS - 1;
+    await act(async () => { await button(root, messages.waitlist.checkStatus).props.onClick(); });
+    assert.equal(storage.size, 1, "an early absent lookup retains the original request");
+    assert.match(text(root), /Not recorded yet\. Check again in a moment\./);
+    now++;
     await act(async () => { await button(root, messages.waitlist.checkStatus).props.onClick(); });
     const write = calls.filter(call => call.action === "waitlist_open");
     const status = calls.find(call => call.action === "waitlist_command_status");
@@ -103,7 +115,25 @@ test("an unknown command stays with its area, another area works, and Check stat
     await act(async () => { await button(root, messages.waitlist.announce).props.onClick(); });
     await act(async () => { button(root, messages.waitlist.confirmAnnouncement).props.onClick(); });
     assert.match(text(root.findByProps({role:"alertdialog"})), /3 members will be notified now/);
+    delete saved.sentAt;
+    storage.set(STORAGE_KEY, JSON.stringify(saved));
+    const [legacy] = readPending("owner@example.test");
+    assert.equal(legacy.sentAt, now);
+    now += DEFAULT_ADMIN_REQUEST_TIMEOUT_MS;
+    assert.equal(readPending("owner@example.test")[0].sentAt, legacy.sentAt, "legacy pending commands keep their first recovery timestamp");
+    const send = {operator: saved.operator, action: "waitlist_message_send", sentAt: now,
+      fields: {area_key: area, reason: "Reviewed local email", ...fixture("pending-owner").data.rows[0].resume}};
+    storage.set(STORAGE_KEY, JSON.stringify([send]));
+    await act(async () => { tree!.update(createElement(NextIntlClientProvider, {locale:"en", messages, timeZone:"UTC"},
+      createElement(WaitlistConsole, {operator: saved.operator, key: "reloaded-send"}))); });
+    await act(async () => { await button(tree!.root, messages.waitlist.checkStatus).props.onClick(); });
+    assert.deepEqual(readPending(saved.operator), [send], "an uncommitted send keeps its original preview and request ID on reload");
+    now += DEFAULT_ADMIN_REQUEST_TIMEOUT_MS;
+    await act(async () => { await button(tree!.root, messages.waitlist.checkStatus).props.onClick(); });
+    assert.equal(storage.size, 0);
+    assert.equal(calls.filter(call => call.action === "waitlist_message_send").length, 0, "a status check never resends");
   } finally {
+    Date.now = realNow;
     await act(async () => { tree?.unmount(); });
     for (const [k,v] of Object.entries(original)) {
       if (v) Object.defineProperty(globalThis,k,v); else Reflect.deleteProperty(globalThis,k);

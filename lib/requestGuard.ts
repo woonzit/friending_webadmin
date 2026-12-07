@@ -2,6 +2,7 @@ type HeaderReader = { get(name: string): string | null };
 
 export const ADMIN_REQUEST_HEADER = "x-friending-admin-request";
 export const ADMIN_REQUEST_HEADER_VALUE = "1";
+export const DEFAULT_ADMIN_REQUEST_TIMEOUT_MS = 10_000;
 
 function sameHost(urlValue: string, host: string): boolean {
   try {

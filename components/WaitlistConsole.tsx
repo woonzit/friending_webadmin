@@ -7,7 +7,7 @@ import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StatePanel";
 import WaitlistPager from "@/components/WaitlistPager";
 import WaitlistAreaPanel from "@/components/WaitlistAreaPanel";
 import { adminCall } from "@/lib/adminClient";
-import { ADMIN_REQUEST_HEADER, ADMIN_REQUEST_HEADER_VALUE } from "@/lib/requestGuard";
+import { ADMIN_REQUEST_HEADER, ADMIN_REQUEST_HEADER_VALUE, DEFAULT_ADMIN_REQUEST_TIMEOUT_MS } from "@/lib/requestGuard";
 import { CHANNELS, STATUSES, waitlistMemberName, waitlistData, type Area, type Campaign } from "@/lib/waitlist";
 import { pendingTarget, readPending, savePending, useWaitlistRead, type Confirm, type Fields, type Mutation, type Pending } from "@/lib/waitlistClient";
 
@@ -56,19 +56,22 @@ export default function WaitlistConsole({ operator }: { operator: string }) {
   }
   async function checkStatus(command: Pending) {
     if (inflight.current) return;
+    const pastTimeout = Date.now() - command.sentAt >= DEFAULT_ADMIN_REQUEST_TIMEOUT_MS;
     inflight.current = true; setBusy(true);
     try {
       const reply = await adminCall("waitlist_command_status", { operation: command.action, request_id: command.fields.request_id });
       const receipt = reply?.success && waitlistData("waitlist_command_status", reply.data);
       if (!receipt) { setNotice(t("statusFailed")); return; }
       if (receipt.state === "pending") { setNotice(t("statusPending")); return; }
+      if (receipt.state === "absent" && !pastTimeout) { setNotice(t("statusNotRecordedYet")); return; }
       if (remember(command, false)) {
         setNotice(receipt.budget ? budgetLine(receipt.budget) : t(receipt.state === "absent" ? "statusAbsent" : "statusCreated"));
         reload();
       }
     } finally { inflight.current = false; setBusy(false); }
   }
-  async function submit(command: Pending) {
+  async function submit(input: Omit<Pending, "sentAt">) {
+    const command = { ...input, sentAt: Date.now() };
     if (inflight.current || !remember(command, true)) return;
     inflight.current = true; setBusy(true); setDialog(null); setNotice("");
     try {
@@ -127,7 +130,7 @@ export default function WaitlistConsole({ operator }: { operator: string }) {
       <strong>{data?.rows.find(row => row.area_key === command.fields.area_key)?.label || t(command.fields.key === "dates_waitlist_goal_default" ? "defaultGoal" : command.fields.key ? "switch" : "area")}</strong>{" "}
       <button disabled={busy} onClick={() => checkStatus(command)}>{t("checkStatus")}</button>{" "}
       <button disabled={busy} onClick={() => submit(command)}>{t("retryCommand")}</button></div>)}
-    {sent && <div className="notice" role="status"><strong>{t(sent.counts.failed || sent.counts.skipped ? "partial" : "completed")}</strong>{" · "}
+    {sent && data?.can_write && <div className="notice" role="status"><strong>{t(sent.counts.failed || sent.counts.skipped ? "partial" : "completed")}</strong>{" · "}
       {t("outcomes", sent.counts)}<details><summary>{t("results")}</summary>{sent.results.map(r =>
         <div key={r.uid}><a href={"/users/" + r.uid}>{waitlistMemberName(r.display_name, t("unnamedMember"))}</a> · {t("outcome." + r.outcome)} {r.reason && " · "}{r.reason && (t.has("refusal." + r.reason) ? t("refusal." + r.reason) : t.has("state." + r.reason) ? t("state." + r.reason) : r.reason)}</div>)}</details></div>}
     {error ? <>{filterForm}<ErrorPanel message={t.has("refusal." + error) ? t("refusal." + error) : t("failed")} retry={reload} /></> : !data ? <LoadingPanel /> : <>
@@ -160,7 +163,7 @@ export default function WaitlistConsole({ operator }: { operator: string }) {
             <td><span className={"wl-status " + r.status}>{t("state." + r.status)}</span></td></tr>)}</tbody></table></div>}
         <WaitlistPager page={data.page} more={data.has_more} onPage={p => filter("page", String(p))} />
       </section>
-      {active && <WaitlistAreaPanel key={active.area_key} areaKey={active.area_key} revision={revision} canWrite={data.can_write} blocked={blocked(active.area_key)} confirm={confirm}
+      {active && <WaitlistAreaPanel key={active.area_key + ":" + data.can_write} areaKey={active.area_key} revision={revision} canWrite={data.can_write} blocked={blocked(active.area_key)} confirm={confirm}
         resume={row => { if (!blocked(active.area_key) && row.resume) void submit({ operator, action: "waitlist_message_send", fields: {
           area_key: active.area_key, reason: row.reason, ...row.resume } }); }} />}
     </>}

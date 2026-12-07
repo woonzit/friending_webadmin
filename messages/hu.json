@@ -206,7 +206,9 @@
       "dates-configuration-value-invalid": "Ellenőrizd a beállítás értékét.",
       "dates-waitlist-unavailable": "Az értesítési szolgáltatás átmenetileg nem érhető el. Próbáld újra később.",
       "dates-waitlist-request-invalid": "Az értesítési kérés érvénytelen. Frissítsd a környék adatait.",
-      "dates-research-place-invalid": "A megtalált település helyazonosítója érvénytelen. Ellenőrizd a kutatás helyét."
+      "dates-research-place-invalid": "A megtalált település helyazonosítója érvénytelen. Ellenőrizd a kutatás helyét.",
+      "dates-research-values-invalid": "A kutatási hely adatai érvénytelenek. Új próbálkozás előtt ellenőrizd a települést és a régiót.",
+      "dates-configuration-key-managed-elsewhere": "Ezt a beállítást az érte felelős beállítási oldalon módosíthatod."
     },
     "on": "Bekapcsolva",
     "off": "Kikapcsolva",
@@ -215,6 +217,7 @@
     "checkStatus": "Állapot ellenőrzése",
     "statusFailed": "Nem sikerült lekérni az állapotot. A mentett kérés itt érhető el.",
     "statusPending": "A művelet még folyamatban van.",
+    "statusNotRecordedYet": "Még nincs rögzítve. Nézd meg újra egy pillanat múlva.",
     "statusAbsent": "Ehhez a kéréshez nem rögzítettek műveletet.",
     "statusCreated": "A műveletet rögzítették.",
     "totalsLocation": "Az összesítés a kiválasztott hely szerinti szűrésre vonatkozik.",

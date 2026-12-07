@@ -149,8 +149,8 @@ export const WAITLIST_REFUSALS = new Set([
   "budget_paused", "dates-admin-capability-required", "dates-admin-command-in-progress",
   "dates-admin-idempotency-conflict", "dates-admin-idempotency-invalid", "dates-admin-reason-invalid",
   "dates-admin-reason-required", "dates-admin-revision-required", "dates-admin-stale-revision",
-  "dates-configuration-key-invalid", "dates-configuration-value-invalid", "dates-research-place-invalid",
-  "dates-research-place-unavailable", "dates-waitlist-already-announced", "dates-waitlist-area-has-no-events",
+  "dates-configuration-key-invalid", "dates-configuration-key-managed-elsewhere", "dates-configuration-value-invalid", "dates-research-place-invalid",
+  "dates-research-place-unavailable", "dates-research-values-invalid", "dates-waitlist-already-announced", "dates-waitlist-area-has-no-events",
   "dates-waitlist-area-unknown", "dates-waitlist-events-unconfirmed", "dates-waitlist-goal-invalid",
   "dates-waitlist-label-invalid", "dates-waitlist-request-invalid", "dates-waitlist-unavailable",
   "discovery_bound_exceeded", "outbound-message-audit-reason-invalid", "outbound-message-audit-write-failed",
@@ -199,7 +199,11 @@ export function normalizeWaitlistResponse(action: string, raw: unknown, status: 
   if ("area" in data && (data.area.area_key !== fields.area_key || (viewer && data.members.some(member =>
     CHANNELS.some(channel => !["available", "unavailable"].includes(member.channels[channel])))))) return null;
   if ("area_key" in data && data.area_key !== fields.area_key) return null;
-  if ("rows" in data && !("can_write" in data) && data.rows.some(row => row.resume !== null && (viewer || row.status !== "pending"))) return null;
+  const exposesPrivateReason = (row: Campaign) => row.results.some(result => result.reason !== "unavailable"
+    && (result.outcome === "skipped" || availability(result.reason)));
+  if ("results" in data && viewer && exposesPrivateReason(data)) return null;
+  if ("rows" in data && !("can_write" in data) && data.rows.some(row =>
+    (row.resume !== null && (viewer || row.status !== "pending")) || (viewer && exposesPrivateReason(row)))) return null;
   if ("page" in data && data.page !== Number(fields.page || 1)) return null;
   if ("can_write" in data && action === "waitlist_areas" && (data.page_size !== 20 || data.rows.length > 20 || data.audit_id !== null)) return null;
   if ("rows" in data && action === "waitlist_campaigns" && fields.campaign_id

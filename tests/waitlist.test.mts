@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { adminActionAccess, adminActionBodyLimit, adminPrincipalFrom, isAdminActionAuthorized } from "../lib/adminActions.ts";
+import { adminActionAccess, adminActionBodyLimit, adminActionTimeoutMs, adminPrincipalFrom, isAdminActionAuthorized } from "../lib/adminActions.ts";
+import { DEFAULT_ADMIN_REQUEST_TIMEOUT_MS } from "../lib/requestGuard.ts";
 import { isAdminClientReadAction } from "../lib/adminClientReadActions.ts";
 import { WAITLIST_ACTIONS, waitlistBody, normalizeWaitlistProxyBody, waitlistData } from "../lib/waitlist.ts";
 import { waitlistCsv } from "../lib/waitlistExport.ts";
@@ -14,6 +15,7 @@ test("the registered operator routes use the role from current membership and sh
   for (const action of WAITLIST_ACTIONS) {
     assert.equal(adminActionAccess(action), reads.has(action) ? "read" : "write");
     assert.equal(isAdminClientReadAction(action), reads.has(action));
+    assert.equal(adminActionTimeoutMs(action), DEFAULT_ADMIN_REQUEST_TIMEOUT_MS, action);
     for (const role of ["viewer", "owner", "admin"]) {
       assert.equal(isAdminActionAuthorized(action, adminPrincipalFrom({role})), role !== "viewer" || reads.has(action));
     }

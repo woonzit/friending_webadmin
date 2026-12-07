@@ -8,17 +8,24 @@ import { storedSessionCommand, sessionCommandStorage, storeSessionCommand } from
 export type Fields = Record<string, string>;
 export type Mutation = "waitlist_area_save" | "waitlist_setting_save" | "waitlist_open" | "waitlist_announce" | "waitlist_message_send" | "waitlist_campaign_close";
 export type Confirm = (action: Mutation, fields: Fields, title: string, copy: string, detail?: import("react").ReactNode) => void;
-export type Pending = { operator: string; action: Mutation; fields: Fields };
+type SavedCommand = { operator: string; action: Mutation; fields: Fields; sentAt?: number };
+export type Pending = SavedCommand & { sentAt: number };
 export const STORAGE_KEY = "friending.waitlist.pending.v1";
 const MUTATIONS: readonly string[] = ["waitlist_area_save", "waitlist_setting_save", "waitlist_open", "waitlist_announce", "waitlist_message_send", "waitlist_campaign_close"];
 export function pendingTarget(command: Pick<Pending, "fields">) { return command.fields.area_key || command.fields.key; }
 export function readPending(operator: string): Pending[] {
-  return storedSessionCommand(sessionCommandStorage(), STORAGE_KEY, value => {
+  const stored = storedSessionCommand(sessionCommandStorage(), STORAGE_KEY, value => {
     const commands = Array.isArray(value) ? value : [value];
-    return commands.filter((c): c is Pending => !!c && typeof c === "object" && c.operator === operator
+    return commands.filter((c): c is SavedCommand => !!c && typeof c === "object" && c.operator === operator
       && waitlistAction(c.action) && MUTATIONS.includes(c.action) && c.fields && typeof c.fields === "object"
       && !!waitlistBody(c.action, c.fields));
   }) ?? [];
+  const now = Date.now();
+  const pending = stored.map(c => ({ ...c, sentAt: typeof c.sentAt === "number" && Number.isSafeInteger(c.sentAt)
+    && c.sentAt > 0 && c.sentAt <= now ? c.sentAt : now }));
+  // Give commands saved by older builds one full bridge timeout from their first recovery.
+  if (pending.some((c, i) => c.sentAt !== stored[i].sentAt)) savePending(pending);
+  return pending;
 }
 export function savePending(commands: Pending[]) {
   return storeSessionCommand(sessionCommandStorage(), STORAGE_KEY, commands.length ? commands : null);
