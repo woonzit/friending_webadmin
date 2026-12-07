@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "contract": "waitlist_admin.v1",
-    "source_commit": "2cf54af1cb6b741e83ca91932c2c5b56ff01d7a6",
+    "source_commit": "a0925aa8586319c2bb8255012a7d592e9d50ac9c",
     "fixture_set_sha256": "567aa502620624a35a9c9949dc32a385d3678890fb2bc3f819e0248fdd3d0736",
     "refusal_codes": [
         "admin-revoked",
