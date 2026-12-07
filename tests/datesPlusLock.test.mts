@@ -307,7 +307,7 @@ test("the supporter offer summary follows the global switch, default and effecti
     ];
     assert.deepEqual(cases.map((values) => { const { message, count } = supporterOfferSummary(values); return t(message, { count }); }), expected);
     assert.ok(t("overridesHelp").includes("{}"));
-    assert.ok(t("countryHelp").includes("4.8.9") && t("countryHelp").includes("App Store"));
+    assert.ok(t("countryHelp").includes("4.9.0") && t("countryHelp").includes("App Store"));
   }
 });
 

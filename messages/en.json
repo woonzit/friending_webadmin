@@ -10521,7 +10521,7 @@
         "title": "Supporter offer",
         "copy": "Turning this off hides “Become a supporter” in Profile and Settings, the buy button on a supporter badge, and the supporter paywall when a free member has no locked AreYouIn events nearby.",
         "kept": "Members with locked events still see the events offer. PLUS features still open a standard paywall. Supporters keep their badge, welcome screen and plan management. Everyone can restore purchases, and purchases are honored.",
-        "countryHelp": "Applies from app version 4.8.9. The app uses the member’s App Store country. If it is unavailable, the member’s current location, signup location or verified storefront supplies the country.",
+        "countryHelp": "Applies from app version 4.9.0. The app uses the member’s App Store country. If it is unavailable, the member’s current location, signup location or verified storefront supplies the country.",
         "globalHint": "Turn off to hide the invitation in every country.",
         "overridesHint": "Set the invitation separately for the App Store countries listed here.",
         "overridesHelp": "Enter three-letter ISO country codes with true to show the invitation or false to hide it. Enter '{}' to use the country default everywhere.",

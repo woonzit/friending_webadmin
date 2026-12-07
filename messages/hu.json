@@ -10521,7 +10521,7 @@
         "title": "Támogatói ajánlat",
         "copy": "Kikapcsolva az ingyenes tagok nem látják a „Legyél támogató” sort a profiljukon és a Beállításokban, a vásárlási gombot a támogatói jelvény adatlapján és a támogatói előfizetési ajánlatot, ha nincs a közelükben PLUS-hoz kötött AreYouIn-esemény.",
         "kept": "A közeli, PLUS-hoz kötött eseményeknél továbbra is megjelenik az eseményajánlat. A PLUS-funkcióknál az általános előfizetési képernyő nyílik meg. A támogatók megtartják a jelvényüket, az üdvözlőképernyőt és az előfizetés kezelését. A vásárlások érvényesek és mindenki visszaállíthatja őket.",
-        "countryHelp": "Az alkalmazás 4.8.9-es verziójától érvényes. A tag App Store-országa számít. Ha ez nem ismert, sorrendben a jelenlegi tartózkodási helye, a regisztrációkor megadott helye, majd a hitelesített áruházi országa dönt.",
+        "countryHelp": "Az alkalmazás 4.9.0-s verziójától érvényes. A tag App Store-országa számít. Ha ez nem ismert, sorrendben a jelenlegi tartózkodási helye, a regisztrációkor megadott helye, majd a hitelesített áruházi országa dönt.",
         "globalHint": "Kikapcsolva minden országban eltűnik a támogatói ajánlat.",
         "overridesHint": "Az itt felsorolt App Store-országokhoz külön állíthatod be az ajánlatot.",
         "overridesHelp": "Minden hárombetűs ISO-országkódhoz adj true értéket az ajánlat megjelenítéséhez vagy false értéket az elrejtéséhez. Üres objektummal ('{}') mindenhol az alapbeállítás érvényes.",
