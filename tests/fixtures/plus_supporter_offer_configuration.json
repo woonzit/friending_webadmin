@@ -1,0 +1,59 @@
+[
+    {
+        "key": "plus_supporter_offer_global",
+        "type": "boolean",
+        "value": true,
+        "effective_value": true,
+        "effective_scope": "global",
+        "effective_by_storefront": null,
+        "default_value": true,
+        "minimum": null,
+        "maximum": null,
+        "allowed_values": null,
+        "system_owned": true,
+        "deletable": false,
+        "valid": true,
+        "revision": 1,
+        "updated_at": 0
+    },
+    {
+        "key": "plus_supporter_offer",
+        "type": "boolean",
+        "value": true,
+        "effective_value": true,
+        "effective_scope": "global",
+        "effective_by_storefront": null,
+        "default_value": true,
+        "minimum": null,
+        "maximum": null,
+        "allowed_values": null,
+        "system_owned": true,
+        "deletable": false,
+        "valid": true,
+        "revision": 2,
+        "updated_at": 0
+    },
+    {
+        "key": "plus_supporter_offer_overrides",
+        "type": "storefront_overrides",
+        "value": {
+            "CAN": false,
+            "GBR": false
+        },
+        "effective_value": {
+            "CAN": false,
+            "GBR": false
+        },
+        "effective_scope": "global",
+        "effective_by_storefront": null,
+        "default_value": [],
+        "minimum": null,
+        "maximum": null,
+        "allowed_values": null,
+        "system_owned": true,
+        "deletable": false,
+        "valid": true,
+        "revision": 3,
+        "updated_at": 0
+    }
+]

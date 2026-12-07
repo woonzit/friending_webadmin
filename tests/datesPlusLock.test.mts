@@ -327,3 +327,17 @@ test("the supporter setting editor sends a typed, revision-fenced change and rej
     assert.equal(result.problems.length, 1);
   }
 });
+
+test("the selected Core fixture projects to the three editable supporter rows", () => {
+  // Core 49353e3b, tests/plus_supporter_offer_configuration_test.php --write.
+  const source = readFileSync(new URL("./fixtures/plus_supporter_offer_configuration.json", import.meta.url), "utf8");
+  const rows = JSON.parse(source);
+  const projected = projectDatesAdminBody("dates_configuration", { success: true, status_code: 200, settings: rows });
+  const result = supporterOfferSettings((projected as { settings: unknown }).settings);
+  assert.equal(result.status, "ready");
+  if (result.status === "ready") {
+    assert.deepEqual(result.values, { global: true, fallback: true, overrides: { CAN: false, GBR: false } });
+    assert.equal(result.overrides.revision, 3);
+    assert.deepEqual(supporterOfferSummary(result.values), { message: "offIn", count: 2 });
+  }
+});
