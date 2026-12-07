@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
     "contract": "waitlist_admin.v1",
-    "source_commit": "23d566f0339ee1550e3d273b7fb500c4f01df291",
-    "fixture_set_sha256": "72f783fccd232cf0df924d36061fa2dc08c96431c603089fba6c5d3bf8030d5d",
+    "source_commit": "3dfff4ef4926a19de9cd4815e5a1ba6bf2e298fd",
+    "fixture_set_sha256": "fe60c4b5f3516154a0a56fdb3f648b289fd7fbb3eee34dc3d00c4134eaa9cc1f",
     "selectors": {
         "webadmin": {
             "contract_version": 1
@@ -10,7 +10,7 @@
     },
     "provenance": {
         "generator": "tests/waitlist_admin_storage_test.php",
-        "generator_sha256": "38e1ecb4eb25405be9f3f44dc854c0b7f8e2c69e1ab753139cbd98671f65012d",
+        "generator_sha256": "6a7419a1753c66d31b9d2f9c22161bdc489342e858dcf436adebe47860382ccf",
         "source_paths": [
             "config/routes.php",
             "src/Core/Config.php",
@@ -38,6 +38,7 @@
             "src/Http/Controllers/DatesNotificationController.php",
             "src/Http/Controllers/DatesReviewController.php",
             "src/Http/Controllers/DatesSafetyController.php",
+            "src/Http/Controllers/DatesWaitlistController.php",
             "src/Http/Controllers/DatesWallController.php",
             "src/Http/Controllers/DiditAttemptController.php",
             "src/Http/Controllers/EmailVerificationController.php",
@@ -148,6 +149,7 @@
             "src/Services/DatesEventResearchAdminService.php",
             "src/Services/DatesEventResearchAreaResolver.php",
             "src/Services/DatesEventResearchStore.php",
+            "src/Services/DatesExternalAccessService.php",
             "src/Services/DatesExternalEventPublisher.php",
             "src/Services/DatesModerationReadService.php",
             "src/Services/DatesTransaction.php",
@@ -188,11 +190,13 @@
             "src/Services/WebadminMutationService.php",
             "src/Support/AdministrativeMessageConsentPolicy.php",
             "src/Support/AppAppearancePolicy.php",
+            "src/Support/AppReviewDemoVisibility.php",
             "src/Support/AppSettings.php",
             "src/Support/AppearancePolicy.php",
             "src/Support/AuthMethodPolicy.php",
             "src/Support/CannedTemplateHtmlSanitizer.php",
             "src/Support/ConnectPolicy.php",
+            "src/Support/DatesActivityPolicy.php",
             "src/Support/DatesAdminInput.php",
             "src/Support/DatesCanonicalPayload.php",
             "src/Support/DatesEventContract.php",
@@ -203,10 +207,12 @@
             "src/Support/DatesEventResearchPolicy.php",
             "src/Support/DatesEventVenuePolicy.php",
             "src/Support/DatesExternalAvailabilityPolicy.php",
+            "src/Support/DatesExternalCapabilityPolicy.php",
             "src/Support/DatesId.php",
             "src/Support/DatesPlusLockContract.php",
             "src/Support/DatesPlusLockPolicy.php",
             "src/Support/DatesResearchDomain.php",
+            "src/Support/DatesReviewSandboxPolicy.php",
             "src/Support/DatesSuggestionLeaderboardPolicy.php",
             "src/Support/DatesWaitlistContract.php",
             "src/Support/DatesWaitlistPolicy.php",
@@ -331,7 +337,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "1380a97e20de29b93bf45148188dcd7fb5eb488b2910449bbd4d5b0449ef1da2"
+            "sha256": "9b8f7855a34ec539eeb2352c5cb899157e9e5fa32dab8cac0725e14b99facb2d"
         },
         {
             "file": "override-denied.json",
@@ -590,6 +596,22 @@
             "sha256": "dc6040b5c740fa0a23a2bdf16a9f7dfc4971253d2f3376ce449d7c0ecd4de3ad"
         },
         {
+            "file": "partial-history.json",
+            "route": "/v1/webadmin/waitlist_campaigns",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "e9f565fd8350e8e3e67af834fc9d9b9aaf8b5504128c8db6c69430bb17aff00f"
+        },
+        {
+            "file": "partial-history-detail.json",
+            "route": "/v1/webadmin/waitlist_campaigns",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "85c088f57379abadfe5bdf2f50a46770eb9e1b921c27219ab472ae3a6b5d107c"
+        },
+        {
             "file": "expiring-preview.json",
             "route": "/v1/webadmin/waitlist_message_preview",
             "consumer": "webadmin",
@@ -659,7 +681,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "fca92880c8a750b6517ad6526100b2f161e3ca17078123de99352003df69d8ef"
+            "sha256": "83f6366409db83fd66d0d37d23c951e272b7bc4d2dec5e3d0b767f9036ef2f03"
         },
         {
             "file": "open-budget-paused.json",
@@ -678,12 +700,36 @@
             "sha256": "db71818cc1240828465300ded53dd87df96f172a5037d068a5900bbf50b41a5d"
         },
         {
+            "file": "area-unconfirmed.json",
+            "route": "/v1/webadmin/waitlist_area",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "d4153172482567e2f4adc565aba28148783c72b29ff559ef12112d28904b29c6"
+        },
+        {
+            "file": "announce-preview-unconfirmed.json",
+            "route": "/v1/webadmin/waitlist_announce_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "a4b4bc4db0a9f1eede960fabea52211f93f5146b0d569383953f21a1cba3226c"
+        },
+        {
+            "file": "announce-unconfirmed.json",
+            "route": "/v1/webadmin/waitlist_announce",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 409,
+            "sha256": "a2400d42e14a8c7efcefcd56384513f3263b0f0cfbd3947448f201af0861a391"
+        },
+        {
             "file": "area-ready.json",
             "route": "/v1/webadmin/waitlist_area",
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "1ea11189f5c152b9ca998577293c8c0833faa79212d5fa18ff06b61621b1276d"
+            "sha256": "f210d55544049a03ac743834dbadd521372841cf46e758f8858801e9da997fb9"
         },
         {
             "file": "areas-ready.json",
@@ -723,7 +769,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "2c407a66c6ccc5491cc6dee7a7dc0e7c3166dd032209883e0b3af5e5e273931a"
+            "sha256": "e80eb0371eb19c141c27b8aa81e7a7158275c2b4ff9be614be8c862594f2c1d2"
         },
         {
             "file": "areas-researching.json",
@@ -739,7 +785,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "2fe4e6a3320a35c37d11a14e9461852953383273b8dd09be183b2fc0cfac89e6"
+            "sha256": "fa89382210801967a42dda49c62bb052f2e63f161746b732e85bbd7aa722de96"
         },
         {
             "file": "announced.json",
@@ -763,7 +809,23 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "001f2203753c250a1625480c45ccc52c08e0ddad740ba2227981bc1e805f3c34"
+            "sha256": "d92c48ff37e5261ee679b33d1c69863957eb019c4165a38754200fbbfd7497bb"
+        },
+        {
+            "file": "areas-announced.json",
+            "route": "/v1/webadmin/waitlist_areas",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "dc6d3fa0f4fd0e81648b6e691bcaffd0c80cf013c4eaeb78c522039ad013fa87"
+        },
+        {
+            "file": "area-progress-running.json",
+            "route": "/v1/webadmin/waitlist_area",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "b1ea0185d826f0a0f30a0c26999e0718d11345d1e92827460baea1e87685772f"
         },
         {
             "file": "already-announced.json",

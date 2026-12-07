@@ -118,7 +118,8 @@
         "has_more": false,
         "events": {
             "live": 0,
-            "upcoming": 1
+            "upcoming": 1,
+            "complete": true
         },
         "announcement": {
             "state": "requested",

@@ -1,0 +1,99 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "rows": [
+            {
+                "campaign_id": "000000000000000000000005",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "email",
+                "status": "completed",
+                "counts": {
+                    "failed": 1,
+                    "queued": 1,
+                    "sent": 0,
+                    "skipped": 0
+                },
+                "results": [],
+                "audit_id": "aud_0000000000000000000000000000000a",
+                "resume": null
+            },
+            {
+                "campaign_id": "000000000000000000000004",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "email",
+                "status": "completed",
+                "counts": {
+                    "queued": 1,
+                    "skipped": 1,
+                    "sent": 0,
+                    "failed": 0
+                },
+                "results": [],
+                "audit_id": "aud_00000000000000000000000000000009",
+                "resume": null
+            },
+            {
+                "campaign_id": "000000000000000000000003",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "push",
+                "status": "completed",
+                "counts": {
+                    "queued": 1,
+                    "skipped": 5,
+                    "sent": 0,
+                    "failed": 0
+                },
+                "results": [],
+                "audit_id": "aud_00000000000000000000000000000008",
+                "resume": null
+            },
+            {
+                "campaign_id": "000000000000000000000002",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "sms",
+                "status": "completed",
+                "counts": {
+                    "queued": 3,
+                    "skipped": 3,
+                    "sent": 0,
+                    "failed": 0
+                },
+                "results": [],
+                "audit_id": "aud_00000000000000000000000000000007",
+                "resume": null
+            },
+            {
+                "campaign_id": "000000000000000000000001",
+                "created_at": 1800018000,
+                "actor": "owner@example.test",
+                "reason": "Local operators reviewed the area",
+                "channel": "email",
+                "status": "completed",
+                "counts": {
+                    "queued": 3,
+                    "skipped": 3,
+                    "sent": 0,
+                    "failed": 0
+                },
+                "results": [],
+                "audit_id": "aud_00000000000000000000000000000006",
+                "resume": null
+            }
+        ],
+        "page": 1,
+        "has_more": false
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

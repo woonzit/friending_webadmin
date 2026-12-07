@@ -115,7 +115,8 @@
         "has_more": false,
         "events": {
             "live": 0,
-            "upcoming": 0
+            "upcoming": 0,
+            "complete": true
         },
         "announcement": null,
         "opening": {

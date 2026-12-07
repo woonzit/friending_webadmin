@@ -8,7 +8,8 @@
         "announced_at": null,
         "events": {
             "live": 0,
-            "upcoming": 1
+            "upcoming": 1,
+            "complete": true
         },
         "recipients": {
             "members": 10,
