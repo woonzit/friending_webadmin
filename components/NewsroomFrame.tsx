@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { newsroomRequest, studioURL } from "@/lib/newsroom";
+import { newsroomPost, newsroomRequest, studioURL } from "@/lib/newsroom";
 
 export default function NewsroomFrame({locale, title}: {locale: string; title: string}) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -18,8 +18,7 @@ export default function NewsroomFrame({locale, title}: {locale: string; title: s
       if (!command) return;
       let reply;
       try {
-        const response = await fetch("/api/newsroom", {method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify(command), signal:abort.signal, cache:"no-store"});
+        const response = await fetch("/api/newsroom", newsroomPost(command,abort.signal));
         reply = await response.json();
         if (response.status === 401 || response.status === 403) reply = {success:false,error:"newsroom-forbidden"};
       } catch { reply = {success:false,error:"newsroom-unavailable"}; }

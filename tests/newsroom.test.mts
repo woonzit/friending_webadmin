@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {newsroomRequest, studioURL} from "../lib/newsroom.ts";
+import {newsroomPost, newsroomRequest, studioURL} from "../lib/newsroom.ts";
+
+import {isTrustedAdminRequest} from "../lib/requestGuard.ts";
 
 test("the newsroom frame can request only editorial operations and cannot set the actor", () => {
   assert.equal(new URL(studioURL).origin, "https://friending.com");
@@ -13,3 +15,13 @@ test("the newsroom frame can request only editorial operations and cannot set th
   assert.equal(newsroomRequest({command:"save",input:[]}),null);
 });
 
+
+test("the newsroom POST passes the same protected browser boundary as the admin console", () => {
+  const command = {command:"list",input:{site:"attendeematch"}};
+  const init = newsroomPost(command,new AbortController().signal);
+  const headers = new Headers(init.headers);
+  headers.set("origin","https://friendingapp.com"); headers.set("host","friendingapp.com"); headers.set("sec-fetch-site","same-origin");
+  assert.equal(isTrustedAdminRequest(headers),true);
+  assert.deepEqual(JSON.parse(String(init.body)),command);
+  headers.set("origin","https://other.invalid"); assert.equal(isTrustedAdminRequest(headers),false);
+});
