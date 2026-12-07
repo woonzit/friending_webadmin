@@ -38,6 +38,7 @@ export type AdminHelpConsoleReadiness = {
   personaConsoleReady: boolean;
   verificationConsoleReady: boolean;
   diditAttemptsReady?: boolean;
+  newsroomReady?: boolean;
   audienceVisibilityConsoleReady: boolean;
   profileTextModerationConsoleReady: boolean;
   /** D-153: Core's `admin_me.friendinggo` block; the three FriendingGO screens refuse to render without it. */
@@ -512,6 +513,7 @@ export const ADMIN_HELP_PAGES = [
     sections: ["traffic", "sources", "subscribers"],
     matches: exact("/woonz"),
   },
+  {key: "newsroom", route: "/newsroom", sections: ["articles", "featured"], consoleReady: "newsroomReady", matches: exact("/newsroom")},
   {
     key: "siteAnalytics",
     route: "/site-analytics",

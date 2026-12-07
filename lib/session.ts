@@ -61,6 +61,7 @@ type AdminIdentity = {
    * D-153 FriendingGO preorders, from Core's `admin_me.friendinggo` block ONLY: exactly
    * `{ready: true, contract_version: 1}`. A Core without the block keeps the section away.
    */
+  newsroomReady: boolean;
   friendingGoConsoleReady: boolean;
 };
 
@@ -137,6 +138,7 @@ const confirmedIdentity = cache(async (email: string, nonce: string, signal: Abo
       && profileTextModeration?.contract_ready === true
       && profileTextModeration.actions.includes("moderation_profile_text_list"),
     verificationMethod: verificationMethodAccess(verificationMethodAdminMe(data.verification_method)),
+    newsroomReady: data.newsroom_publish === true,
     friendingGoConsoleReady: friendingGoConsoleReady(data),
   };
 });

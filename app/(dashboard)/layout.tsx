@@ -20,6 +20,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <NextIntlClientProvider messages={await clientMessages("dashboard")}>
       <Shell
         adminEmail={me.email}
+        newsroomReady={me.newsroomReady}
         personaConsoleReady={me.personaConsoleReady}
         verificationConsoleReady={me.verificationConsoleReady}
         diditAttemptsReady={me.diditAttemptsReady}

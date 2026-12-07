@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import PageHeader from "@/components/PageHeader";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StatePanel";
@@ -15,13 +16,17 @@ type AdminRow = {
   created_at: number;
   last_login_at: number;
   banned_until: number;
+  newsroom_publish?: boolean;
+  newsroom_uid?: number;
 };
 
 export default function AdminsPage() {
   const t = useTranslations("admins");
   const common = useTranslations("common");
   const locale = useLocale();
+  const router = useRouter();
   const [rows, setRows] = useState<AdminRow[]>([]);
+  const [manageNewsroom, setManageNewsroom] = useState(false);
   const [actorEmail, setActorEmail] = useState("");
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -37,6 +42,7 @@ export default function AdminsPage() {
       return;
     }
     setRows(response.data as AdminRow[]);
+    setManageNewsroom(response.can_manage_newsroom === true);
     setActorEmail(String(response.actor_email ?? ""));
     setState("ready");
   }, [rows.length]);
@@ -45,6 +51,7 @@ export default function AdminsPage() {
 
   function errorText(error: unknown): string {
     switch (String(error ?? "")) {
+      case "newsroom-member-invalid": return t("newsroomInvalid");
       case "email-invalid": return t("invalidEmail");
       case "already-exists": return t("alreadyExists");
       case "cannot-disable-self":
@@ -80,6 +87,10 @@ export default function AdminsPage() {
       return;
     }
     setRows((current) => current.map((item) => item.email === row.email ? response.admin as AdminRow : item));
+    if ("newsroom_publish" in body) {
+      setMessage({tone: "success", text: t("accessSaved")});
+      if (row.email === actorEmail) router.refresh();
+    }
   }
 
   async function remove() {
@@ -134,6 +145,7 @@ export default function AdminsPage() {
               <tr>
                 <th>{common("email")}</th>
                 <th>{common("status")}</th>
+                {manageNewsroom && <th>{t("newsroom")}</th>}
                 <th>{common("createdAt")}</th>
                 <th>{common("lastLogin")}</th>
                 <th><span className="sr-only">{common("actions")}</span></th>
@@ -160,6 +172,20 @@ export default function AdminsPage() {
                         {locked && <small>{t("lockedUntil", { date: formatDate(row.banned_until, locale, true) })}</small>}
                       </div>
                     </td>
+                    {manageNewsroom && <td>
+                      {(row.role === "owner" || row.role === "admin") && <form
+                        key={String(row.newsroom_publish) + "-" + String(row.newsroom_uid)}
+                        onSubmit={event => {
+                          event.preventDefault();
+                          const fields = new FormData(event.currentTarget);
+                          void update(row, {newsroom_publish: fields.has("publish"), newsroom_uid: String(fields.get("uid") || 0)});
+                        }}>
+                        <label><input type="checkbox" name="publish" defaultChecked={row.newsroom_publish === true} /> {t("canPublish")}</label>
+                        <label className="field">{t("memberUid")}<input type="number" step="1" min="1" name="uid"
+                          defaultValue={row.newsroom_uid || ""} aria-label={t("memberUid")} placeholder={t("webOnly")} /></label>
+                        <button className="button button-secondary button-small" disabled={busy || !row.is_active}>{t("saveAccess")}</button>
+                      </form>}
+                    </td>}
                     <td>{formatDate(row.created_at, locale)}</td>
                     <td>{row.last_login_at ? formatDate(row.last_login_at, locale, true) : common("never")}</td>
                     <td>

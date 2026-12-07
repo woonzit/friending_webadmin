@@ -56,6 +56,7 @@ const NAV: Array<{ href: string; key: string; icon: IconName; exact?: boolean; r
   { href: "/help-cms", key: "helpCms", icon: "audit" },
   { href: "/configuration", key: "configuration", icon: "config" },
   { href: "/app-review", key: "appReview", icon: "appReview" },
+  { href: "/newsroom", key: "newsroom", icon: "templates" },
   { href: "/admins", key: "admins", icon: "admins" },
   { href: "/audit", key: "audit", icon: "audit" },
 ];
@@ -116,6 +117,7 @@ function NavIcon({ name }: { name: IconName }) {
 
 export default function Shell({
   adminEmail,
+  newsroomReady = false,
   personaConsoleReady,
   verificationConsoleReady,
   diditAttemptsReady = false,
@@ -125,6 +127,7 @@ export default function Shell({
   children,
 }: {
   adminEmail: string;
+  newsroomReady?: boolean;
   personaConsoleReady: boolean;
   verificationConsoleReady: boolean;
   diditAttemptsReady?: boolean;
@@ -142,13 +145,14 @@ export default function Shell({
   const writeOutcomeUnknown = useAdminWriteOutcomeUnknown();
   // Every help mount takes the readiness the sidebar uses (T-566).
   const helpReadiness = useMemo(() => ({
+    newsroomReady,
     personaConsoleReady,
     verificationConsoleReady,
     diditAttemptsReady,
     audienceVisibilityConsoleReady,
     profileTextModerationConsoleReady,
     friendingGoConsoleReady,
-  }), [personaConsoleReady, verificationConsoleReady, diditAttemptsReady, audienceVisibilityConsoleReady, profileTextModerationConsoleReady, friendingGoConsoleReady]);
+  }), [newsroomReady, personaConsoleReady, verificationConsoleReady, diditAttemptsReady, audienceVisibilityConsoleReady, profileTextModerationConsoleReady, friendingGoConsoleReady]);
 
   async function logout() {
     if (!await confirmResearchNavigation()) return;
@@ -193,6 +197,7 @@ export default function Shell({
             && (item.key !== "identityChecks" || diditAttemptsReady)
             && (item.key !== "audienceVisibility" || audienceVisibilityConsoleReady)
             && (item.key !== "textModeration" || profileTextModerationConsoleReady)
+            && (item.key !== "newsroom" || newsroomReady)
             && (item.key !== "friendingGo" || friendingGoConsoleReady)).map((item) => {
             const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
             return (
@@ -238,6 +243,7 @@ export default function Shell({
         diditAttemptsReady={diditAttemptsReady}
         audienceVisibilityConsoleReady={audienceVisibilityConsoleReady}
         profileTextModerationConsoleReady={profileTextModerationConsoleReady}
+        newsroomReady={newsroomReady}
         friendingGoConsoleReady={friendingGoConsoleReady}
         fallback
       /></div>

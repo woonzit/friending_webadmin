@@ -158,6 +158,7 @@ export const CLIENT_MESSAGE_SCOPES = {
     help: ["datesResearch", "datesResearchFollowups"],
   },
   footprints: { messages: ["adminMembership", "common", "footprints", "imageUpload"], help: ["footprints"] },
+  newsroom: { messages: ["adminMembership", "adminWriteOutcome", "common"], help: ["newsroom"] },
   friendinggo: {
     messages: [
       "adminMembership", "adminWriteOutcome", "common", "friendinggo",

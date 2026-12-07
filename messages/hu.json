@@ -80,6 +80,35 @@
     "unavailableTitle": "Ehhez az oldalhoz nincs súgó",
     "unavailableCopy": "Ez az útvonal nem része a jelenlegi zárt súgókatalógusnak. Ne végezz változtatást addig, amíg az operátori útmutató el nem készül és át nem vizsgálják.",
     "pages": {
+      "newsroom": {
+        "title": "Szerkesztőségi súgó",
+        "summary": "Írj saját cikket, készíts piszkozatot egy megadott forrásból, és válaszd ki a nyilvános híroldal vezető anyagát.",
+        "steps": {
+          "1": "A saját kéziratot a Saját cikk írása gombbal kezdd.",
+          "2": "A Cikk forrásból űrlap webcímet, beillesztett szöveget vagy képernyőképet fogad.",
+          "3": "A Cikkek listában válassz kiemelt anyagot a megjelent írásokból."
+        },
+        "sections": {
+          "articles": {
+            "title": "Írás és közzététel",
+            "purpose": "A szerkesztő a WordPressben tárolja a piszkozatokat, a megjelent cikkeket, a képeket és a besorolást.",
+            "guidance": "Kiadás előtt ellenőrizd a címet, a bevezetőt, a rovatot, a képeket és a teljes szöveget.",
+            "actions": {
+              "1": "A mentett WordPress-piszkozat iOS-en és a webadminban is folytatható.",
+              "2": "Alkalmazás előtt olvasd el a kért AI-szövegjavaslatot."
+            }
+          },
+          "featured": {
+            "title": "Kiemelt cikk",
+            "purpose": "A nyilvános főoldal és a hírarchívum ugyanazt a kiemelt cikket jeleníti meg.",
+            "guidance": "A főoldalon a vezető cikk mellett három további friss írás szerepel.",
+            "actions": {
+              "1": "A megjelent cikk mellett a Kiemelés gombbal választhatsz vezető anyagot.",
+              "2": "Az automatikus sorrendhez válaszd a Legfrissebb kiemelése lehetőséget."
+            }
+          }
+        }
+      },
       "overview": {
         "title": "Áttekintés súgó",
         "summary": "Ez az üzemeltetési munka kiindulópontja. Az aktuális közösségi állapotot, a fontos gyorshivatkozásokat és a legújabb adminisztrátori tevékenységet egyesíti, így egy új operátor adatmódosítás nélkül eldöntheti, hol van szükség figyelemre.",
@@ -3611,6 +3640,7 @@
     "failed": "A videó feltöltése nem sikerült. Próbáld újra."
   },
   "nav": {
+    "newsroom": "Szerkesztőség",
     "overview": "Áttekintés",
     "users": "Regisztrált userek",
     "membership": "Előfizetések",
@@ -8357,6 +8387,13 @@
     "loadError": "A jégtörő katalógus betöltése nem sikerült."
   },
   "admins": {
+    "newsroom": "Szerkesztőség",
+    "canPublish": "Cikkeket publikálhat",
+    "memberUid": "Friending tagazonosító az iOS-apphoz",
+    "webOnly": "Üresen csak webes hozzáférés",
+    "accessSaved": "A publikálási jogosultság mentve.",
+    "saveAccess": "Jogosultság mentése",
+    "newsroomInvalid": "Létező tagazonosítót adj meg, amely még nincs másik szerkesztőhöz kapcsolva.",
     "eyebrow": "Hozzáférés-kezelés",
     "title": "Admin userek",
     "subtitle": "Csak aktív címek kérhetnek Friending admin belépési kódot.",

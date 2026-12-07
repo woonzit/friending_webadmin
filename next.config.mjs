@@ -13,6 +13,7 @@ export const contentSecurityPolicy = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "connect-src 'self'",
+  "frame-src 'self' https://friending.com/wp-content/plugins/friending-newsroom/studio.php",
   // Authorized private clips use revocable, memory-only object URLs. This is
   // document-wide because client-side navigation retains the original CSP.
   // No blob grant is added to script-src, connect-src, or object-src.

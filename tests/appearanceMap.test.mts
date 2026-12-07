@@ -30,6 +30,7 @@ const GLOBAL_CSP = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "connect-src 'self'",
+  "frame-src 'self' https://friending.com/wp-content/plugins/friending-newsroom/studio.php",
   "media-src 'self' https: blob:",
 ].join("; ");
 
