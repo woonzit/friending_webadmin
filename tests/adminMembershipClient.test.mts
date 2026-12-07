@@ -92,9 +92,14 @@ test("DERIVED client: unknown, owner-only and every classified mutating action h
   assert.equal(h.calls.length, 0);
 });
 test("DERIVED all client action classes: a dropped connection resolves a typed failure once, never rejects into any caller", async () => {
+  // Neither resolving Open's scope nor reading a command receipt can commit an operator action.
+  const writerLookups = new Set(["waitlist_open_preview", "waitlist_command_status"]);
+  for (const action of writerLookups) assert.equal(adminActionAccess(action), "write", action);
   for (const action of [...ADMIN_ACTIONS, "persona-member", "unclassified_action"]) {
     const h = client(); h.state.hook = async () => { throw new Error("DERIVED one dropped connection"); };
-    assert.deepEqual(await h.api.adminCall(action, { request_id: "original-request-identity" }), isAdminClientReadAction(action) ? adminMembershipFailure() : adminRequestOutcomeUnknownFailure(), action);
+    const readOnly = isAdminClientReadAction(action) || writerLookups.has(action);
+    assert.deepEqual(await h.api.adminCall(action, { request_id: "original-request-identity" }), readOnly ? adminMembershipFailure() : adminRequestOutcomeUnknownFailure(), action);
+    assert.equal(h.api.adminWriteOutcomeNotice.getSnapshot(), !readOnly, action);
     assert.equal(h.calls.length, 1, action); assert.deepEqual(h.redirects, [], action);
     assert.deepEqual(await h.api.adminCall(action), adminMembershipFailure(), "while unconfirmed, every class fails locally without throwing");
     assert.equal(h.calls.length, 1, action);
