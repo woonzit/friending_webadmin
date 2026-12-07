@@ -34,7 +34,7 @@
 .wl-tools small { display:block; font-size:12px; }
 .wl-settings input[type=number] { width:82px; }
 .wl-list,.wl-detail { min-width:0; padding:18px; }
-.wl-filters { display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding-bottom:14px; }
+.wl-filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px; padding-bottom:14px; }
 .wl-filters label:first-child { flex:1 1 190px; }
 .wl-filters label:nth-child(2) { width:112px; }
 .wl-scroll { overflow-x:auto; }
@@ -66,6 +66,8 @@
 .wl-composer,.wl-confirm,.wl-field { display:grid; gap:10px; align-content:start; }
 .wl-composer { border-left:1px solid var(--border); padding-left:20px; }
 .wl-composer textarea { resize:vertical; }
+.wl-composer .wl-channel-hint { padding-inline-end:clamp(54px,7vw,100px); }
+.wl-console .dialog-body .page-subtitle { white-space:pre-line; }
 .wl-segment button[aria-pressed=true] { border-color:#64ccca!important; color:#8de4e4!important; }
 .wl-confirm { border:1px solid var(--border); border-radius:8px; padding:12px; }
 .wl-confirm iframe { width:100%; min-height:100px; background:white; border:0; }

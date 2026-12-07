@@ -61,7 +61,7 @@
     "openingHelp": "Opening starts event research here. Members hear from us when you announce the published events.",
     "cityBounds": "City boundaries",
     "radius": "{km} km radius",
-    "researchConfirm": "Start research in {area} using {scope}, every {hours} hours. Monthly budget {cap}, spent {spent}, reserved {reserved}, remaining {remaining}. Research stops at {stop}, with {headroom} available for research.",
+    "researchConfirm": "Start event research in {area}.\nSearch area · {scope}\nResearch cadence · every {hours} hours\nMonthly budget · {cap}\nSpent · {spent}\nReserved · {reserved}\nRemaining · {remaining}\nResearch stops at {stop}\nAvailable for research · {headroom}",
     "eventCounts": "Within 50 mi: {live} live · {upcoming} upcoming.",
     "launchPreview": "Launch notice preview",
     "launchCounts": "{members} members · {push} by push · {email} by email · {none} without a channel · {moderated} moderated · {early} already notified",

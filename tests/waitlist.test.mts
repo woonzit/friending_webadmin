@@ -47,6 +47,7 @@ test("every locale has the service-only push hint, the SMS window, audit and rec
     assert.ok(Object.values(m.waitlist).some(v => typeof v === "string" && v.includes("PLUS")));
     for (const name of ["empty","failed","partial","pending","reason","researchConfirm","announceConfirm","retryCommand","on","off","enableConfirm","disableConfirm","unnamedMember"]) assert.ok(m.waitlist[name], name);
     for (const state of ["available","opted_out","channel_absent","banned","not_migrated","waiting_for_window","no_usable_zone"]) assert.ok(m.waitlist.state[state]);
+    assert.ok(m.waitlist.researchConfirm.split("\n").length >= 6);
   }
   assert.equal(waitlistData("waitlist_area", {contract_version:1, members:[{phone:"1"}]}), null);
   const hu = JSON.parse(readFileSync(new URL("../messages/hu.json", import.meta.url), "utf8")).waitlist;

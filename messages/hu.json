@@ -61,7 +61,7 @@
     "openingHelp": "A megnyitással elindul a környék eseményeinek kutatása. A tagok akkor kapnak hírt, amikor bejelented a közzétett eseményeket.",
     "cityBounds": "Városhatár",
     "radius": "{km} km-es sugár",
-    "researchConfirm": "Induljon kutatás itt: {area}. Terület: {scope}, gyakoriság: {hours} óra. Havi keret: {cap}, elköltve: {spent}, lefoglalva: {reserved}, fennmaradt: {remaining}. A kutatási küszöb {stop}, ebből még {headroom} áll rendelkezésre.",
+    "researchConfirm": "Eseménykutatás indítása ezen a környéken: {area}.\nKutatási terület · {scope}\nKutatási gyakoriság · {hours} óránként\nHavi keret · {cap}\nElköltve · {spent}\nLefoglalva · {reserved}\nFennmaradó keret · {remaining}\nA kutatás leállási határa · {stop}\nKutatásra még felhasználható · {headroom}",
     "eventCounts": "50 mérföldön belül {live} jelenlegi és {upcoming} közelgő esemény van.",
     "launchPreview": "Az indulási értesítés előnézete",
     "launchCounts": "{members} tag · {push} push · {email} e-mail · {none} csatorna nélkül · {moderated} moderált · {early} már értesítve",

@@ -135,7 +135,7 @@ export default function WaitlistAreaPanel({ areaKey, revision, canWrite, confirm
         <label>{t("audience")}<select value={audience} onChange={e => { invalidate(); setAudience(e.target.value); }}>
           <option value="area">{t("wholeArea")}</option><option value="selected">{t("selection", { n: selected.length })}</option></select></label>
         <div className="wl-segment">{CHANNELS.map(c => <button key={c} aria-pressed={channel === c} onClick={() => { invalidate(); setChannel(c); }}>{t(c)}</button>)}</div>
-        {channel === "push" && <p>{t("pushHint")}</p>}{channel === "sms" && <p>{t("smsHint")}</p>}
+        {channel === "push" && <p className="wl-channel-hint">{t("pushHint")}</p>}{channel === "sms" && <p className="wl-channel-hint">{t("smsHint")}</p>}
         {channel !== "sms" && <label>{t("subject")}<input value={subject} maxLength={channel === "push" ? 80 : 200} onChange={e => { invalidate(); setSubject(e.target.value); }} /></label>}
         <label>{t("body")}<textarea value={body} rows={4} maxLength={channel === "push" ? 1000 : channel === "sms" ? 1600 : 50000} onChange={e => { invalidate(); setBody(e.target.value); }} /></label>
         {area.signups > 100 && <p>{t("overCap")}</p>}
