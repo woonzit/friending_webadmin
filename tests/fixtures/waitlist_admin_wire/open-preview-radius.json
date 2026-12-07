@@ -1,0 +1,31 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "area_key": "wla_00000000000000000000000000000001",
+        "scope_token": "bf5aaeeb5dc3ec9e1ff9119f96846377622b49a4c0e9c222cca77357873b9403",
+        "revision": 1,
+        "scope": {
+            "kind": "radius",
+            "radius_km": 80
+        },
+        "city": "Sacramento",
+        "region": "California",
+        "cadence_hours": 168,
+        "budget": {
+            "month": "2027-01",
+            "cap_micro_usd": 50000000,
+            "spent_micro_usd": 0,
+            "reserved_micro_usd": 0,
+            "research_spent_micro_usd": 0,
+            "research_stop_at_micro_usd": 35000000,
+            "research_paused": false,
+            "remaining_micro_usd": 50000000,
+            "research_remaining_micro_usd": 35000000
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

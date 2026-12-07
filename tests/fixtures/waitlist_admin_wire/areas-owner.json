@@ -18,6 +18,7 @@
             "sms": 6,
             "email": 5
         },
+        "totals_scope": "global",
         "matching": 2,
         "page": 1,
         "page_size": 20,

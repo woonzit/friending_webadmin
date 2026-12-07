@@ -19,6 +19,8 @@
                 },
                 "results": [],
                 "audit_id": "aud_0000000000000000000000000000000a",
+                "close_at": 1800018600,
+                "closure": null,
                 "resume": null
             },
             {
@@ -36,6 +38,8 @@
                 },
                 "results": [],
                 "audit_id": "aud_00000000000000000000000000000009",
+                "close_at": null,
+                "closure": null,
                 "resume": null
             },
             {
@@ -53,6 +57,8 @@
                 },
                 "results": [],
                 "audit_id": "aud_00000000000000000000000000000008",
+                "close_at": null,
+                "closure": null,
                 "resume": null
             },
             {
@@ -70,6 +76,8 @@
                 },
                 "results": [],
                 "audit_id": "aud_00000000000000000000000000000007",
+                "close_at": null,
+                "closure": null,
                 "resume": null
             },
             {
@@ -87,6 +95,8 @@
                 },
                 "results": [],
                 "audit_id": "aud_00000000000000000000000000000006",
+                "close_at": null,
+                "closure": null,
                 "resume": null
             }
         ],

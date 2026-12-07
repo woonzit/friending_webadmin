@@ -4,9 +4,9 @@
     "data": {
         "contract_version": 1,
         "area_key": "wla_00000000000000000000000000000001",
-        "announcement_id": "wan_00000000000000000000000000000001",
+        "announcement_id": "wan_00000000000000000000000000000002",
         "announced_at": 1800018000,
-        "audit_id": "aud_0000000000000000000000000000000d",
+        "audit_id": "aud_00000000000000000000000000000012",
         "replayed": true
     },
     "message": 200,

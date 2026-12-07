@@ -1,0 +1,31 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "preview_id": "b0000000-0000-4000-8000-000000000011",
+        "expires_at": 1800036300,
+        "rendered": {
+            "subject": "",
+            "body": "Fixture SMS",
+            "format": "plain_text"
+        },
+        "counts": {
+            "waiting_for_window": 2,
+            "available": 0,
+            "channel_absent": 0,
+            "opted_out": 0,
+            "banned": 0,
+            "not_migrated": 0,
+            "left_area": 0,
+            "no_usable_zone": 0
+        },
+        "remaining": {
+            "overall": 500,
+            "sms_push": 200
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

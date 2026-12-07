@@ -19,6 +19,8 @@
                 },
                 "results": [],
                 "audit_id": "aud_00000000000000000000000000000006",
+                "close_at": null,
+                "closure": null,
                 "resume": null
             }
         ],

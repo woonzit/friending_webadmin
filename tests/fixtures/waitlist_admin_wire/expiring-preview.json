@@ -3,7 +3,7 @@
     "status_code": 200,
     "data": {
         "contract_version": 1,
-        "preview_id": "b0000000-0000-4000-8000-000000000007",
+        "preview_id": "b0000000-0000-4000-8000-00000000000a",
         "expires_at": 1800018300,
         "rendered": {
             "subject": "Events near you",
@@ -21,7 +21,7 @@
             "no_usable_zone": 0
         },
         "remaining": {
-            "overall": 490,
+            "overall": 484,
             "sms_push": 196
         }
     },

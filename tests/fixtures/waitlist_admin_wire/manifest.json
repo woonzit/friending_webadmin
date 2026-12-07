@@ -1,8 +1,88 @@
 {
     "schema_version": 1,
     "contract": "waitlist_admin.v1",
-    "source_commit": "6ea9e6f7e90f19df69e0855b8f3f24933f90f718",
-    "fixture_set_sha256": "fe60c4b5f3516154a0a56fdb3f648b289fd7fbb3eee34dc3d00c4134eaa9cc1f",
+    "source_commit": "12c79f65b4005be94e783f6073c1d94180dc8310",
+    "fixture_set_sha256": "28b97286ecc8f0ce5778fb3ece9f01fc3cff0b8c406fd3977bc7e8be2b5e0fad",
+    "refusal_codes": [
+        "admin-revoked",
+        "admin-session-invalid",
+        "admin-write-required",
+        "budget_paused",
+        "dates-admin-capability-required",
+        "dates-admin-command-in-progress",
+        "dates-admin-idempotency-conflict",
+        "dates-admin-idempotency-invalid",
+        "dates-admin-reason-invalid",
+        "dates-admin-reason-required",
+        "dates-admin-revision-required",
+        "dates-admin-stale-revision",
+        "dates-configuration-key-invalid",
+        "dates-configuration-value-invalid",
+        "dates-research-place-invalid",
+        "dates-research-place-unavailable",
+        "dates-waitlist-already-announced",
+        "dates-waitlist-area-has-no-events",
+        "dates-waitlist-area-unknown",
+        "dates-waitlist-events-unconfirmed",
+        "dates-waitlist-goal-invalid",
+        "dates-waitlist-label-invalid",
+        "dates-waitlist-request-invalid",
+        "dates-waitlist-unavailable",
+        "discovery_bound_exceeded",
+        "outbound-message-audit-reason-invalid",
+        "outbound-message-audit-write-failed",
+        "outbound-message-body-invalid",
+        "outbound-message-channel-invalid",
+        "outbound-message-content-source-invalid",
+        "outbound-message-contract-version-invalid",
+        "outbound-message-cursor-invalid",
+        "outbound-message-history-read-required",
+        "outbound-message-html-invalid",
+        "outbound-message-message-id-invalid",
+        "outbound-message-not-found",
+        "outbound-message-parameter-invalid",
+        "outbound-message-partial-invalid",
+        "outbound-message-preview-conflict",
+        "outbound-message-preview-expired",
+        "outbound-message-preview-id-invalid",
+        "outbound-message-rate-limited",
+        "outbound-message-read-failed",
+        "outbound-message-receipt-write-failed",
+        "outbound-message-recipient-conflict",
+        "outbound-message-recipient-limit",
+        "outbound-message-recipient-read-failed",
+        "outbound-message-request-id-conflict",
+        "outbound-message-request-id-invalid",
+        "outbound-message-request-in-progress",
+        "outbound-message-revision-invalid",
+        "outbound-message-send-required",
+        "outbound-message-stored-invalid",
+        "outbound-message-subject-invalid",
+        "outbound-message-template-conflict",
+        "outbound-message-template-id-invalid",
+        "outbound-message-template-not-found",
+        "outbound-message-template-revision-invalid",
+        "outbound-message-uids-invalid",
+        "outbound-message-write-failed",
+        "research_off",
+        "section_unavailable",
+        "unauthorized",
+        "waitlist-area-covered",
+        "waitlist-area-limit",
+        "waitlist-campaign-busy",
+        "waitlist-campaign-closed",
+        "waitlist-campaign-lease-active",
+        "waitlist-campaign-unknown",
+        "waitlist-empty-audience",
+        "waitlist-input-invalid",
+        "waitlist-open-scope-changed",
+        "waitlist-place-unresolved",
+        "waitlist-preview-expired",
+        "waitlist-research-limit",
+        "waitlist-selection-changed",
+        "waitlist-signup-limit",
+        "waitlist-unavailable"
+    ],
     "selectors": {
         "webadmin": {
             "contract_version": 1
@@ -10,7 +90,7 @@
     },
     "provenance": {
         "generator": "tests/waitlist_admin_storage_test.php",
-        "generator_sha256": "6a7419a1753c66d31b9d2f9c22161bdc489342e858dcf436adebe47860382ccf",
+        "generator_sha256": "68767b4df6bd51ed697119295b1404ca7be300438d332f23b16c613b5f497044",
         "source_paths": [
             "config/routes.php",
             "src/Core/Config.php",
@@ -148,6 +228,7 @@
             "src/Services/DatesEventIntakePipeline.php",
             "src/Services/DatesEventResearchAdminService.php",
             "src/Services/DatesEventResearchAreaResolver.php",
+            "src/Services/DatesEventResearchCommands.php",
             "src/Services/DatesEventResearchStore.php",
             "src/Services/DatesExternalAccessService.php",
             "src/Services/DatesExternalEventPublisher.php",
@@ -206,8 +287,10 @@
             "src/Support/DatesEventResearchDomainPolicy.php",
             "src/Support/DatesEventResearchPolicy.php",
             "src/Support/DatesEventVenuePolicy.php",
+            "src/Support/DatesExternalAdminContract.php",
             "src/Support/DatesExternalAvailabilityPolicy.php",
             "src/Support/DatesExternalCapabilityPolicy.php",
+            "src/Support/DatesExternalEventPolicy.php",
             "src/Support/DatesId.php",
             "src/Support/DatesPlusLockContract.php",
             "src/Support/DatesPlusLockPolicy.php",
@@ -244,6 +327,7 @@
             "src/Support/PushProviderPolicy.php",
             "src/Support/SectionAvailabilityPolicy.php",
             "src/Support/SessionExpiryPolicy.php",
+            "src/Support/StrictJson.php",
             "src/Support/VerificationCompletion.php",
             "src/Support/VerificationPolicy.php",
             "src/Support/Webadmin.php",
@@ -265,7 +349,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "97ded60616c57c7697b4af4d40936c91a4ad0cf6408d64de27d41487bb24453c"
+            "sha256": "da2babb41048ef7c2ae8900998c710af2957a191f175e97737deae6a5de96b3c"
         },
         {
             "file": "areas-owner.json",
@@ -273,7 +357,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "742a50e4f9a8ce2e701925ca96e9b0229110cd4e09cbb14366dd6b0da7065a80"
+            "sha256": "5a50572f63c6ebc3794349a71faa354c864579605b376d234113d50871d03f64"
         },
         {
             "file": "areas-viewer.json",
@@ -281,7 +365,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "af641995c24db75827e64b4fd3158f3a7a017215e509adc75cd047bb6045f0fe"
+            "sha256": "fdc2679d6bc76ed1dbec367e297c7c5b2a44292bc28df25ca4be206884a316ce"
         },
         {
             "file": "areas-export.json",
@@ -289,7 +373,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "968cdb1dc28fafc99e8b16a5bc7c7cb72c9e4677b72543bae26fe19575e22f0e"
+            "sha256": "aef2c43407814993124eb60d8374fe8fafa27eab71c7eba94cd1f20324faa2c1"
         },
         {
             "file": "export-denied.json",
@@ -330,6 +414,14 @@
             "http_status": 200,
             "status_code": 404,
             "sha256": "97a558f64a8d802aecf56ce43f9f485ee0b947df777c2f1c69977e78df1dd0c5"
+        },
+        {
+            "file": "area-members-viewer.json",
+            "route": "/v1/webadmin/waitlist_area",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "6af9fe6f0a045b41ad846150fe4909c6296b8649fa76d7ba5b0eb90e2d73d092"
         },
         {
             "file": "area-members.json",
@@ -449,7 +541,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "9d9626a2169c6885ea6a16ddf8d010d1df38a20a33ffe3999663bf7ea3659473"
+            "sha256": "17842111f9004123289d9d1b9f8be0d226055859ce636083035e835ed1f975e1"
         },
         {
             "file": "send-replay.json",
@@ -457,7 +549,15 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "fc80e4ced8b9ed14013a3c3a83948f37d9776d526b6175939ef13cca87a94d7c"
+            "sha256": "8ad162df6a3f9515bbd2652cb0596399ad97c5d51f78896a7128519e6841284d"
+        },
+        {
+            "file": "completed-replay-while-locked.json",
+            "route": "/v1/webadmin/waitlist_message_send",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "8ad162df6a3f9515bbd2652cb0596399ad97c5d51f78896a7128519e6841284d"
         },
         {
             "file": "send-conflict.json",
@@ -481,7 +581,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "3c4ee55dbc161e2a07b8a4e507a720ab219701b6d554e6151e3d4cc5f897d8d3"
+            "sha256": "3013133145d501a7a91fbe90e4d1b6af92d4492cf3b308432cb591117655f427"
         },
         {
             "file": "campaign-detail.json",
@@ -489,7 +589,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "4c95a2e094bb45e9ac4fecf5bd8a42ac19f5d7a5b752dce62ec81c26b85d6f3d"
+            "sha256": "73952563c2209fc3128f4db56b5a11672ad7c5b5d2ddd15ab942dab817f93e35"
         },
         {
             "file": "sms-send.json",
@@ -497,7 +597,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "b595a4da8fee7f18b0bfea95f192890e48a0014313108473473a2ce88eb3c2c7"
+            "sha256": "59052b546034f2ffd3a86cf32e2a8a9653518ed8a93bec39f971582f63458919"
         },
         {
             "file": "push-send.json",
@@ -505,7 +605,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "3999f867324dfe47e94f9ebf195deeb427aad11516108790f95f50b4143e593f"
+            "sha256": "07dfe3c2bdde0f5759ec6b16a7dd03df0fac2add978928593b21a73cbce43d37"
         },
         {
             "file": "selected-email.json",
@@ -529,7 +629,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "6b0ec5b90e6d0cc8706a28b59e480e087595efbf72e5b91841a4d77c74989805"
+            "sha256": "2256974a2be9e06af48f3e861c5285b8ba0e6fead7c446f289c0bf6227a58d84"
         },
         {
             "file": "recovery-preview.json",
@@ -553,7 +653,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "917023340828e14e99daf577e4df26fa74e7fec0eff7a474ec8dc1202dca0fc1"
+            "sha256": "dd97577af1ce22a15112e7f9935ba1cc3b4c492e1f24c7986adac29bcb43d054"
         },
         {
             "file": "pending-other-admin.json",
@@ -561,7 +661,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "897f98694a9e210a78e7dce06791dbb8cca079420c7f7a2c09c1028967476f23"
+            "sha256": "a027a974618e7c8803c1dc20e456fd77c57030405ab567f29e355a79a27cfd5d"
         },
         {
             "file": "second-operator-preview.json",
@@ -585,7 +685,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "9cc9a8b7eeb72c347e81003e67d8000cc618089e83f73ed1700b5a98fcba9b03"
+            "sha256": "e63f88804fc5a415f4ddb7e95ceaff9db32224aed64473be2f5274e5bee1d6f5"
         },
         {
             "file": "partial-failure-replay.json",
@@ -593,7 +693,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "dc6040b5c740fa0a23a2bdf16a9f7dfc4971253d2f3376ce449d7c0ecd4de3ad"
+            "sha256": "3aa558339e01471441601cf308b8a07b514cdcd795e4472178f54b3ac877f526"
         },
         {
             "file": "partial-history.json",
@@ -601,7 +701,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "e9f565fd8350e8e3e67af834fc9d9b9aaf8b5504128c8db6c69430bb17aff00f"
+            "sha256": "cb0a41809527815bba5d557d8b4ee6e982949e7d450ab35e136ca4e18a701591"
         },
         {
             "file": "partial-history-detail.json",
@@ -609,7 +709,111 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "85c088f57379abadfe5bdf2f50a46770eb9e1b921c27219ab472ae3a6b5d107c"
+            "sha256": "99d4e29366653de712a77143ebf30f3053c5a4259dfae781e1c2c47fde430ef2"
+        },
+        {
+            "file": "dispatch-preview.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "50cef549ec9ce49483a667458e17965f018379ee6af355ed251983bb70c35eca"
+        },
+        {
+            "file": "left-at-dispatch.json",
+            "route": "/v1/webadmin/waitlist_message_send",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "ac23183682ea65f010bc5e98180b7458d7922f9bc698aac162ba3de27460055e"
+        },
+        {
+            "file": "abandon-preview.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "b8771069a1d5e41e72954bf1c36d98742e1b19c01fe312f15ecc289857f967dd"
+        },
+        {
+            "file": "abandon-interrupted.json",
+            "route": "/v1/webadmin/waitlist_message_send",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 503,
+            "sha256": "0824f15bb1876466eb16c2f1f729a8ab4bff580cb0dbcc12405740a36b3c7aa1"
+        },
+        {
+            "file": "close-live-lease.json",
+            "route": "/v1/webadmin/waitlist_campaign_close",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 409,
+            "sha256": "5ae8478af2fceb7a41e6b2ef2ee68473f23b266784c6c3b6b3b1131433bcc611"
+        },
+        {
+            "file": "close-viewer.json",
+            "route": "/v1/webadmin/waitlist_campaign_close",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 403,
+            "sha256": "d20bd0d612e7267a4b3f5f97e31fb7ca284fb76fb59ac5f088cc96c684aa3174"
+        },
+        {
+            "file": "status-pending.json",
+            "route": "/v1/webadmin/waitlist_command_status",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "da92db2f38fc7a4642809e805aac493bf24320eea216d52ff44ed8b66ddc54fb"
+        },
+        {
+            "file": "campaign-closed.json",
+            "route": "/v1/webadmin/waitlist_campaign_close",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "6752be67810c2e29ca5dce25ba143c2abf2aa22eabbcf46249da8d10e7f0993c"
+        },
+        {
+            "file": "closed-history.json",
+            "route": "/v1/webadmin/waitlist_campaigns",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "5ca47a5dc763b8fd418d3df5a60e001c01128ce9c04164aaadd9213dc97bfaa6"
+        },
+        {
+            "file": "campaign-close-replay.json",
+            "route": "/v1/webadmin/waitlist_campaign_close",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "f8d73d0e72b931a9c767bff63b083f8d0a7bc9740c2456415d915c132fbcbbb1"
+        },
+        {
+            "file": "abandoned-replay.json",
+            "route": "/v1/webadmin/waitlist_message_send",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "d779ae3be46bba427bcc9025e6bae43392801967fa3e990925967b8a4e90c244"
+        },
+        {
+            "file": "after-close-preview.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "5b6c025717b1983948860618464187402afb3cbd19cae8c803df7e3a032d8544"
+        },
+        {
+            "file": "after-close-send.json",
+            "route": "/v1/webadmin/waitlist_message_send",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "51a186e0ad16a066d31d6ff475167842e162353eaa1b7e887c94cf59450cb6b9"
         },
         {
             "file": "expiring-preview.json",
@@ -617,7 +821,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "50cef549ec9ce49483a667458e17965f018379ee6af355ed251983bb70c35eca"
+            "sha256": "69e641d840295984e48f266a7189cee5ba43f8176b46b687bf9763213438813c"
         },
         {
             "file": "expired-preview.json",
@@ -633,7 +837,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "f2293f592d59dd3c29a7077bdbf4197f656b2ab924cfcfd2f7ebd545a973edcd"
+            "sha256": "6b5533db2303eaaa3a7d4aeba38f59d97954c50c586c00513c0bc321da7c93f9"
         },
         {
             "file": "rate-campaign.json",
@@ -641,7 +845,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "aee1bf0ec069f3e374d6e1af41dc5881bedc5ead0314fa667ffa4524a959dc46"
+            "sha256": "e5f796e7d71595299c5009caa4ae9e5f2e1372be31b4cccb66c2eb4ade01df02"
         },
         {
             "file": "rate-replay.json",
@@ -649,7 +853,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "024b2bbfa5aceee9ed6a0e40f537fc8c250f817dd023354c062c07e9081b649f"
+            "sha256": "ea4acdf1fbf2a8b88ea6c54da6bc6b834bc90926d456c5cbaf0df591e509d9d1"
         },
         {
             "file": "empty-selection.json",
@@ -668,12 +872,164 @@
             "sha256": "ef3b459ddf82fdbb6ff6a6e574802b41e81eee2a37dd2771daa7ad696516180f"
         },
         {
+            "file": "sms-edge-0859.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "4e254851d50bd2c4fff0ff301bf760461a3874ed4fa0a6f2cbdc003f0c6aa013"
+        },
+        {
+            "file": "sms-edge-0900.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "4a38f57306154ca571395183773d396b7a5be0d94cbf1970959f1d07970b7a4e"
+        },
+        {
+            "file": "sms-edge-1000.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "7f24433990499304327450fd422e2abd421de2c2821bb907ac2a3ae8c9bafa47"
+        },
+        {
+            "file": "sms-edge-1659.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "4a8d7ce0ba60a3c85552fa38c054f432d7eab326d07b9041267ad1e048daddba"
+        },
+        {
+            "file": "sms-edge-1700.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "bd261baae1daa63c22dabdc55e4f9611475accdd2d21efd968f99df73e9851ab"
+        },
+        {
+            "file": "sms-edge-1800.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "35b08eba7b5a5272fb40be8e13bb44ffa5fbcd55d72fc75e925ec94948a47609"
+        },
+        {
+            "file": "whole-area-over-100.json",
+            "route": "/v1/webadmin/waitlist_message_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "ef3b459ddf82fdbb6ff6a6e574802b41e81eee2a37dd2771daa7ad696516180f"
+        },
+        {
+            "file": "announce-three-of-six.json",
+            "route": "/v1/webadmin/waitlist_announce_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "b5b21f983a9c064efe775164d498d22fd3f6410f8b9bc97eac5a9d53202d63a3"
+        },
+        {
             "file": "open-disabled.json",
             "route": "/v1/webadmin/waitlist_open",
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 409,
             "sha256": "58b4f891864e03511a1e80132b4b6107d4d1144260a85f10d0737c6283260ad0"
+        },
+        {
+            "file": "open-preview-city.json",
+            "route": "/v1/webadmin/waitlist_open_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "c6b86fe5d4a610b029d1269b255e109a4677770da874ba9670cd7881827bc6d1"
+        },
+        {
+            "file": "open-preview-radius.json",
+            "route": "/v1/webadmin/waitlist_open_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "41bb7483d74d424f9e05717245fc8663f3ecf95a19bf6fe8eff670048e7708bd"
+        },
+        {
+            "file": "open-scope-changed.json",
+            "route": "/v1/webadmin/waitlist_open",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 409,
+            "sha256": "be53b110cda4948d16d4a7798bd992bf5599ac1b6fb16408d359750c4a096f2f"
+        },
+        {
+            "file": "open-place-unresolved.json",
+            "route": "/v1/webadmin/waitlist_open",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "2fcdf2d498d6f6ffad7fb55415f168407334e232a550f11266d31a75ed7a69e9"
+        },
+        {
+            "file": "open-no-locality.json",
+            "route": "/v1/webadmin/waitlist_open_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "2fcdf2d498d6f6ffad7fb55415f168407334e232a550f11266d31a75ed7a69e9"
+        },
+        {
+            "file": "open-outside-bounds.json",
+            "route": "/v1/webadmin/waitlist_open_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "2fcdf2d498d6f6ffad7fb55415f168407334e232a550f11266d31a75ed7a69e9"
+        },
+        {
+            "file": "open-preview-viewer.json",
+            "route": "/v1/webadmin/waitlist_open_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 403,
+            "sha256": "d20bd0d612e7267a4b3f5f97e31fb7ca284fb76fb59ac5f088cc96c684aa3174"
+        },
+        {
+            "file": "open-capability.json",
+            "route": "/v1/webadmin/waitlist_open",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 403,
+            "sha256": "2eaf28378997fb5be812f99841b257218c9f79a2faab0d91bc6fa3d4df1fae4d"
+        },
+        {
+            "file": "setting-capability.json",
+            "route": "/v1/webadmin/waitlist_setting_save",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 403,
+            "sha256": "2eaf28378997fb5be812f99841b257218c9f79a2faab0d91bc6fa3d4df1fae4d"
+        },
+        {
+            "file": "status-absent.json",
+            "route": "/v1/webadmin/waitlist_command_status",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "5ee68246dd08c2e70fb71f27d9d174a37bcc0faa1440ffa6c9add92f8c4e9843"
+        },
+        {
+            "file": "status-viewer.json",
+            "route": "/v1/webadmin/waitlist_command_status",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 403,
+            "sha256": "d20bd0d612e7267a4b3f5f97e31fb7ca284fb76fb59ac5f088cc96c684aa3174"
         },
         {
             "file": "budget-limited.json",
@@ -713,7 +1069,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "a4b4bc4db0a9f1eede960fabea52211f93f5146b0d569383953f21a1cba3226c"
+            "sha256": "0351c8104774967af557580787b6a135958a4bfbbc6a1042427fa7c5b66d2e2c"
         },
         {
             "file": "announce-unconfirmed.json",
@@ -722,6 +1078,30 @@
             "http_status": 200,
             "status_code": 409,
             "sha256": "a2400d42e14a8c7efcefcd56384513f3263b0f0cfbd3947448f201af0861a391"
+        },
+        {
+            "file": "announce-preview-incomplete-positive.json",
+            "route": "/v1/webadmin/waitlist_announce_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "e8a4f8abdb7311a9941527599652f283646cd838580d85752b53fa5d4f92f7f9"
+        },
+        {
+            "file": "announce-incomplete-positive.json",
+            "route": "/v1/webadmin/waitlist_announce",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "b88400ee10c446ec643caff6406e4c935659361bbc6768a6be63d4d31e77ffe4"
+        },
+        {
+            "file": "area-incomplete-positive.json",
+            "route": "/v1/webadmin/waitlist_area",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "f6cdc980adbd3f2cc4d6f4eb07514ed53a97a104ef4e3931d671047f406d2035"
         },
         {
             "file": "area-ready.json",
@@ -737,7 +1117,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "7c6906bed5a408ab40026fa2f5f15c6027beef9538ffdbfb59efa5bd64d823f1"
+            "sha256": "455443284f6c3790d267f26b4d434739a1ae147462cdaf4dafb68ca6b186981e"
         },
         {
             "file": "area-opened.json",
@@ -745,7 +1125,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "fe3a8c6149d510c4af48278be4f56ae45732236fa16ba965bf561ba8f7e0103a"
+            "sha256": "23a9690f946c16ada01b00ff1564685ff94ca4b4ce7bcc2e1427cc91cf189bc3"
         },
         {
             "file": "open-replay.json",
@@ -753,7 +1133,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "19743d44cb35a42f3f6b0a2ce4fb06224b8c441f434e92536847b8d689d0ef87"
+            "sha256": "d424483af15127a54a10e7d9de786aac390d82507cb55eae4508847e1ab7e24e"
         },
         {
             "file": "open-covered.json",
@@ -762,6 +1142,22 @@
             "http_status": 200,
             "status_code": 409,
             "sha256": "d6967c2457068888454edf157bf8da6c91fdce17b481aaf780f15852ab5df87c"
+        },
+        {
+            "file": "status-created.json",
+            "route": "/v1/webadmin/waitlist_command_status",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "13ebb2130e0a5b8be99117a48e24f5b138c4bd8918e7ac7e5e5c8c16524c5f7b"
+        },
+        {
+            "file": "status-other-actor.json",
+            "route": "/v1/webadmin/waitlist_command_status",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "5ee68246dd08c2e70fb71f27d9d174a37bcc0faa1440ffa6c9add92f8c4e9843"
         },
         {
             "file": "area-before-announce.json",
@@ -777,7 +1173,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "e6d05a8e384cfb93e11757edc68865a1fba33138d7d56cface9aa91a4d877099"
+            "sha256": "0e5469be88d2ff1130238339660089f779186b69b1c378e935f7f317a1e7bbc5"
         },
         {
             "file": "announce-preview.json",
@@ -785,7 +1181,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "fa89382210801967a42dda49c62bb052f2e63f161746b732e85bbd7aa722de96"
+            "sha256": "bba048efd1735af35f737e7d953320149a8cff8699db0ff38c969946a4d7a3b7"
         },
         {
             "file": "announced.json",
@@ -793,7 +1189,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "7f505f91fa21e2b86e28d341d07b78bcf7d3ca5d8321605a751618553acf1daa"
+            "sha256": "60bb7c0dcfcd24c54703fb6563fad63405355c49269b2636e0ba5367f45bee43"
         },
         {
             "file": "announce-replay.json",
@@ -801,7 +1197,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "0952bf1c7946b7caf1b1fdd3595eda03587feed75d6318f5f8e4238a61999d55"
+            "sha256": "7fc78d5c19bb3dbfc43036a42c5cc1cfd268401836797432f389f0c08df0aad5"
         },
         {
             "file": "area-after-announce.json",
@@ -809,7 +1205,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "d92c48ff37e5261ee679b33d1c69863957eb019c4165a38754200fbbfd7497bb"
+            "sha256": "5012f3d0866d7c9e5a1698d70c5c7c249acd377a120ff0a772c89e208e368c18"
         },
         {
             "file": "areas-announced.json",
@@ -817,7 +1213,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "dc6d3fa0f4fd0e81648b6e691bcaffd0c80cf013c4eaeb78c522039ad013fa87"
+            "sha256": "706bbcf895d782d2fe471c7d7a57e539d74f28c92b22334d5a70093210f12534"
         },
         {
             "file": "area-progress-running.json",
@@ -825,7 +1221,7 @@
             "consumer": "webadmin",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "b1ea0185d826f0a0f30a0c26999e0718d11345d1e92827460baea1e87685772f"
+            "sha256": "a078ff8d351c4174691f71d6beb4c743d7aaab6ed67735f94a8501518fae1e1f"
         },
         {
             "file": "already-announced.json",
@@ -834,6 +1230,70 @@
             "http_status": 200,
             "status_code": 409,
             "sha256": "f830f4d63052281316e5ee3508fc7589cfa4541be86b90dfab8ad871b724f185"
+        },
+        {
+            "file": "announce-preview-after-move.json",
+            "route": "/v1/webadmin/waitlist_announce_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "b9141d71b5abbe9e9704c4c9c891b94448f9a7e50ab5cec33388d95a20535af8"
+        },
+        {
+            "file": "announce-preview-historical-limit.json",
+            "route": "/v1/webadmin/waitlist_announce_preview",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "047eb3b68397ba468e01d9e13d60690b8d5cecd1e0d402c3fe47ad646887a84c"
+        },
+        {
+            "file": "areas-with-orphans.json",
+            "route": "/v1/webadmin/waitlist_areas",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "c761c717247d3514a8a343200b5d28a66ff77e5b4372a7c3a84c017872a2483f"
+        },
+        {
+            "file": "listed-area-limit.json",
+            "route": "/v1/webadmin/waitlist_areas",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "0679ba1066b5e14c6940dc9362fb56a2c238efb772d3602e36723a83e9d60ef4"
+        },
+        {
+            "file": "area-limit-filtered.json",
+            "route": "/v1/webadmin/waitlist_areas",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "77fb1e39b7ba3683f1fb1fe01b1ecbbc435c3ccee5c7fa6cb47aea155ac2039e"
+        },
+        {
+            "file": "research-limit.json",
+            "route": "/v1/webadmin/waitlist_areas",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 422,
+            "sha256": "63c3c531a0ab6460e0eaed9bdd311b168218c84bab14b43b35b14cf4a07065ea"
+        },
+        {
+            "file": "research-limit-filtered.json",
+            "route": "/v1/webadmin/waitlist_areas",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "1d6ff5627d9853f8d9fbf9764b3e740b14a570a908b4391b6439add41540cfe9"
+        },
+        {
+            "file": "roster-with-historical-place.json",
+            "route": "/v1/webadmin/waitlist_area",
+            "consumer": "webadmin",
+            "http_status": 200,
+            "status_code": 200,
+            "sha256": "90d5209a7bb8a0f0f8c8a8d731df1271e0a6c23f14751852340a6439b756837e"
         }
     ]
 }

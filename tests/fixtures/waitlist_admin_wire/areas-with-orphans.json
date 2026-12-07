@@ -1,0 +1,78 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "can_write": true,
+        "settings": {
+            "enabled": true,
+            "goal_default": 28,
+            "switch_revision": 1,
+            "goal_revision": 1
+        },
+        "totals": {
+            "areas": 2,
+            "signups": 8,
+            "goal_reached": 0,
+            "push": 1,
+            "sms": 6,
+            "email": 5
+        },
+        "totals_scope": "global",
+        "matching": 2,
+        "page": 1,
+        "page_size": 20,
+        "has_more": false,
+        "audit_id": null,
+        "rows": [
+            {
+                "area_key": "wla_00000000000000000000000000000001",
+                "label": "Sacramento metro",
+                "label_override": "Sacramento metro",
+                "country": "United States",
+                "country_code": "US",
+                "signups": 6,
+                "last_7_days": 5,
+                "first_joined_at": 1799326800,
+                "goal": 5,
+                "goal_override": 5,
+                "revision": 2,
+                "reach": {
+                    "email": 3,
+                    "sms": 4,
+                    "push": 1
+                },
+                "status": "announced",
+                "nearest": {
+                    "label": "Local operator label",
+                    "miles": 0
+                },
+                "covered": true
+            },
+            {
+                "area_key": "wla_00000000000000000000000000000002",
+                "label": "Portland",
+                "label_override": null,
+                "country": "United States",
+                "country_code": "US",
+                "signups": 2,
+                "last_7_days": 2,
+                "first_joined_at": 1799845200,
+                "goal": 28,
+                "goal_override": null,
+                "revision": 0,
+                "reach": {
+                    "email": 2,
+                    "sms": 2,
+                    "push": 0
+                },
+                "status": "waiting",
+                "nearest": null,
+                "covered": false
+            }
+        ]
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

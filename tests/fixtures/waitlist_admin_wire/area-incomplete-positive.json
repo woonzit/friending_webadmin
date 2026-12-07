@@ -1,0 +1,77 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "area": {
+            "area_key": "wla_00000000000000000000000000000005",
+            "label": "Local limited scan",
+            "label_override": null,
+            "country": "United States",
+            "country_code": "US",
+            "signups": 0,
+            "last_7_days": 0,
+            "first_joined_at": null,
+            "goal": 28,
+            "goal_override": null,
+            "revision": 0,
+            "reach": {
+                "email": 0,
+                "sms": 0,
+                "push": 0
+            },
+            "status": "announced",
+            "nearest": null,
+            "covered": false
+        },
+        "members": [],
+        "page": 1,
+        "page_size": 25,
+        "has_more": false,
+        "events": {
+            "live": 0,
+            "upcoming": 1,
+            "complete": false
+        },
+        "announcement": {
+            "state": "requested",
+            "requested_at": 1800018000,
+            "completed_at": null,
+            "events_complete": false,
+            "delivery": {
+                "reachable": 0,
+                "push": 0,
+                "email": 0,
+                "none": 0,
+                "moderated": 0,
+                "deleted": 0,
+                "early_notice": 0,
+                "moved": 0,
+                "left": 0
+            }
+        },
+        "opening": {
+            "revision": 1,
+            "scope": {
+                "kind": "city",
+                "radius_km": null
+            },
+            "cadence_hours": 168,
+            "budget": {
+                "month": "2027-01",
+                "cap_micro_usd": 50000000,
+                "spent_micro_usd": 0,
+                "reserved_micro_usd": 0,
+                "research_spent_micro_usd": 0,
+                "research_stop_at_micro_usd": 35000000,
+                "research_paused": false,
+                "remaining_micro_usd": 50000000,
+                "research_remaining_micro_usd": 35000000
+            },
+            "refusal": null
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

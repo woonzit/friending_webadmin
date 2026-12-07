@@ -30,6 +30,8 @@
             }
         ],
         "audit_id": "aud_0000000000000000000000000000000a",
+        "close_at": null,
+        "closure": null,
         "resume": null,
         "replayed": false
     },

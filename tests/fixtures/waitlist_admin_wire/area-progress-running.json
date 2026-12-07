@@ -125,11 +125,17 @@
             "state": "running",
             "requested_at": 1800018000,
             "completed_at": null,
-            "totals": {
-                "members": 1,
-                "push_queued": 0,
-                "email_queued": 1,
-                "skipped": 0
+            "events_complete": true,
+            "delivery": {
+                "reachable": 1,
+                "push": 0,
+                "email": 1,
+                "none": 0,
+                "moderated": 0,
+                "deleted": 0,
+                "early_notice": 0,
+                "moved": 0,
+                "left": 0
             }
         },
         "opening": {

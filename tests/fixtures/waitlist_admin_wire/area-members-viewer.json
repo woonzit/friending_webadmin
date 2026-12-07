@@ -1,0 +1,146 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "area": {
+            "area_key": "wla_00000000000000000000000000000001",
+            "label": "Sacramento",
+            "label_override": null,
+            "country": "United States",
+            "country_code": "US",
+            "signups": 6,
+            "last_7_days": 5,
+            "first_joined_at": 1799326800,
+            "goal": 25,
+            "goal_override": null,
+            "revision": 0,
+            "reach": {
+                "email": 3,
+                "sms": 4,
+                "push": 1
+            },
+            "status": "waiting",
+            "nearest": null,
+            "covered": false
+        },
+        "members": [
+            {
+                "uid": 5001,
+                "display_name": "Maya Reed",
+                "verified": true,
+                "supporter": true,
+                "joined_at": 1799326800,
+                "source": "early_area",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "available",
+                    "sms": "available",
+                    "push": "available"
+                }
+            },
+            {
+                "uid": 5002,
+                "display_name": "Jordan Kim",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799413200,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "unavailable",
+                    "sms": "unavailable",
+                    "push": "unavailable"
+                }
+            },
+            {
+                "uid": 5003,
+                "display_name": "Ravi Patel",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799499600,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "available",
+                    "sms": "available",
+                    "push": "unavailable"
+                }
+            },
+            {
+                "uid": 5004,
+                "display_name": "Sam Torres",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799586000,
+                "source": "early_area",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "unavailable",
+                    "sms": "unavailable",
+                    "push": "unavailable"
+                }
+            },
+            {
+                "uid": 5005,
+                "display_name": "Lena Martin",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799672400,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "unavailable",
+                    "sms": "available",
+                    "push": "unavailable"
+                }
+            },
+            {
+                "uid": 5006,
+                "display_name": "Alex Lee",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799758800,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "available",
+                    "sms": "available",
+                    "push": "unavailable"
+                }
+            }
+        ],
+        "page": 1,
+        "page_size": 25,
+        "has_more": false,
+        "events": {
+            "live": 0,
+            "upcoming": 0,
+            "complete": true
+        },
+        "announcement": null,
+        "opening": {
+            "revision": 0,
+            "scope": {
+                "kind": "city",
+                "radius_km": null
+            },
+            "cadence_hours": 168,
+            "budget": {
+                "month": "2027-01",
+                "cap_micro_usd": 50000000,
+                "spent_micro_usd": 0,
+                "reserved_micro_usd": 0,
+                "research_spent_micro_usd": 0,
+                "research_stop_at_micro_usd": 35000000,
+                "research_paused": false,
+                "remaining_micro_usd": 50000000,
+                "research_remaining_micro_usd": 35000000
+            },
+            "refusal": "research_off"
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

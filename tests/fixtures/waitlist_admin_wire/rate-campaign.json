@@ -3,7 +3,7 @@
     "status_code": 200,
     "data": {
         "contract_version": 1,
-        "campaign_id": "000000000000000000000006",
+        "campaign_id": "000000000000000000000009",
         "created_at": 1800018000,
         "actor": "admin@example.test",
         "reason": "Local operators reviewed the area",
@@ -29,7 +29,9 @@
                 "display_name": "Ravi Patel"
             }
         ],
-        "audit_id": "aud_0000000000000000000000000000000b",
+        "audit_id": "aud_0000000000000000000000000000000f",
+        "close_at": null,
+        "closure": null,
         "resume": null,
         "replayed": false
     },

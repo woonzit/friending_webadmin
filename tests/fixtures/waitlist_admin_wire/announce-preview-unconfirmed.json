@@ -11,15 +11,16 @@
             "upcoming": 0,
             "complete": false
         },
-        "recipients": {
-            "members": 10,
-            "push": 0,
-            "email": 3,
-            "both": 1,
+        "delivery": {
+            "reachable": 4,
+            "push": 1,
+            "email": 4,
             "none": 1,
             "moderated": 2,
             "deleted": 3,
-            "early_notice": 0
+            "early_notice": 0,
+            "moved": 0,
+            "left": 0
         }
     },
     "message": 200,

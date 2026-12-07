@@ -1,0 +1,165 @@
+{
+    "success": true,
+    "status_code": 200,
+    "data": {
+        "contract_version": 1,
+        "area": {
+            "area_key": "wla_00000000000000000000000000000001",
+            "label": "Sacramento metro",
+            "label_override": "Sacramento metro",
+            "country": "United States",
+            "country_code": "US",
+            "signups": 6,
+            "last_7_days": 5,
+            "first_joined_at": 1799326800,
+            "goal": 5,
+            "goal_override": 5,
+            "revision": 2,
+            "reach": {
+                "email": 3,
+                "sms": 4,
+                "push": 1
+            },
+            "status": "announced",
+            "nearest": {
+                "label": "Local operator label",
+                "miles": 0
+            },
+            "covered": true
+        },
+        "members": [
+            {
+                "uid": 5001,
+                "display_name": "Maya Reed",
+                "verified": true,
+                "supporter": true,
+                "joined_at": 1799326800,
+                "source": "early_area",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "available",
+                    "sms": "available",
+                    "push": "available"
+                }
+            },
+            {
+                "uid": 5002,
+                "display_name": "Jordan Kim",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799413200,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "opted_out",
+                    "sms": "channel_absent",
+                    "push": "opted_out"
+                }
+            },
+            {
+                "uid": 5003,
+                "display_name": "Ravi Patel",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799499600,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "available",
+                    "sms": "available",
+                    "push": "opted_out"
+                }
+            },
+            {
+                "uid": 5004,
+                "display_name": "Sam Torres",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799586000,
+                "source": "early_area",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "banned",
+                    "sms": "banned",
+                    "push": "banned"
+                }
+            },
+            {
+                "uid": 5005,
+                "display_name": "Lena Martin",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799672400,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "channel_absent",
+                    "sms": "available",
+                    "push": "opted_out"
+                }
+            },
+            {
+                "uid": 5006,
+                "display_name": "Alex Lee",
+                "verified": false,
+                "supporter": false,
+                "joined_at": 1799758800,
+                "source": "card",
+                "last_seen": 1800000000,
+                "channels": {
+                    "email": "available",
+                    "sms": "available",
+                    "push": "opted_out"
+                }
+            }
+        ],
+        "page": 1,
+        "page_size": 25,
+        "has_more": false,
+        "events": {
+            "live": 0,
+            "upcoming": 1,
+            "complete": true
+        },
+        "announcement": {
+            "state": "running",
+            "requested_at": 1800018000,
+            "completed_at": null,
+            "events_complete": true,
+            "delivery": {
+                "reachable": 1,
+                "push": 0,
+                "email": 1,
+                "none": 0,
+                "moderated": 0,
+                "deleted": 0,
+                "early_notice": 0,
+                "moved": 0,
+                "left": 0
+            }
+        },
+        "opening": {
+            "revision": 1,
+            "scope": {
+                "kind": "city",
+                "radius_km": null
+            },
+            "cadence_hours": 168,
+            "budget": {
+                "month": "2027-01",
+                "cap_micro_usd": 50000000,
+                "spent_micro_usd": 0,
+                "reserved_micro_usd": 0,
+                "research_spent_micro_usd": 0,
+                "research_stop_at_micro_usd": 35000000,
+                "research_paused": false,
+                "remaining_micro_usd": 50000000,
+                "research_remaining_micro_usd": 35000000
+            },
+            "refusal": "waitlist-area-covered"
+        }
+    },
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}
