@@ -4,7 +4,7 @@ import AdminMembershipUnavailable from "@/components/AdminMembershipUnavailable"
 import NewsroomFrame from "@/components/NewsroomFrame";
 import { adminMe, AdminMembershipUnconfirmedError } from "@/lib/session";
 
-export default async function NewsroomPage() {
+export default async function NewsroomPage({searchParams}: {searchParams: Promise<{site?: string | string[]}>}) {
   let me;
   try { me = await adminMe(); } catch (error) {
     if (error instanceof AdminMembershipUnconfirmedError) return <AdminMembershipUnavailable checkId={crypto.randomUUID()} />;
@@ -12,6 +12,7 @@ export default async function NewsroomPage() {
   }
   if (!me?.newsroomReady) notFound();
   const t = await getTranslations("nav");
-  return <NewsroomFrame locale={await getLocale()} title={t("newsroom")} />;
+  const publication = (await searchParams).site === "attendeematch" ? "attendeematch" : "friending";
+  return <NewsroomFrame publication={publication} locale={await getLocale()} title={t("newsroom")} />;
 }
 

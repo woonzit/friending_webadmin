@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { newsroomPost, newsroomRequest, studioURL } from "@/lib/newsroom";
 
-export default function NewsroomFrame({locale, title}: {locale: string; title: string}) {
+export default function NewsroomFrame({locale, title, publication}: {locale: string; title: string; publication: "friending" | "attendeematch"}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function NewsroomFrame({locale, title}: {locale: string; title: s
     setReady(true);
     return () => { abort.abort(); window.removeEventListener("message", receive); };
   }, []);
-  return ready ? <iframe ref={frame} title={title} src={studioURL + "?lang=" + (locale === "hu" ? "hu" : "en")}
+  return ready ? <iframe ref={frame} title={title} src={studioURL + "?lang=" + (locale === "hu" ? "hu" : "en") + "&site=" + publication}
     sandbox="allow-scripts allow-same-origin" allow="microphone https://friending.com" referrerPolicy="no-referrer"
     style={{width:"100%",height:"calc(100dvh - 5rem)",minHeight:"440px",border:0,borderRadius:"12px"}} /> : null;
 }
