@@ -221,7 +221,7 @@ function renderCatalogue(locale: "en" | "hu", props: Partial<Parameters<typeof P
 test("the catalogue shows sufficiency against the count in both languages", () => {
   const en = renderCatalogue("en");
   assert.match(en, /id="profile-verification-photo"/, "the scopes table links to this anchor");
-  assert.match(en, /4 gestures in the catalogue, 3 per member: enough for a set\./);
+  assert.match(en, /4 gestures in the catalog, 3 per member: enough for a set\./);
   assert.match(en, /Add gesture/);
   assert.match(en, /Remove gesture/);
   assert.equal(en.match(/data-gesture-id=/g)?.length, 4);
@@ -231,12 +231,12 @@ test("the catalogue shows sufficiency against the count in both languages", () =
   const short = corpusConfig();
   short.photo_gesture_count = 6;
   const dormant = renderCatalogue("en", { value: short });
-  assert.match(dormant, /4 gestures in the catalogue, 6 per member: 2 more needed\./);
+  assert.match(dormant, /4 gestures in the catalog, 6 per member: 2 more needed\./);
   assert.match(dormant, /alert-warning[^>]*data-photo-catalogue-insufficient="true"/);
-  assert.match(dormant, /cannot be published to any scope until the catalogue has enough gestures/);
+  assert.match(dormant, /cannot be published to any scope until the catalog has enough gestures/);
   const live = renderCatalogue("en", { value: short, coverage: { live: true, draft: true } });
   assert.match(live, /alert-error[^>]*data-photo-catalogue-insufficient="true"/);
-  assert.match(live, /Core refuses a save that keeps the catalogue this small/);
+  assert.match(live, /Core refuses a save that keeps the catalog this small/);
   assert.match(renderCatalogue("en", { coverage: null }), /could not be loaded\. Core still checks every save\./);
 });
 

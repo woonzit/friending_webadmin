@@ -321,7 +321,7 @@
     "roleBoundary": "Your role determines which controls are shown and which changes Core will accept. A missing button may mean read-only access, not a broken page.",
     "sourceBoundary": "Values shown after a successful load come from Core. After a conflict, timeout or uncertain save, first reload the authoritative state and check whether the change landed. Some panels keep an uncertain change pending and offer to resend exactly the same request; everywhere else, Try again only loads the data again. Never start a second, new change to find out whether the first one landed.",
     "unavailableTitle": "Page help unavailable",
-    "unavailableCopy": "This route is not in the current bounded help catalogue. Do not make a change until its operator guide is added and reviewed.",
+    "unavailableCopy": "This route is not in the current bounded help catalog. Do not make a change until its operator guide is added and reviewed.",
     "pages": {
       "waitlist": {
         "title": "Waiting list operations",
@@ -1199,13 +1199,13 @@
               "1": "Compare genuine and imported completion, choose a serviceable grant method, enter the private reason and confirm at the observed revision.",
               "2": "Revoke only the retained admin grant when needed; genuine, imported and grandfathered completion remains intact."
             },
-            "guidance": "A grant is method-labelled for audit but satisfies the room unconditionally. Uncertain mutations reuse the exact retained request id."
+            "guidance": "A grant is method-labeled for audit but satisfies the room unconditionally. Uncertain mutations reuse the exact retained request id."
           },
           "forcedWaitingRoom": {
             "title": "Mandatory verification and Waiting Room",
             "purpose": "The Scopes tab owns one global/storefront method policy and its bilingual Waiting Room copy. Exactly one method or none can be live per row.",
             "actions": {
-              "1": "Set the global row first, then add only catalogue-picked storefront overrides; each row owns its method and inherited copy together.",
+              "1": "Set the global row first, then add only catalog-picked storefront overrides; each row owns its method and inherited copy together.",
               "2": "Save the draft at the observed revision, review counts beside Publish, then publish only the exact fingerprinted preview.",
               "3": "Keep both locales complete, validate the light/dark preview and use a credential-free HTTPS help URL only when members need more information."
             },
@@ -1213,13 +1213,13 @@
           },
           "photoMethod": {
             "title": "Gesture photo selfie (the photo method)",
-            "purpose": "The gesture photo selfie is the third mandatory method, next to Persona and the video selfie. A member takes 1–10 photos, each copying a gesture drawn at random from the gesture catalogue, and a moderator approves or rejects the whole set. It is assigned only in the mandatory method table on Scopes, globally or per storefront.",
+            "purpose": "The gesture photo selfie is the third mandatory method, next to Persona and the video selfie. A member takes 1–10 photos, each copying a gesture drawn at random from the gesture catalog, and a moderator approves or rejects the whole set. It is assigned only in the mandatory method table on Scopes, globally or per storefront.",
             "actions": {
-              "1": "Before assigning it, fill the gesture catalogue on Configuration → Profile selfie verification: it needs at least as many gestures as the photo count. Until then Core blocks publishing with verification-method-photo-unavailable, and the table links straight to the catalogue.",
+              "1": "Before assigning it, fill the gesture catalog on Configuration → Profile selfie verification: it needs at least as many gestures as the photo count. Until then Core blocks publishing with verification-method-photo-unavailable, and the table links straight to the catalog.",
               "2": "Do not assign the photo method to any scope until the iOS app version that can take gesture photos is out in the App Store. Members on older app versions in that scope would be held in the Waiting Room with no way to verify.",
               "3": "Once both hold, save the draft, preview the impact and publish it like any other method change, then watch the verification queue for the first photo sets."
             },
-            "guidance": "Completion stays method-agnostic: Persona, an earlier video approval, an import or an admin grant still satisfy a photo scope, and an approved photo set satisfies any scope. While the method is live, Core refuses a catalogue save that would leave fewer gestures than the photo count."
+            "guidance": "Completion stays method-agnostic: Persona, an earlier video approval, an import or an admin grant still satisfy a photo scope, and an approved photo set satisfies any scope. While the method is live, Core refuses a catalog save that would leave fewer gestures than the photo count."
           },
           "conflictsAndRetry": {
             "title": "Conflicts and uncertain saves",
@@ -1291,7 +1291,7 @@
             "title": "Verification screen copy",
             "purpose": "The pre-verification, success and failed screens the app shows around Persona, plus the optional PRE link button, edited per language and published by Core on the launch configuration for the member's own language.",
             "actions": {
-              "1": "Pick a language tab first, then type only into the headline, subtitle or primary-button slots you want to replace; their grey text is what the app says today and is never saved.",
+              "1": "Pick a language tab first, then type only into the headline, subtitle or primary-button slots you want to replace; their gray text is what the app says today and is never saved.",
               "2": "Leave an ordinary copy slot empty to keep the app's own copy. The optional link is the opposite: an empty label or URL means no button, and a saved half-pair remains hidden until that same language has both fields.",
               "3": "On a conflict the editor reloads what is stored and never replays your save; make the change again on top of the reloaded copy."
             },
@@ -1479,7 +1479,7 @@
       },
       "datesConfiguration": {
         "title": "AreYouIn configuration help",
-        "summary": "This page owns the bounded AreYouIn capability and retention settings, the submission leaderboard, member-visible activity types, the event icon and third-party pin catalogues, and bilingual report reasons. AreYouIn section availability is managed once on Configuration.",
+        "summary": "This page owns the bounded AreYouIn capability and retention settings, the submission leaderboard, member-visible activity types, the event icon and third-party pin catalogs, and bilingual report reasons. AreYouIn section availability is managed once on Configuration.",
         "steps": {
           "1": "Read the effective value and the dedicated runtime help before changing a feature, limit or retention rule.",
           "2": "Keep stable catalog keys intact and update bilingual labels or active state with an audit reason.",
@@ -1537,7 +1537,7 @@
             "title": "Third-party event pins",
             "purpose": "Each of the eleven third-party event types has its own pin. Choose its names, order, artwork and optional color.",
             "actions": {
-              "1": "Choose a type in the catalogue and edit its emoji or PNG, its Hungarian and English name and its order.",
+              "1": "Choose a type in the catalog and edit its emoji or PNG, its Hungarian and English name and its order.",
               "2": "Leave the color empty to use the type’s family color, or choose Custom and check the day and night previews.",
               "3": "Enter a reason and save. The audit log records the catalog change."
             },
@@ -2025,7 +2025,7 @@
               "1": "Pick the scope first; the editor shows only the fields that scope needs.",
               "2": "Set priority so that overlapping rules of the same scope resolve the way you expect."
             },
-            "guidance": "Geo always beats store country, which beats global. Equal-priority geo rules use the nearest centre, then the smaller radius, then the newest rule."
+            "guidance": "Geo always beats store country, which beats global. Equal-priority geo rules use the nearest center, then the smaller radius, then the newest rule."
           },
           "window": {
             "title": "Active state and event window",
@@ -2047,16 +2047,16 @@
           },
           "landingButtons": {
             "title": "Landing buttons",
-            "purpose": "Sets the phone and e-mail button labels in both languages, their background and text colours, font and size, the Sign in with Apple style, and the app-wide primary-button corner radius.",
+            "purpose": "Sets the phone and e-mail button labels in both languages, their background and text colors, font and size, the Sign in with Apple style, and the app-wide primary-button corner radius.",
             "actions": {
-              "1": "Fill only the labels and colours that differ from the inherited values, and check both languages in the preview.",
+              "1": "Fill only the labels and colors that differ from the inherited values, and check both languages in the preview.",
               "2": "Use the preview's Phone + e-mail, Phone only and E-mail only switch to see the layout for each sign-in combination."
             },
             "guidance": "The corner radius is shared by the apps' primary action buttons everywhere, including signup and account screens, not only this landing screen. The preview switch only simulates which methods are offered; for members, the authentication policy on Configuration decides that."
           },
           "landingFooter": {
             "title": "Landing footer",
-            "purpose": "The footer pinned to the bottom of the landing screen: legal text in both languages, background colour and opacity, text colour, font, size and minimum height.",
+            "purpose": "The footer pinned to the bottom of the landing screen: legal text in both languages, background color and opacity, text color, font, size and minimum height.",
             "actions": {
               "1": "Write each footer text with exactly one <terms>…</terms> and one <privacy>…</privacy> pair so both legal links render.",
               "2": "Check the minimum height in the preview: the background reaches the bottom edge while the text stays above the safe area."
@@ -2068,9 +2068,9 @@
             "purpose": "Shows or hides the circular QR scanner button in the top-right safe area of the landing screen and sets its background, icon tint, diameter, icon padding and an optional uploaded PNG icon.",
             "actions": {
               "1": "Switch the reader on or off, then set the diameter and icon padding together so an icon box of at least 8 × 8 pt remains.",
-              "2": "Upload a PNG icon of at most 4 MB, or leave it blank for the built-in glyph, and choose Tinted or Original colours for it."
+              "2": "Upload a PNG icon of at most 4 MB, or leave it blank for the built-in glyph, and choose Tinted or Original colors for it."
             },
-            "guidance": "If an inherited diameter and padding pair would leave too small an icon box, Core publishes a clamped padding and the preview shows it. Original colours affect uploaded PNGs only; the built-in glyph is always tinted."
+            "guidance": "If an inherited diameter and padding pair would leave too small an icon box, Core publishes a clamped padding and the preview shows it. Original colors affect uploaded PNGs only; the built-in glyph is always tinted."
           },
           "hero": {
             "title": "Discover hero carousel",
@@ -2084,18 +2084,18 @@
           },
           "palette": {
             "title": "Light and dark palette",
-            "purpose": "Five roles per mode — main accent, pressed, faint background, text on accent and inactive — each either inherited or set as a #RRGGBB colour on this rule.",
+            "purpose": "Five roles per mode — main accent, pressed, faint background, text on accent and inactive — each either inherited or set as a #RRGGBB color on this rule.",
             "actions": {
-              "1": "Untick Inherit only for the roles this rule should change.",
+              "1": "Uncheck Inherit only for the roles this rule should change.",
               "2": "Compare the light and dark previews before saving; both modes ship to the app."
             },
             "guidance": "The previews resolve this rule over the global rule over the compiled defaults. Keep text on accent readable in both modes."
           },
           "mapSearch": {
             "title": "Map picker and city search",
-            "purpose": "A geo rule's centre and radius come from a city search geocoded by Core, from the draggable marker on the map, or from the coordinate fields.",
+            "purpose": "A geo rule's center and radius come from a city search geocoded by Core, from the draggable marker on the map, or from the coordinate fields.",
             "actions": {
-              "1": "Search a city and pick a result to fill the centre, suggested radius, label and country.",
+              "1": "Search a city and pick a result to fill the center, suggested radius, label and country.",
               "2": "Adjust the radius in kilometres and confirm the circle on the map."
             },
             "guidance": "The map is optional: without a configured browser key the coordinate and radius fields still define the rule exactly."
@@ -2136,7 +2136,7 @@
         "summary": "This workspace composes the optional bilingual pages shown after the fixed System questions during signup. It controls page order, question placement and required state while leaving every question definition and selectable answer under Profile fields.",
         "steps": {
           "1": "Review the locked System questions first so the optional pages do not duplicate identity, profile-visibility or looking-for steps.",
-          "2": "Create and order the pages, complete both titles, then place each eligible catalogue question on exactly one page.",
+          "2": "Create and order the pages, complete both titles, then place each eligible catalog question on exactly one page.",
           "3": "Review required toggles and answer previews, save the complete draft once, and confirm the new layout revision."
         },
         "sections": {
@@ -2154,10 +2154,10 @@
             "purpose": "The maximum and the required minimum for What are you looking for? are the only System values an operator may change here, through the Settings dialog on that locked card.",
             "actions": {
               "1": "Open Settings on the What are you looking for? card, set the maximum and the required minimum, enter an audit reason and save once.",
-              "2": "Read the receipt: it names the request ID, whether Core applied or replayed the command, and the limits and catalogue revision that are now stored.",
+              "2": "Read the receipt: it names the request ID, whether Core applied or replayed the command, and the limits and catalog revision that are now stored.",
               "3": "If another administrator saved first, the dialog adopts the current server values and says so; reapply your change to that fresh copy."
             },
-            "guidance": "The maximum can never exceed five, whatever the answer count: installed iOS builds validate it against a closed one-to-five range and refuse the whole catalogue above it. A minimum of zero leaves the question optional at signup; raising it to one is what actually makes members answer it, and it takes effect for clients that send the signup marker."
+            "guidance": "The maximum can never exceed five, whatever the answer count: installed iOS builds validate it against a closed one-to-five range and refuse the whole catalog above it. A minimum of zero leaves the question optional at signup; raising it to one is what actually makes members answer it, and it takes effect for clients that send the signup marker."
           },
           "pageLayout": {
             "title": "Page layout and copy",
@@ -2188,12 +2188,12 @@
           },
           "answersElsewhere": {
             "title": "Answers live in Profile fields",
-            "purpose": "Answer previews are deliberately read-only in the composer because labels, options, icons and catalogue eligibility are managed elsewhere.",
+            "purpose": "Answer previews are deliberately read-only in the composer because labels, options, icons and catalog eligibility are managed elsewhere.",
             "actions": {
               "1": "Follow Edit answers in Profile fields from a placed or unused question card.",
-              "2": "Return to the composer after the catalogue save and reload before placing newly eligible material."
+              "2": "Return to the composer after the catalog save and reload before placing newly eligible material."
             },
-            "guidance": "This page never renames, adds, archives or deletes answer options. Keeping those writes out of the composer prevents two competing catalogue editors."
+            "guidance": "This page never renames, adds, archives or deletes answer options. Keeping those writes out of the composer prevents two competing catalog editors."
           }
         }
       },
@@ -2246,21 +2246,21 @@
       },
       "audienceVisibility": {
         "title": "Audience visibility help",
-        "summary": "This versioned workspace replaces orientation-era groups and Layer-1 intents after activation. It joins seven protected gender × visible-to groups, custom content groups, a read-only retirement manifest and the private replacement-intent catalogue without granting the browser discovery authority.",
+        "summary": "This versioned workspace replaces orientation-era groups and Layer-1 intents after activation. It joins seven protected gender × visible-to groups, custom content groups, a read-only retirement manifest and the private replacement-intent catalog without granting the browser discovery authority.",
         "steps": {
           "1": "Refresh and confirm that Core projects the expected actions before opening an editor; missing write controls reflect current capability, not a local guess.",
-          "2": "Review the complete protected/custom group catalogue or retirement evidence before changing one bounded resource with a factual audit reason.",
+          "2": "Review the complete protected/custom group catalog or retirement evidence before changing one bounded resource with a factual audit reason.",
           "3": "After a timeout or malformed response, use only Retry exact saved command; after a conflict, inspect Core's adopted resource and make a fresh gesture."
         },
         "sections": {
           "readiness": {
             "title": "Release and capability readiness",
-            "purpose": "The route appears only when Webadmin's reviewed release switch and Core's current contract-ready action projection both permit the complete v1 catalogue read.",
+            "purpose": "The route appears only when Webadmin's reviewed release switch and Core's current contract-ready action projection both permit the complete v1 catalog read.",
             "actions": {
-              "1": "Refresh membership and catalogue state when a control expected for your catalogue role is absent.",
-              "2": "Treat a decode or readiness failure as unavailable state instead of an empty catalogue."
+              "1": "Refresh membership and catalog state when a control expected for your catalog role is absent.",
+              "2": "Treat a decode or readiness failure as unavailable state instead of an empty catalog."
             },
-            "guidance": "The browser never reconstructs catalogue permissions from a broad admin role. Core rechecks the exact action capability on every request."
+            "guidance": "The browser never reconstructs catalog permissions from a broad admin role. Core rechecks the exact action capability on every request."
           },
           "groups": {
             "title": "Visibility group inventory",
@@ -2282,7 +2282,7 @@
           },
           "customRules": {
             "title": "Custom content-group rules",
-            "purpose": "Custom groups combine one to twenty OR rules; each rule requires canonical-order genders and visible-to values and targets only catalogue content, never discovery access.",
+            "purpose": "Custom groups combine one to twenty OR rules; each rule requires canonical-order genders and visible-to values and targets only catalog content, never discovery access.",
             "actions": {
               "1": "Add values on both axes and use separate rule cards when alternative combinations should match.",
               "2": "Archive or restore the existing row instead of deleting it when availability changes."
@@ -2293,14 +2293,14 @@
             "title": "Retirement evidence",
             "purpose": "The read-only manifest proves that matching orientation, Layer 1 and the dating-specific profile questions are retired from Friending, while legacy types stay import-refusal evidence.",
             "actions": {
-              "1": "Compare the manifest hash and exact retired rows when auditing a migration or catalogue report.",
+              "1": "Compare the manifest hash and exact retired rows when auditing a migration or catalog report.",
               "2": "Confirm that the retired rows list the dating-specific questions removed from Friending and that no retained question remains once the removal is deployed."
             },
-            "guidance": "Archived catalogue rows and historic answers are not projected here. This page offers no control that can restore orientation authority or a retired question."
+            "guidance": "Archived catalog rows and historic answers are not projected here. This page offers no control that can restore orientation authority or a retired question."
           },
           "intents": {
-            "title": "Replacement intent catalogue",
-            "purpose": "The bilingual What are you looking for? list allows zero to five private selections and exposes item labels, order, archive state and one catalogue-wide optimistic revision.",
+            "title": "Replacement intent catalog",
+            "purpose": "The bilingual What are you looking for? list allows zero to five private selections and exposes item labels, order, archive state and one catalog-wide optimistic revision.",
             "actions": {
               "1": "Edit or add a bounded item and archive or restore an existing key without deleting it.",
               "2": "Change the selection maximum independently with its own audit reason and current revision."
@@ -2987,7 +2987,7 @@
         "steps": {
           "one": "Read the cards first: they count every sign-up by status, whatever the search.",
           "two": "Search by name, city or the start of an email address, and narrow the list by status.",
-          "three": "Tick the people you want to write to and press Email selected; the Email tab opens with them as the audience."
+          "three": "Select the people you want to write to and press Email selected; the Email tab opens with them as the audience."
         },
         "sections": {
           "totalsFilters": {
@@ -3010,10 +3010,10 @@
           },
           "selection": {
             "title": "Choosing people to email",
-            "purpose": "The tick boxes collect people across pages; the bar above the table counts them and says how many are not active and will be left out of any email.",
+            "purpose": "The checkboxes collect people across pages; the bar above the table counts them and says how many are not active and will be left out of any email.",
             "guidance": "Email selected opens the Email tab with exactly these people as the audience and keeps any text you were already writing. Unsubscribed, bounced and spam-reporting addresses are never emailed, even when selected.",
             "actions": {
-              "1": "Tick the box in the table header to select everyone on the current page.",
+              "1": "Check the box in the table header to select everyone on the current page.",
               "2": "Press Clear selection to start choosing again."
             }
           },
@@ -3133,8 +3133,8 @@
         }
       },
       "helpCms": {
-        "title": "Help centre CMS guide",
-        "summary": "This CMS publishes the member-facing Friending Help centre. Categories organize discovery, while each article stores English and Hungarian title, summary, search keywords and a structured block body that publishes as one bilingual unit.",
+        "title": "Help center CMS guide",
+        "summary": "This CMS publishes the member-facing Friending Help center. Categories organize discovery, while each article stores English and Hungarian title, summary, search keywords and a structured block body that publishes as one bilingual unit.",
         "steps": {
           "1": "Choose or create the category first, then open one article draft by its permanent slug.",
           "2": "Complete and proofread both locale tabs, including structure, links, emphasis and warnings.",
@@ -3208,7 +3208,7 @@
       },
       "configuration": {
         "title": "Configuration help",
-        "summary": "Configuration contains only approved product controls that can change without a deployment. It covers Travel and AreYouIn availability with their teaser modals, the Hey, Footprints and photo-likes switches, sign-in methods and allowed phone countries, reversible feature behavior, Join session timing, iOS appearance, global push delivery, public link origins, presence availability, location access requirements and the complete profile selfie verification member flow (video selfie and gesture photo selfie, with the gesture catalogue).",
+        "summary": "Configuration contains only approved product controls that can change without a deployment. It covers Travel and AreYouIn availability with their teaser modals, the Hey, Footprints and photo-likes switches, sign-in methods and allowed phone countries, reversible feature behavior, Join session timing, iOS appearance, global push delivery, public link origins, presence availability, location access requirements and the complete profile selfie verification member flow (video selfie and gesture photo selfie, with the gesture catalog).",
         "steps": {
           "1": "Identify the exact product surface and read its current value, bounds and member consequence.",
           "2": "Change one coherent setting group, including both languages where copy is involved.",
@@ -3327,7 +3327,7 @@
               "3": "Keep at least one method on: the panel explains this instead of saving both off, and Core would refuse it anyway.",
               "4": "After a conflict the panel loads the newer revision but the switches keep your unsaved choices: review them, then save again or discard them. After an unconfirmed save, reload before trying again."
             },
-            "guidance": "Radar: both people have Friending Start open and tap each other in the list of people nearby, which the phones build over Bluetooth and the local network. Touch: both people have it open and touch their phones together; on iPhone this is recognised from the phones' radio range and a simultaneous bump, not NFC, because iOS offers apps no NFC between two phones. Switching a method off takes effect for each member the next time their app reads its configuration, and Core refuses a method that is off. A tap on a profile from afar never makes friends: it sends a meet request. Viewers can read the setting but cannot save it."
+            "guidance": "Radar: both people have Friending Start open and tap each other in the list of people nearby, which the phones build over Bluetooth and the local network. Touch: both people have it open and touch their phones together; on iPhone this is recognized from the phones' radio range and a simultaneous bump, not NFC, because iOS offers apps no NFC between two phones. Switching a method off takes effect for each member the next time their app reads its configuration, and Core refuses a method that is off. A tap on a profile from afar never makes friends: it sends a meet request. Viewers can read the setting but cannot save it."
           },
           "verificationFlow": {
             "title": "Profile selfie verification flow",
@@ -3340,14 +3340,14 @@
             "guidance": "The flow proves a manual comparison of a video or a gesture photo set with the current photo only. It must not claim identity-document verification, automated liveness or general member safety."
           },
           "photoCatalogue": {
-            "title": "Gesture catalogue and photo wording",
+            "title": "Gesture catalog and photo wording",
             "purpose": "Part of the profile selfie verification panel: the gestures members copy for the gesture photo selfie (English and Hungarian title and instruction, a male and a female example image), how many photos each member takes (1–10), and the eighteen sentences members read in the photo flow.",
             "actions": {
-              "1": "Add gestures until the sufficiency line says the catalogue is enough for a set, and upload both example images for every gesture from this console.",
+              "1": "Add gestures until the sufficiency line says the catalog is enough for a set, and upload both example images for every gesture from this console.",
               "2": "Set the photo count and edit the photo wording in both languages, then save; every field that needs fixing is highlighted with its problem.",
-              "3": "If Core refuses the save because the method is live, add gestures or lower the photo count; the catalogue must always hold at least one full set."
+              "3": "If Core refuses the save because the method is live, add gestures or lower the photo count; the catalog must always hold at least one full set."
             },
-            "guidance": "Editing the catalogue changes nothing for members until a scope uses the photo method, which is chosen only on Verification settings. Viewers see the panel read-only. Example images are public in the app, so never use a member's photo as an example."
+            "guidance": "Editing the catalog changes nothing for members until a scope uses the photo method, which is chosen only on Verification settings. Viewers see the panel read-only. Example images are public in the app, so never use a member's photo as an example."
           },
           "safetyBoundary": {
             "title": "Safe configuration boundary",
@@ -3555,7 +3555,7 @@
             "purpose": "Opens the event editor prefilled with the proposed title, times and website; saving it with the four checks approves the correction in the same step.",
             "guidance": "A proposed place is free text: find it with the place search. A cancellation is approved with “Approve: record the cancellation” and a postponement with “Approve: post an official update”; an edit that changes nothing is refused - reject such a correction instead. Members are notified as for any edit.",
             "actions": {
-              "1": "Check every prefilled value against the source before you tick the four checks.",
+              "1": "Check every prefilled value against the source before you check off the four checks.",
               "2": "If the save reports a conflict, refresh and review again; the correction stays pending until a save succeeds."
             }
           },
@@ -3623,7 +3623,7 @@
         "steps": {
           "1": "Read the status and take the intake; while the pipeline is still working the page checks again by itself.",
           "2": "Compare each field with its quote and with the source itself, and read the blocking problems and warnings.",
-          "3": "Open an event in the editor, correct it, tick the four confirmations and publish - or reject the intake with a reason."
+          "3": "Open an event in the editor, correct it, check off the four confirmations and publish - or reject the intake with a reason."
         },
         "sections": {
           "status": {
@@ -3743,7 +3743,7 @@
             "purpose": "A source has a public collection URL, city, type, interval and maximum upcoming stock, with its robots state and latest result.",
             "guidance": "Test is a dry run and imports nothing. Aggregators provide facts, not copied descriptions. With automatic publication on, events from both kinds of source are published when the AI verified them; the rest is closed with its reason.",
             "actions": {
-              "1": "Use a public organiser, venue or city page where possible and choose the correct source type.",
+              "1": "Use a public organizer, venue or city page where possible and choose the correct source type.",
               "2": "Run Test to inspect the candidates before using Check now for a real import."
             }
           },
@@ -3959,7 +3959,7 @@
     "support": "Support inbox",
     "mailDelivery": "Email delivery",
     "friendingGo": "FriendingGO",
-    "helpCms": "Help centre CMS",
+    "helpCms": "Help center CMS",
     "footprints": "Footprints",
     "pinger": "Pinger",
     "inviteConfiguration": "Mobile invites",
@@ -4078,7 +4078,7 @@
         },
         "chatContract": {
           "title": "Chat contract version",
-          "purpose": "Chooses whether the chat request and gate behaviour tied to Hey is active: 0 keeps the gate hidden, 1 turns requests and the gate on.",
+          "purpose": "Chooses whether the chat request and gate behavior tied to Hey is active: 0 keeps the gate hidden, 1 turns requests and the gate on.",
           "effect": "Version 1 can be chosen only when Core reports that the verified chat migration and the release permit are in place; until then the control stays locked.",
           "example": "Keep it at 0 during rollout; once the page unlocks version 1, switch to it with a single save."
         },
@@ -4381,7 +4381,7 @@
         "apple": "Apple App Store",
         "google": "Google Play"
       },
-      "googlePending": "Google Play catalogue pending",
+      "googlePending": "Google Play catalog pending",
       "googlePendingCopy": "Android billing stays blocked until the Play Console products and server verification authority are provisioned."
     },
     "readiness": {
@@ -4778,7 +4778,7 @@
       },
       "rule": {
         "title": "An empty ordinary copy box is correct.",
-        "emptyIsCorrect": "For a headline, subtitle or primary button label, leave the box empty and the app uses its own copy in the member's language. The grey text is what the app says today — a reference, never a value. It is not sent when you save.",
+        "emptyIsCorrect": "For a headline, subtitle or primary button label, leave the box empty and the app uses its own copy in the member's language. The gray text is what the app says today — a reference, never a value. It is not sent when you save.",
         "perLanguage": "Every copy slot and each optional-link field is stored per language. Nothing you type in one language — including a URL — is ever copied into the other."
       },
       "languageGroup": "Language being edited",
@@ -4875,7 +4875,7 @@
         "title": "What members will get",
         "copy": "The nine compiled-copy slots are counted separately from the optional link, per language, exactly as Core resolves them.",
         "row": "{language}: {published} of {total} slots come from you, {compiled} from the app's own copy.",
-        "reference": "The grey reference text mirrors the app itself ({authority}). If the two ever disagree, the app is right."
+        "reference": "The gray reference text mirrors the app itself ({authority}). If the two ever disagree, the app is right."
       },
       "notices": {
         "saved": "Saved. The stored copy is now revision {revision}, and the app picks it up on its next launch read.",
@@ -5152,9 +5152,9 @@
         "primaryPhoto": "Take gesture selfies"
       },
       "validation": {
-        "storefront": "Every override needs a storefront from the catalogue.",
+        "storefront": "Every override needs a storefront from the catalog.",
         "duplicateStorefront": "Two overrides name the same storefront.",
-        "gateMode": "A gate mode names a storefront outside the catalogue or a mode other than Explore mode or Full block.",
+        "gateMode": "A gate mode names a storefront outside the catalog or a mode other than Explore mode or Full block.",
         "exploreRequiresPersona": "Explore mode needs Persona as the required method. Choose Full block for the highlighted rows, or make Persona their method.",
         "closedBelowEvents": "The Closed mode threshold must be a whole number from 0 to 50.",
         "copyRequired": "The global title, subtitle and description are required in both languages.",
@@ -5346,7 +5346,7 @@
         "service_config_disabled": "service configuration is disabled",
         "provider_unconfigured": "provider is not configured",
         "processing_unavailable": "the server cannot process photos (image processing is missing)",
-        "catalogue_insufficient": "the gesture catalogue has fewer gestures than the number of photos a member takes"
+        "catalogue_insufficient": "the gesture catalog has fewer gestures than the number of photos a member takes"
       },
       "draftRequirement": "Saved draft requirement",
       "effectiveRequirement": "Current live requirement",
@@ -5489,10 +5489,10 @@
       "persistenceCleanupFailed": "Core converged, but the retained command could not be cleared; controls remain locked.",
       "photoBlocked": {
         "title": "The gesture photo selfie cannot be published yet.",
-        "catalogue": "The gesture catalogue is too small: it must hold at least as many gestures as the number of photos each member takes. Add gestures or lower the photo count in the gesture catalogue editor. The draft stays saved; publish it once the catalogue is large enough.",
+        "catalogue": "The gesture catalog is too small: it must hold at least as many gestures as the number of photos each member takes. Add gestures or lower the photo count in the gesture catalog editor. The draft stays saved; publish it once the catalog is large enough.",
         "other": "Core reports that {reason}. Publishing stays blocked until the method is available again; the draft stays saved.",
         "refused": "Core refused to publish: the gesture photo selfie cannot start yet. Nothing became live and the draft stays saved.",
-        "openCatalogue": "Open the gesture catalogue"
+        "openCatalogue": "Open the gesture catalog"
       },
       "unsavedWithMode": "Unsaved method, gate mode or Waiting Room copy changes",
       "gateMode": {
@@ -5803,10 +5803,10 @@
   "intoTagModeration": {
     "eyebrow": "Trust and safety",
     "title": "Into-tag moderation",
-    "subtitle": "Judge every into-tag that entered the vocabulary — proposed by a member, imported from the legacy catalogue or seeded — and approve it, ban it, or merge it into an approved tag.",
+    "subtitle": "Judge every into-tag that entered the vocabulary — proposed by a member, imported from the legacy catalog or seeded — and approve it, ban it, or merge it into an approved tag.",
     "loadError": "The into-tag moderation queue could not be read as a complete, valid Core response. No empty queue has been assumed.",
     "forbiddenTitle": "No moderation access",
-    "forbiddenCopy": "Core did not grant this operator the into-tag moderation capability. An owner can raise your catalogue role on the Admin users page.",
+    "forbiddenCopy": "Core did not grant this operator the into-tag moderation capability. An owner can raise your catalog role on the Admin users page.",
     "pendingTitle": "One write is still uncertain.",
     "pendingCopy": "Retry it with its original request ID. Core replays an identical request instead of deciding a second time.",
     "retryPending": "Retry saved request",
@@ -6457,11 +6457,11 @@
     "historyOnly": "History only"
   },
   "audienceVisibilityAdmin": {
-    "eyebrow": "Discovery and catalogue policy",
+    "eyebrow": "Discovery and catalog policy",
     "title": "Audience visibility",
-    "subtitle": "Manage gender × profile-visibility groups, the retired-question manifest and the replacement intent catalogue from one versioned workspace.",
-    "forbidden": "Core does not currently grant this administrator the audience-visibility catalogue read action.",
-    "loadError": "The complete audience-visibility catalogue could not be decoded safely. No empty or partial state is shown.",
+    "subtitle": "Manage gender × profile-visibility groups, the retired-question manifest and the replacement intent catalog from one versioned workspace.",
+    "forbidden": "Core does not currently grant this administrator the audience-visibility catalog read action.",
+    "loadError": "The complete audience-visibility catalog could not be decoded safely. No empty or partial state is shown.",
     "edit": "Edit",
     "remove": "Remove rule",
     "archive": "Archive",
@@ -6529,23 +6529,23 @@
     },
     "retirement": {
       "title": "Activated retirement boundaries",
-      "copy": "This read-only Core manifest proves which former matching and catalogue concepts are no longer runtime authorities.",
+      "copy": "This read-only Core manifest proves which former matching and catalog concepts are no longer runtime authorities.",
       "orientation": "Matching orientation",
       "layer1": "Layer 1 intent",
       "manifest": "Manifest SHA-256",
       "questionsTitle": "Retired dating-specific questions",
-      "questionsCopy": "Friending is a friend-finding app, so these dating-specific profile questions were retired from it. Their catalogue rows are archived and never exposed here.",
+      "questionsCopy": "Friending is a friend-finding app, so these dating-specific profile questions were retired from it. Their catalog rows are archived and never exposed here.",
       "datingSpecific": "Retired from Friending as a dating-specific profile question.",
       "retainedTitle": "Retained neutral question",
       "retainedCopy": "A question listed here is still served as a neutral general profile fact by a Core that predates the removal. The current Friending manifest retains none.",
       "neutral": "Active in the neutral general profile set for every protected group.",
       "legacyTitle": "Legacy import refusal vocabulary",
-      "legacyCopy": "These legacy catalogue types are evidence-only. Runtime never restores them as current profile or discovery facts."
+      "legacyCopy": "These legacy catalog types are evidence-only. Runtime never restores them as current profile or discovery facts."
     },
     "intents": {
       "copy": "Edit the bilingual What are you looking for? list. Selected values are owner-private preferences and never authorize profile reach or discovery.",
       "add": "Add intent",
-      "noLayer1": "Layer 1 is retired and hidden. There is no sex/friends/love, reciprocal-set, visibility-mode or orientation control in this catalogue.",
+      "noLayer1": "Layer 1 is retired and hidden. There is no sex/friends/love, reciprocal-set, visibility-mode or orientation control in this catalog.",
       "selectionMax": "Maximum selections",
       "selectionMin": "Minimum is fixed at zero; maximum must remain between 1 and 5.",
       "saveLimit": "Save selection limit",
@@ -6640,7 +6640,7 @@
       "status": "Status",
       "statuses": {
         "active": "Active",
-        "cancelled": "Cancelled"
+        "cancelled": "Canceled"
       },
       "updatedAt": "Last updated"
     },
@@ -6901,7 +6901,7 @@
         "errorCode": "Core refused the save: {code}",
         "unknownError": "unknown refusal",
         "nonbinaryTitle": "This member's gender is edited elsewhere",
-        "nonbinaryCopy": "The signup catalogue offers women and men only, and a nonbinary member is visible to everyone by contract, so this editor would have to re-gender them to change anything. Ask the lead before changing a nonbinary member's identity.",
+        "nonbinaryCopy": "The signup catalog offers women and men only, and a nonbinary member is visible to everyone by contract, so this editor would have to re-gender them to change anything. Ask the lead before changing a nonbinary member's identity.",
         "errors": {
           "feature-retired": "Core refused the save: the legacy identity axes are retired. Reload the page and try again on the current values.",
           "identity-gender-invalid": "Core refused the gender. Nonbinary is never newly assigned; choose woman or man.",
@@ -6959,7 +6959,7 @@
     "unknown": "unknown",
     "none": "none",
     "locationUnknown": "location unknown",
-    "rawKey": "No catalogue name: a custom or withdrawn interest",
+    "rawKey": "No catalog name: a custom or withdrawn interest",
     "flagsLabel": "Worth a second look",
     "noFlags": "Nothing in the stored facts stands out.",
     "flags": {
@@ -7345,12 +7345,12 @@
       "qrIcon": "The QR icon must be an uploaded PNG with an absolute HTTPS address, or blank for the built-in glyph.",
       "qrGeometry": "QR icon padding must leave an icon box at least 8 pt wide and high.",
       "landingControl": "A landing text contains a control or invalid character (line break, tab, unpaired surrogate or similar). Remove it — Core refuses such values instead of repairing them.",
-      "landingValue": "A landing value is outside its allowed range or vocabulary. Colours must be uppercase #RRGGBB and opacity values must have two decimals.",
-      "landingPair": "Background type and media, plus each overlay colour and opacity, must be set or inherited together.",
+      "landingValue": "A landing value is outside its allowed range or vocabulary. Colors must be uppercase #RRGGBB and opacity values must have two decimals.",
+      "landingPair": "Background type and media, plus each overlay color and opacity, must be set or inherited together.",
       "footerTags": "Each footer language needs exactly one '<terms>'…'</terms>' pair and one '<privacy>'…'</privacy>' pair.",
       "heroItem": "Every hero item needs an uploaded image or an HTTPS video URL; destination links must use HTTPS.",
-      "heroTypography": "Hero font sizes must be 10–120 px and colours #rrggbb values; leave a field empty for the default.",
-      "palette": "Palette colours must be #RRGGBB values; tick “inherit” for a role you do not want to set."
+      "heroTypography": "Hero font sizes must be 10–120 px and colors #rrggbb values; leave a field empty for the default.",
+      "palette": "Palette colors must be #RRGGBB values; check “inherit” for a role you do not want to set."
     },
     "editor": {
       "createTitle": "Create appearance rule",
@@ -7381,12 +7381,12 @@
       "countryCode": "Country (optional)",
       "countryCodeNone": "Not set",
       "countryCodeHint": "Metadata only — it never takes part in matching.",
-      "latitude": "Centre latitude",
-      "longitude": "Centre longitude",
+      "latitude": "Center latitude",
+      "longitude": "Center longitude",
       "radius": "Radius · km",
       "radiusHint": "1–500 km. A city search suggests the radius that covers the city's viewport.",
       "priority": "Priority",
-      "priorityHint": "Higher wins among overlapping rules of the same scope. Equal-priority geo rules use the nearest centre, then the smaller radius, then the newest.",
+      "priorityHint": "Higher wins among overlapping rules of the same scope. Equal-priority geo rules use the nearest center, then the smaller radius, then the newest.",
       "isActive": "This rule is active",
       "startsAt": "Starts at",
       "endsAt": "Ends at",
@@ -7434,7 +7434,7 @@
       },
       "align": {
         "left": "Left",
-        "center": "Centre",
+        "center": "Center",
         "right": "Right"
       },
       "layoutUnit": {
@@ -7448,7 +7448,7 @@
       },
       "background": {
         "title": "Background",
-        "copy": "Set the image or video, optional poster and the colour overlay painted above the media.",
+        "copy": "Set the image or video, optional poster and the color overlay painted above the media.",
         "type": "Background type",
         "image": "Image",
         "video": "Video",
@@ -7456,12 +7456,12 @@
         "videoUpload": "Background video",
         "pendingUpload": "Upload a {type} to apply this type. Until the upload finishes, both background fields inherit.",
         "poster": "Video poster",
-        "overlayColor": "Overlay colour",
+        "overlayColor": "Overlay color",
         "overlayAlpha": "Overlay opacity · 0–1"
       },
       "title": {
         "title": "Title",
-        "copy": "Show styled text, a centred PNG logo, or no title. Hidden text and image values remain available until you clear them.",
+        "copy": "Show styled text, a centered PNG logo, or no title. Hidden text and image values remain available until you clear them.",
         "type": "Title type",
         "text": "Text",
         "image": "PNG logo",
@@ -7470,17 +7470,17 @@
         "textHu": "Title text · Hungarian",
         "font": "Title font",
         "size": "Title size · pt",
-        "color": "Title colour",
+        "color": "Title color",
         "align": "Title alignment",
         "logo": "Title logo · PNG",
         "logoHint": "PNG only, at most 4 MB; transparency is preserved.",
         "logoTypeHint": "The logo is shown only when the title type is Image.",
         "logoWidth": "Logo width · % of screen",
-        "logoOffset": "Logo vertical offset · % from centre"
+        "logoOffset": "Logo vertical offset · % from center"
       },
       "subtitle": {
         "title": "Subtitle",
-        "copy": "Localized supporting copy with its own typography, optional colour backdrop and position above the sign-in buttons.",
+        "copy": "Localized supporting copy with its own typography, optional color backdrop and position above the sign-in buttons.",
         "visibility": "Subtitle visibility",
         "shown": "Shown",
         "hidden": "Hidden",
@@ -7489,9 +7489,9 @@
         "textHu": "Subtitle · Hungarian",
         "font": "Subtitle font",
         "size": "Subtitle size · pt",
-        "color": "Subtitle colour",
+        "color": "Subtitle color",
         "align": "Subtitle alignment",
-        "backdropColor": "Backdrop colour",
+        "backdropColor": "Backdrop color",
         "backdropAlpha": "Backdrop opacity · 0–1",
         "textGap": "Text distance from buttons",
         "textGapUnit": "Distance unit",
@@ -7499,15 +7499,15 @@
       },
       "buttons": {
         "title": "Buttons",
-        "copy": "Phone and e-mail have independent labels and colours. Apple keeps one of Apple's mandated styles; all three share the app-wide primary-button corner radius.",
+        "copy": "Phone and e-mail have independent labels and colors. Apple keeps one of Apple's mandated styles; all three share the app-wide primary-button corner radius.",
         "radius": "App primary-button corner radius",
         "radiusHelp": "Applies to the apps' shared primary action buttons everywhere, including landing, signup, account and AreYouIn—not to cards, chips or icon buttons.",
         "phone": "Phone",
         "email": "E-mail",
         "labelEn": "Label · English",
         "labelHu": "Label · Hungarian",
-        "background": "Background colour",
-        "textColor": "Text colour",
+        "background": "Background color",
+        "textColor": "Text color",
         "font": "Font",
         "size": "Text size · pt",
         "apple": "Apple style"
@@ -7517,9 +7517,9 @@
         "copy": "The footer is pinned to the bottom edge. Each sentence must contain exactly one '<terms>'…'</terms>' and one '<privacy>'…'</privacy>' pair.",
         "textEn": "Footer text · English",
         "textHu": "Footer text · Hungarian",
-        "background": "Background colour",
+        "background": "Background color",
         "alpha": "Background opacity · 0–1",
-        "textColor": "Text colour",
+        "textColor": "Text color",
         "font": "Font",
         "size": "Text size · pt",
         "minHeight": "Footer minimum height",
@@ -7533,7 +7533,7 @@
         "on": "Shown",
         "off": "Hidden",
         "background": "Button background",
-        "icon": "Icon tint colour",
+        "icon": "Icon tint color",
         "size": "Button diameter · pt",
         "iconUpload": "Button icon · PNG",
         "iconUploadHint": "PNG only, at most 4 MB. Blank uses the built-in QR glyph.",
@@ -7545,9 +7545,9 @@
         "render": "Uploaded icon rendering",
         "renderOption": {
           "template": "Tinted",
-          "original": "Original colours"
+          "original": "Original colors"
         },
-        "renderHelp": "Tinted uses the icon tint colour. Original colours affect uploaded PNGs only; the built-in glyph is always tinted."
+        "renderHelp": "Tinted uses the icon tint color. Original colors affect uploaded PNGs only; the built-in glyph is always tinted."
       },
       "preview": {
         "controls": "Landing preview controls",
@@ -7567,7 +7567,7 @@
         "testStorefront": "Test storefront",
         "storefrontNone": "No storefront tier",
         "parentLoading": "Loading the parent-only effective composition from Core…",
-        "targetNeeded": "Choose a valid storefront or geo centre to resolve this rule's parent chain.",
+        "targetNeeded": "Choose a valid storefront or geo center to resolve this rule's parent chain.",
         "parentError": "Core's parent-only preview could not be decoded. The phone remains a local fallback and is not proof of the inherited state.",
         "retry": "Retry",
         "approximate": "Approximate preview — parent read unavailable. Inherited values may change when Core responds.",
@@ -7627,7 +7627,7 @@
       "linkTitleHint": "Shown as the tappable link under the copy. Empty keeps the app's default label.",
       "showTypography": "Show typography overrides",
       "hideTypography": "Hide typography overrides",
-      "typographyHint": "Per-platform font size, weight and colour for the title and subtitle. Empty keeps the app's default styling.",
+      "typographyHint": "Per-platform font size, weight and color for the title and subtitle. Empty keeps the app's default styling.",
       "itemActive": "Item is active",
       "web": "Web",
       "mobile": "Mobile",
@@ -7642,13 +7642,13 @@
         "semibold": "Semibold",
         "bold": "Bold"
       },
-      "colorHex": "font colour",
-      "colorDefault": "#colour (default)"
+      "colorHex": "font color",
+      "colorDefault": "#color (default)"
     },
     "map": {
       "searchLabel": "City search",
       "searchPlaceholder": "Budapest",
-      "searchHint": "Geocoded by Core; pick a result to fill the centre, radius, label and country.",
+      "searchHint": "Geocoded by Core; pick a result to fill the center, radius, label and country.",
       "searchButton": "Search",
       "searching": "Searching…",
       "searchError": "The city search failed. Check your connection and try again.",
@@ -7657,13 +7657,13 @@
       "candidatesLabel": "City search results",
       "candidateGeometry": "{latitude}, {longitude} · suggested radius {radius} km",
       "mapLabel": "Map picker",
-      "mapHint": "Drag the marker or click the map to move the centre. The circle shows the radius.",
-      "mapReadOnlyHint": "The map shows the selected city's centre and research radius. Choose the city with search and edit the radius in the form.",
+      "mapHint": "Drag the marker or click the map to move the center. The circle shows the radius.",
+      "mapReadOnlyHint": "The map shows the selected city's center and research radius. Choose the city with search and edit the radius in the form.",
       "unavailableTitle": "Map picker not configured",
-      "unavailable": "No Google Maps browser key is built into this console. Set the centre with the latitude, longitude and radius fields or a city search.",
+      "unavailable": "No Google Maps browser key is built into this console. Set the center with the latitude, longitude and radius fields or a city search.",
       "loading": "Loading the map…",
       "failed": "The map could not be loaded. The latitude, longitude and radius fields still work.",
-      "markerTitle": "Rule centre",
+      "markerTitle": "Rule center",
       "authRequired": "Sign in to the admin console to use the map picker."
     },
     "palette": {
@@ -7681,7 +7681,7 @@
       "fromGlobal": "Inherited from the global rule",
       "fromDefault": "Compiled app default",
       "setHere": "Set by this rule",
-      "hint": "Colours are #RRGGBB. The previews paint the resolved palette for each mode with the V3 Discover elements."
+      "hint": "Colors are #RRGGBB. The previews paint the resolved palette for each mode with the V3 Discover elements."
     },
     "palettePreview": {
       "label": "Palette preview · {mode}",
@@ -7695,7 +7695,7 @@
       "heroSubtitle": "Hero card",
       "primaryButton": "Say hey",
       "pressedButton": "Pressed",
-      "chip": "Travellers"
+      "chip": "Travelers"
     },
     "testPreview": {
       "title": "Preview for a test location",
@@ -7896,7 +7896,7 @@
     "saved": "Configuration saved.",
     "profileLink": "Profile links",
     "profileLinkBase": "Public profile address",
-    "profileLinkBaseCopy": "The origin members' shareable profile links and QR codes are minted from. Only origins that released app builds recognise are offered — a link on an unknown host does not degrade the in-app QR screen, it removes it. Opening the app from a host also needs that domain in the signed build's associated domains; otherwise the link still works, but lands in the browser.",
+    "profileLinkBaseCopy": "The origin members' shareable profile links and QR codes are minted from. Only origins that released app builds recognize are offered — a link on an unknown host does not degrade the in-app QR screen, it removes it. Opening the app from a host also needs that domain in the signed build's associated domains; otherwise the link still works, but lands in the browser.",
     "webBase": "Website address",
     "webBaseCopy": "The origin the legal, marketing and giveaway links in the apps are built from — privacy policy, terms and similar. Free text, because these only ever open in a browser: a wrong value costs a broken link, not a broken screen. It must be an https origin with no path; each consumer appends its own.",
     "sectionAvailability": {
@@ -7952,7 +7952,7 @@
         "reload": "Reload teaser copy",
         "allHidden": "Both sections are fully hidden when off. Turn a Hidden switch off to author a teaser.",
         "hiddenTitle": "Hidden when off",
-        "hiddenCopy": "On is today's behaviour: a switched-off section disappears completely. Off keeps the entry point visible and opens the teaser modal instead.",
+        "hiddenCopy": "On is today's behavior: a switched-off section disappears completely. Off keeps the entry point visible and opens the teaser modal instead.",
         "hiddenActive": "Fully hidden when off: no icon, no drawer row, no modal.",
         "onlyWhenOff": "This section is currently available, so no teaser is published. The copy is stored and takes effect as soon as the section is switched off for a storefront.",
         "blankFallback": "Leave a field blank to publish Friending's compiled copy for that language.",
@@ -8010,7 +8010,7 @@
           "auditWriteFailed": "the audit record could not be written, so nothing was saved",
           "receiptWriteFailed": "the receipt could not be written, so nothing was saved",
           "writeFailed": "the write failed",
-          "generic": "the reason was not recognised"
+          "generic": "the reason was not recognized"
         }
       }
     },
@@ -8246,15 +8246,15 @@
     "selectionRange": "{min}–{max} answers",
     "selectionSettings": "Settings",
     "limitsTitle": "Answer limits",
-    "limitsCopy": "How many answers a member may pick for “{question}” at signup. The maximum can never exceed {ceiling}: installed iOS builds refuse the whole catalogue above that.",
+    "limitsCopy": "How many answers a member may pick for “{question}” at signup. The maximum can never exceed {ceiling}: installed iOS builds refuse the whole catalog above that.",
     "limitsMax": "At most this many answers",
     "limitsMaxHint": "A whole number from 1 to {ceiling}.",
     "limitsMin": "At least this many answers",
     "limitsMinHint": "A whole number from 0 up to the maximum. 0 leaves the question optional at signup.",
     "limitsReason": "Audit reason",
     "limitsReasonHint": "{count} of {max} characters. Recorded with the change in the audit trail.",
-    "limitsRevisionLoading": "Reading the current answer catalogue…",
-    "limitsRevisionError": "The current answer catalogue could not be read, so there is no revision to save against. Close this dialog and try again.",
+    "limitsRevisionLoading": "Reading the current answer catalog…",
+    "limitsRevisionError": "The current answer catalog could not be read, so there is no revision to save against. Close this dialog and try again.",
     "limitsSaved": "Answer limits saved.",
     "limitsReplayed": "Core had already applied this exact request. Nothing was written twice.",
     "limitsConflict": "Another administrator saved first. The current server values were adopted; apply your change again.",
@@ -8271,16 +8271,16 @@
     "limitsReceiptReplayed": "Replayed",
     "limitsReceiptRequestId": "Request ID",
     "limitsReceiptLimits": "Stored limits",
-    "limitsReceiptRevision": "Catalogue revision",
+    "limitsReceiptRevision": "Catalog revision",
     "pagesTitle": "Signup pages",
-    "pagesCopy": "Arrange up to five bilingual pages and place each eligible catalogue question once.",
+    "pagesCopy": "Arrange up to five bilingual pages and place each eligible catalog question once.",
     "pageCount": "{used} of {max} pages",
     "addPage": "Add page",
     "validationErrors": "Signup page validation errors",
     "droppedTitle": "Missing placements removed",
-    "droppedNotice": "Core removed {count} placement(s) whose catalogue field no longer exists: {keys}.",
+    "droppedNotice": "Core removed {count} placement(s) whose catalog field no longer exists: {keys}.",
     "emptyTitle": "No signup pages yet",
-    "emptyCopy": "This is an intentional empty signup ladder. Create the first optional page when you are ready to add catalogue questions.",
+    "emptyCopy": "This is an intentional empty signup ladder. Create the first optional page when you are ready to add catalog questions.",
     "firstPage": "Create first page",
     "pageFallback": "Page {number}",
     "pagePosition": "Page {number}",
@@ -8298,7 +8298,7 @@
     "requiredToggle": "Answer required on this page",
     "moveItemUp": "Move {name} up",
     "moveItemDown": "Move {name} down",
-    "removeItem": "Return to catalogue",
+    "removeItem": "Return to catalog",
     "editAnswers": "Edit answers in Profile fields",
     "pageEmpty": "Drag a question here or use an Add here button below.",
     "paletteTitle": "Eligible question palette",
@@ -8317,7 +8317,7 @@
     "invalidResponse": "Core returned an invalid signup page response. Nothing was treated as saved.",
     "issuePageLimit": "The signup ladder allows at most five pages.",
     "issueItemLimit": "A signup page must contain between one and eight questions.",
-    "issueUnknownField": "The field “{field}” is no longer present in the eligible catalogue.",
+    "issueUnknownField": "The field “{field}” is no longer present in the eligible catalog.",
     "issueFieldNotSelectable": "The field “{field}” is not a select-type question and cannot be placed here.",
     "issueFieldArchived": "The field “{field}” is archived and cannot be placed on a signup page.",
     "issueDuplicateField": "The field “{field}” appears on more than one signup page.",
@@ -8472,7 +8472,7 @@
     "sourceConflict": "This built-in definition changed in another session. Your draft remains open.",
     "sourceSaveError": "The built-in presentation source could not be saved.",
     "sourceIconUnmanaged": "Core refused an icon that was not uploaded through this console. Upload the file here and save again.",
-    "sourceDefinitionInvalid": "Core refused this definition: a label or a value key is not one it recognises.",
+    "sourceDefinitionInvalid": "Core refused this definition: a label or a value key is not one it recognizes.",
     "sourceSaved": "Built-in presentation source saved.",
     "previewTitle": "Semantic profile preview",
     "previewCopy": "Preview the layout roles with the client-owned male, female and neutral accent semantics. Colors are not stored in Core.",
@@ -8618,7 +8618,7 @@
     "moderationState": "Moderation state",
     "moderationStateHint": "Approving, rejecting and merging happen on the Into-tag moderation page, not here.",
     "moderationLockedHint": "A rejected or merged tag is locked. It can never be activated again from this editor.",
-    "moderationLocked": "Core refused the save: a rejected or merged tag cannot be activated or re-stated from the catalogue editor.",
+    "moderationLocked": "Core refused the save: a rejected or merged tag cannot be activated or re-stated from the catalog editor.",
     "moderationStates": {
       "approved": "Approved",
       "pending": "Pending",
@@ -8726,17 +8726,17 @@
       "title": "Event icons",
       "glyphHelp": "Newer apps show a built-in icon when one exists. Older apps and keys without a built-in icon show the emoji. An uploaded picture takes precedence and appears on a white plate.",
       "copy": "A member event type can offer several icons. Disabling an icon hides it from new choices. Published events keep their icon.",
-      "loading": "Loading the icon catalogue…",
-      "loadError": "The event icon catalogue could not be loaded. Use Refresh to try again; if it keeps failing, Core may not serve the icon catalogue yet.",
+      "loading": "Loading the icon catalog…",
+      "loadError": "The event icon catalog could not be loaded. Use Refresh to try again; if it keeps failing, Core may not serve the icon catalog yet.",
       "filterLabel": "Filter by event type",
       "filterAll": "All types",
       "types": {
-        "sport": "Sport",
+        "sport": "Sports",
         "travel": "Travel",
         "hangout": "Hangout"
       },
       "add": "New icon",
-      "catalogLabel": "Icon catalogue. Choose the icon to edit.",
+      "catalogLabel": "Icon catalog. Choose the icon to edit.",
       "emptyFilter": "There is no icon of this type yet.",
       "untitled": "Unnamed icon",
       "tileDefault": "Default",
@@ -8790,10 +8790,10 @@
       "reloadFromServer": "Reload from server",
       "saved": "Event icons saved.",
       "refused": "The change was not saved: {error}",
-      "refusedStale": "The change was not saved: someone else changed the catalogue in the meantime. Use Refresh to load the current catalogue, then repeat your change.",
+      "refusedStale": "The change was not saved: someone else changed the catalog in the meantime. Use Refresh to load the current catalog, then repeat your change.",
       "unknown": "The result of the save is unknown, and the fields are locked until it is settled. Your exact request is retained: “Confirm / retry save” sends it again without duplicating the change. The other way out is “Reload from server”: it shows what is actually stored and drops the retained request and your local edits.",
-      "discard": "Discard the unsaved icon changes and reload the current catalogue?",
-      "discardPending": "Reload the catalogue from the server? The retained save request and your local edits are dropped; whatever the server stored stays.",
+      "discard": "Discard the unsaved icon changes and reload the current catalog?",
+      "discardPending": "Reload the catalog from the server? The retained save request and your local edits are dropped; whatever the server stored stays.",
       "blockReadOnly": "You do not have permission to change the event icons.",
       "blockClean": "There are no unsaved changes.",
       "blockProblems": "Fix the marked fields before saving.",
@@ -8826,8 +8826,8 @@
     "externalPins": {
       "title": "Third-party event pins",
       "copy": "Each third-party event gets one of eleven pin types from its category. To change one event’s type, edit its category on the event.",
-      "loading": "Loading the pin catalogue…",
-      "loadError": "The third-party pin catalogue could not be loaded. Use Refresh to try again; if it keeps failing, Core may not serve this catalogue yet.",
+      "loading": "Loading the pin catalog…",
+      "loadError": "The third-party pin catalog could not be loaded. Use Refresh to try again; if it keeps failing, Core may not serve this catalog yet.",
       "catalogLabel": "Third-party event types. Choose the type to edit.",
       "untitled": "Unnamed type",
 
@@ -8848,7 +8848,7 @@
       "compareMember": "Member's event",
       "compareExternal": "Third-party event",
       "saved": "Third-party event pins saved.",
-      "discard": "Discard the unsaved pin changes and reload the current catalogue?",
+      "discard": "Discard the unsaved pin changes and reload the current catalog?",
       "blockReadOnly": "You do not have permission to change the third-party event pins.",
       "problemsElsewhere": "Other types to fix:"
     },
@@ -9099,7 +9099,7 @@
       "unitsHint": "Changing the display unit preserves the stored value until you edit the number.",
       "scopeValues": {
         "city": "City bounds",
-        "radius": "Centre and radius"
+        "radius": "Center and radius"
       },
       "modeValues": {
         "auto": "Automatic",
@@ -9107,7 +9107,7 @@
         "off": "Off"
       },
       "sourceTypes": {
-        "official": "Official organiser, venue or city",
+        "official": "Official organizer, venue or city",
         "aggregator": "Ticketing or event listing site"
       },
       "fields": {
@@ -9161,7 +9161,7 @@
       "noCity": "No city association",
       "unavailableCity": "City unavailable ({id})",
       "editedRowUnavailable": "The row being edited is unavailable. Refresh before changing it.",
-      "mapHint": "Choose a city from search. Core resolves its place identity and bounds; the map shows the resulting centre and radius.",
+      "mapHint": "Choose a city from search. Core resolves its place identity and bounds; the map shows the resulting center and radius.",
       "aggregatorHint": "Aggregators provide facts only: their own summaries and images are not imported. Their events follow the city's or the global automatic publication setting, like those of official sources.",
       "test": "Test",
       "runNow": "Check now",
@@ -9424,11 +9424,11 @@
         },
         "scope": {
           "purpose": "Area in which members and upcoming events are counted.",
-          "effect": "Use city bounds or a radius around Core's resolved city centre.",
+          "effect": "Use city bounds or a radius around Core's resolved city center.",
           "cost": "A larger area may find more events and require more processing."
         },
         "radius_km": {
-          "purpose": "Distance from the resolved city centre.",
+          "purpose": "Distance from the resolved city center.",
           "effect": "US and GB cities initially display miles; other cities display kilometres. Core stores kilometres.",
           "cost": "Changing units alone has no cost and does not change the stored radius."
         },
@@ -9474,7 +9474,7 @@
         },
         "type": {
           "purpose": "Official pages or ticketing/listing aggregators.",
-          "effect": "Official sources can supply a new own-words summary. Aggregators supply facts only; Core can follow an organiser link.",
+          "effect": "Official sources can supply a new own-words summary. Aggregators supply facts only; Core can follow an organizer link.",
           "cost": "Official event-page extraction may cost more than facts-only processing."
         },
         "max_events": {
@@ -9655,7 +9655,7 @@
         "reject": "Reject",
         "correctionNotPending": "The correction in the link is no longer pending, or it does not belong to this event. The editor shows the stored facts.",
         "approveTitle": "Approving a member's correction",
-        "approveCopy": "The editor below is prefilled with the proposed values. Check them against the source, complete what the form could not take over, tick the four checks, then save: the save approves this correction. Nothing the member wrote is shown to others before that.",
+        "approveCopy": "The editor below is prefilled with the proposed values. Check them against the source, complete what the form could not take over, check off the four checks, then save: the save approves this correction. Nothing the member wrote is shown to others before that.",
         "venueHint": "Proposed place: “{venue}”. Find it with the place search and check the pin; free text is not copied into the venue fields.",
         "statusCanceledHint": "The member says the event is canceled. If the organizer confirms it, use “Approve: record the cancellation”: it cancels the event, notifies the members going or interested, and approves this correction in one step.",
         "statusPostponedHint": "The member says the event is postponed. If the source gives the new date, enter it and save (that approves the correction); otherwise use “Approve: post an official update” to tell the members in the event's conversation.",
@@ -9918,7 +9918,7 @@
         "endLocal": "Local end (optional)",
         "endOffset": "End UTC offset (±HH:MM)",
         "allDay": "All-day event (the explicit times still apply)",
-        "endHint": "With no end, Core estimates 3 hours for concerts/theatre, 5 for club nights, 10 for festivals and 2 for other categories. The maximum duration is 14 days for festivals and 24 hours otherwise.",
+        "endHint": "With no end, Core estimates 3 hours for concerts/theater, 5 for club nights, 10 for festivals and 2 for other categories. The maximum duration is 14 days for festivals and 24 hours otherwise.",
         "venueTitle": "Public venue",
         "venueName": "Venue name",
         "venueAddress": "Public street address",
@@ -9956,7 +9956,7 @@
         },
         "categories": {
           "sport_match": "Sports match", "sport_participation": "Sports activity", "concert": "Concert",
-          "club_night": "Club night", "festival": "Festival", "theatre": "Theatre", "cinema": "Cinema",
+          "club_night": "Club night", "festival": "Festival", "theatre": "Theater", "cinema": "Movie",
           "exhibition": "Exhibition", "talk": "Talk", "workshop": "Workshop", "market": "Market",
           "food_drink": "Food and drink", "community": "Community", "outdoor": "Outdoors", "other": "Other event"
         }
@@ -10025,7 +10025,7 @@
         "rejected": "Rejected",
         "removed": "Removed",
         "appealed": "Appealed",
-        "sport": "Sport",
+        "sport": "Sports",
         "date": "Activity",
         "travel": "Travel",
         "hangout": "Hangout",
@@ -10176,8 +10176,8 @@
       "reasonPlaceholder": "Explain why this change is required.",
       "reasonRequired": "Enter a meaningful admin reason.",
       "audienceInvalid": "Audience must be a valid JSON object.",
-      "typeUnavailable": "This activity type cannot be assigned. Refresh the catalogue before trying again.",
-      "typeCatalogUnavailable": "The type catalogue is unavailable. The current type will be kept.",
+      "typeUnavailable": "This activity type cannot be assigned. Refresh the catalog before trying again.",
+      "typeCatalogUnavailable": "The type catalog is unavailable. The current type will be kept.",
       "saved": "Activity changes were saved.",
       "exactLocation": "Exact private location",
       "exactLocationCopy": "Sensitive access requires a linked safety case and creates a dedicated audit entry.",
@@ -10960,7 +10960,7 @@
       "retiredNameEn": "Activity",
       "retiredNameHu": "Program",
       "retiredTypeCopy": "The legacy type is no longer offered for new assignments. Existing activities remain readable and may keep their current type.",
-      "retirementPending": "The stored catalogue still marks this type active. Save to persist its retirement in Core.",
+      "retirementPending": "The stored catalog still marks this type active. Save to persist its retirement in Core.",
       "nameEn": "Name · English",
       "nameHu": "Name · Hungarian",
       "order": "Order",
@@ -11233,7 +11233,7 @@
         "noPrefill": "Core offers no editor prefill for this event.",
         "holdFirst": "Take the intake to publish from it.",
         "cannotPublish": "Publishing is not available to you here: it needs the event management capability and the draft switch to be on.",
-        "notice": "The form is prefilled with the AI's draft. Correct every field against the source, tick the four confirmations yourself and give an audit reason. Publishing makes the event visible to members at once.",
+        "notice": "The form is prefilled with the AI's draft. Correct every field against the source, check off the four confirmations yourself and give an audit reason. Publishing makes the event visible to members at once.",
         "formNotice": "Prefilled by AI from the submitted source. Nothing here has been confirmed by a person yet; an empty field is one Core could not determine.",
         "gaps": "Core could not fill these in; you have to: {fields}.",
         "complete": "This is the last event I publish from this intake (the other {remaining} will not be published).",
@@ -11488,7 +11488,7 @@
         "venue-search-unavailable": "The place search did not answer, so the venue could not be resolved. Enter it by hand in the editor.",
         "duplicate-source": "The same address was already submitted; no AI was spent on it again.",
         "duplicate-event": "Core found the same event among the published events or the open intakes.",
-        "start-passed": "The event started before anyone decided: an undecided intake expired, and a partly published programme was closed with what had been published.",
+        "start-passed": "The event started before anyone decided: an undecided intake expired, and a partly published program was closed with what had been published.",
         "storage-unavailable": "Core's private storage for flyers is not available.",
         "attempts-exhausted": "The same step failed six times in a row, so Core gave up.",
         "account-erased": "The member who submitted this erased their account.",
@@ -11560,7 +11560,7 @@
         "fallback_provider": "The backup AI provider answered, not the first one.",
         "year_inferred": "The source gives no year; it was assumed.",
         "start_at_midnight": "The start is at midnight.",
-        "start_is_doors_time": "The start time may be the doors-open time, not the start of the programme.",
+        "start_is_doors_time": "The start time may be the doors-open time, not the start of the program.",
         "end_estimated": "The end is not stated; it would be estimated from the category.",
         "date_ambiguous": "The date can be read in more than one way.",
         "multiple_dates": "The source names several dates.",
@@ -11741,7 +11741,7 @@
         "dates-admin-unavailable": "Core could not process the request. Try again later.",
         "dates-external-publishing-disabled": "Publishing external events is switched off by the release switch. Only the release lead turns it on.",
         "dates-external-duplicate": "The same event is already published: the same source and day, or the same title, venue and day.",
-        "dates-external-confirmation-required": "All four confirmations have to be ticked.",
+        "dates-external-confirmation-required": "All four confirmations have to be checked.",
         "dates-external-source-required": "A source link is required.",
         "dates-external-input-invalid": "Core did not accept the event sheet as it was sent.",
         "dates-external-start-invalid": "The start is in the past or further ahead than events may be entered.",
@@ -12136,8 +12136,8 @@
     }
   },
   "helpCms": {
-    "eyebrow": "Help centre",
-    "title": "Help centre CMS",
+    "eyebrow": "Help center",
+    "title": "Help center CMS",
     "subtitle": "Categories and block-tree articles. Both languages live on one article and publish together.",
     "categories": "Categories",
     "categoriesCopy": "Categories order the help home; inactive ones disappear from members.",
@@ -12267,12 +12267,12 @@
   "profileVerification": {
     "configuration": {
       "title": "Profile selfie verification",
-      "subtitle": "Edit the bilingual mobile flow of both selfie methods (the video selfie and the gesture photo selfie): status cards, video prompts, the gesture catalogue, the photo wording and the separate Light/Dark icon colours. This document is versioned independently from generic runtime settings.",
+      "subtitle": "Edit the bilingual mobile flow of both selfie methods (the video selfie and the gesture photo selfie): status cards, video prompts, the gesture catalog, the photo wording and the separate Light/Dark icon colors. This document is versioned independently from generic runtime settings.",
       "revision": "Revision {revision}",
       "updatedAt": "Last updated",
       "updatedBy": "Updated by",
       "reset": "Reset draft",
-      "invalid": "Complete every English and Hungarian field, use valid HTTPS links, and enter icon colours as #RRGGBB.",
+      "invalid": "Complete every English and Hungarian field, use valid HTTPS links, and enter icon colors as #RRGGBB.",
       "conflict": "Another administrator changed this configuration. The authoritative version has been loaded; review it before editing again.",
       "saveError": "Profile verification configuration could not be saved ({error}).",
       "invalidResponse": "Core accepted the save but returned an unreadable configuration. Reload before making another change.",
@@ -12281,9 +12281,9 @@
       "unsaved": "This profile verification draft has unsaved changes.",
       "account": {
         "title": "Account status card",
-        "copy": "These four projections drive the Account row. Titles, subtitles and colours are served to iOS; the icon asset remains app-owned.",
-        "colorPreview": "Light and Dark icon colour preview",
-        "publicBadgeHint": "The public verified seal uses the verified Light/Dark colour pair. Pending and denied details are never public."
+        "copy": "These four projections drive the Account row. Titles, subtitles and colors are served to iOS; the icon asset remains app-owned.",
+        "colorPreview": "Light and Dark icon color preview",
+        "publicBadgeHint": "The public verified seal uses the verified Light/Dark color pair. Pending and denied details are never public."
       },
       "statusLabels": {
         "not_started": "Not started",
@@ -12307,8 +12307,8 @@
         "actionHu": "Button — Hungarian",
         "labelEn": "Instruction — English",
         "labelHu": "Instruction — Hungarian",
-        "lightColor": "Light mode icon colour",
-        "darkColor": "Dark mode icon colour"
+        "lightColor": "Light mode icon color",
+        "darkColor": "Dark mode icon color"
       },
       "intro": {
         "title": "Introduction screen",
@@ -12371,7 +12371,7 @@
       "readOnly": "Read-only: your role can view this configuration but cannot change it.",
       "invalidFields": "{count, plural, one {# field needs} other {# fields need}} fixing before saving. They are highlighted below.",
       "coreInvalid": "Core refused the configuration (profile-verification-config-invalid) without naming a field, and every field passes the console's own checks. The most likely cause is a gesture example image that was not uploaded from this console: replace it with a fresh upload and save again.",
-      "gesturesInsufficient": "Not saved: the gesture photo selfie is live (globally or in a storefront), so the catalogue must keep at least {count} gestures, one for each photo. Add gestures or lower the photo count, then save again.",
+      "gesturesInsufficient": "Not saved: the gesture photo selfie is live (globally or in a storefront), so the catalog must keep at least {count} gestures, one for each photo. Add gestures or lower the photo count, then save again.",
       "writeRequired": "Your role cannot change this configuration.",
       "problems": {
         "required": "Required.",
@@ -12387,21 +12387,21 @@
       "photoGlobalExcept": "The gesture photo selfie is the global mandatory method; other overrides: {storefronts}.",
       "photoUnavailable": "New gesture photo selfies cannot start right now: {reason}.",
       "photo": {
-        "title": "Gesture photo selfie: gesture catalogue",
-        "copy": "Where the gesture photo selfie is the mandatory method, a member takes one photo per gesture, copying its example image. Each member gets a random set of different gestures from this catalogue, and a moderator approves or rejects the whole set. The method itself is chosen only on Verification settings → Scopes.",
-        "coverageLive": "The gesture photo selfie is live in at least one scope, so this catalogue is in use right now.",
+        "title": "Gesture photo selfie: gesture catalog",
+        "copy": "Where the gesture photo selfie is the mandatory method, a member takes one photo per gesture, copying its example image. Each member gets a random set of different gestures from this catalog, and a moderator approves or rejects the whole set. The method itself is chosen only on Verification settings → Scopes.",
+        "coverageLive": "The gesture photo selfie is live in at least one scope, so this catalog is in use right now.",
         "coverageDraft": "The method draft assigns the gesture photo selfie, but it is not published yet.",
         "coverageNone": "No scope uses the gesture photo selfie yet. Members see no change until an administrator assigns it on Verification settings → Scopes.",
         "coverageUnknown": "Where the gesture photo selfie is used could not be loaded. Core still checks every save.",
-        "sufficient": "{size} gestures in the catalogue, {count} per member: enough for a set.",
-        "insufficientTitle": "{size} gestures in the catalogue, {count} per member: {missing} more needed.",
-        "insufficientLive": "The method is live, so Core refuses a save that keeps the catalogue this small.",
-        "insufficientDormant": "The gesture photo selfie cannot be published to any scope until the catalogue has enough gestures.",
+        "sufficient": "{size} gestures in the catalog, {count} per member: enough for a set.",
+        "insufficientTitle": "{size} gestures in the catalog, {count} per member: {missing} more needed.",
+        "insufficientLive": "The method is live, so Core refuses a save that keeps the catalog this small.",
+        "insufficientDormant": "The gesture photo selfie cannot be published to any scope until the catalog has enough gestures.",
         "count": "Photos per member",
-        "countHint": "How many gestures one member photographs: {min} to {max}. The catalogue needs at least this many gestures.",
+        "countHint": "How many gestures one member photographs: {min} to {max}. The catalog needs at least this many gestures.",
         "gestures": "Gestures ({size})",
         "gesturesHint": "Each gesture needs an English and Hungarian title and instruction, plus a male and a female example image. The app leads with the example that matches the member's gender; the review never depends on it.",
-        "empty": "The catalogue is empty. Add the first gesture below.",
+        "empty": "The catalog is empty. Add the first gesture below.",
         "gesture": "Gesture {index}",
         "instructionEn": "Instruction — English",
         "instructionHu": "Instruction — Hungarian",
@@ -12410,11 +12410,11 @@
         "exampleHint": "JPEG, PNG or WebP. Shown publicly in the app as the pose to copy.",
         "addGesture": "Add gesture",
         "removeGesture": "Remove gesture",
-        "catalogueFull": "The catalogue is full ({max} gestures)."
+        "catalogueFull": "The catalog is full ({max} gestures)."
       },
       "photoFlow": {
         "title": "Gesture photo selfie: member wording",
-        "copy": "These sentences replace the matching video wording for a member whose method is the gesture photo selfie. Everything else in the flow (cards, colours, consent link) is shared with the video selfie.",
+        "copy": "These sentences replace the matching video wording for a member whose method is the gesture photo selfie. Everything else in the flow (cards, colors, consent link) is shared with the video selfie.",
         "english": "English",
         "hungarian": "Hungarian",
         "fields": {
@@ -12662,7 +12662,7 @@
   "footprints": {
     "eyebrow": "Engagement",
     "title": "Footprints",
-    "subtitle": "Badge coins members leave on each other's profiles: limits, the catalogue with its two-sided audiences, and the report queue.",
+    "subtitle": "Badge coins members leave on each other's profiles: limits, the catalog with its two-sided audiences, and the report queue.",
     "loadError": "Could not load the footprints workspace.",
     "saveError": "Could not save. Reload and try again.",
     "saveErrorCode": "Could not save ({code}). Your settings and uploaded image are still here.",
@@ -12775,7 +12775,7 @@
     "globalHint": "Everyone. Switch to Custom to narrow it by gender or user group.",
     "featureSwitchesPointer": {
       "title": "Feature availability",
-      "copy": "The global Hey, Footprint-badge and photo-like switches live together in Configuration. Visitors is always available; badge limits and catalogue settings on this page keep their own document and revision.",
+      "copy": "The global Hey, Footprint-badge and photo-like switches live together in Configuration. Visitors is always available; badge limits and catalog settings on this page keep their own document and revision.",
       "action": "Open feature switches"
     },
     "limitRollout": {
@@ -13646,7 +13646,7 @@
       "failed": "Failed",
       "bounced": "Bounced",
       "complained": "Spam complaint",
-      "superseded": "Cancelled",
+      "superseded": "Canceled",
       "unknown": "Awaiting delivery update",
       "not_retained": "Delivery record expired",
       "not_queued": "Not queued"

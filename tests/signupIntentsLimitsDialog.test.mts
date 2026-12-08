@@ -98,7 +98,7 @@ test("the dialog opens on the stored pair and cannot save before it has a revisi
   // `list_signup_options` serves no revision, so the catalogue read happens on
   // mount and nothing may be posted until it lands: every control is disabled
   // and the operator is told what is happening.
-  assert.match(en, /Reading the current answer catalogue…/u);
+  assert.match(en, /Reading the current answer catalog…/u);
   assert.match(render("hu"), /Az aktuális válaszkatalógus betöltése…/u);
   assert.equal([...en.matchAll(/ disabled=""/gu)].length, 4, "three fields and the save button");
   assert.match(en, /<button class="button button-primary" type="button" disabled=""/u);

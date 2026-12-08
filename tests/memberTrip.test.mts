@@ -89,7 +89,7 @@ test("the member page renders the stored Trip panel with populated and empty EN/
     }
     const hidden = await render({ ...trip, show_to_locals: false, status: "cancelled", intents: [] }, locale);
     assert.match(hidden, locale === "hu" ? /Helyieknek látható<\/dt><dd>nem/u : /Visible to locals<\/dt><dd>no/u);
-    assert.match(hidden, locale === "hu" ? /<dd>Lemondva<\/dd>/u : /<dd>Cancelled<\/dd>/u);
+    assert.match(hidden, locale === "hu" ? /<dd>Lemondva<\/dd>/u : /<dd>Canceled<\/dd>/u);
     assert.match(hidden, /Vienna, Austria/u);
     assert.doesNotMatch(hidden, /class="tag"/u);
   }

@@ -57,7 +57,7 @@ test("HU copy distinguishes availability BE from the independent default-KI publ
 test("the full EN/HU category vocabulary matches canonical member-app copy", () => {
   // Lead 18:09 ruling; member-app table read from committed UI 969a8687.
   const expected = {
-    en: ["Sports match", "Sports activity", "Concert", "Club night", "Festival", "Theatre", "Cinema", "Exhibition", "Talk", "Workshop", "Market", "Food and drink", "Community", "Outdoors", "Other event"],
+    en: ["Sports match", "Sports activity", "Concert", "Club night", "Festival", "Theater", "Movie", "Exhibition", "Talk", "Workshop", "Market", "Food and drink", "Community", "Outdoors", "Other event"],
     hu: ["Sportmérkőzés", "Sportprogram", "Koncert", "Klubest", "Fesztivál", "Színház", "Mozi", "Kiállítás", "Előadás", "Műhelyfoglalkozás", "Piac", "Étel és ital", "Közösségi program", "Szabadtéri program", "Egyéb esemény"],
   };
   const keys = ["sport_match", "sport_participation", "concert", "club_night", "festival", "theatre", "cinema", "exhibition", "talk", "workshop", "market", "food_drink", "community", "outdoor", "other"];
