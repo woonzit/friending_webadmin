@@ -44,7 +44,6 @@ export function travelGateCommand(body: unknown): TravelGateCommand | null {
 }
 
 export function normalizeDatesTravelGateProxyBody(action: string, body: Fields): Fields | null | undefined {
-  if (action === "dates_configuration") return {};
   if (action === "dates_configuration_save" && body.key === TRAVEL_GATE_KEY) return travelGateCommand(body);
   return undefined;
 }

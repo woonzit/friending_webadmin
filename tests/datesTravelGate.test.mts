@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import DatesTravelGateCard from "../components/DatesTravelGateCard.tsx";
-import { TRAVEL_GATE_KEY, readTravelGate, projectTravelGate, travelGateCommand, travelGateReceipt } from "../lib/datesTravelGate.ts";
+import { TRAVEL_GATE_KEY, normalizeDatesTravelGateProxyBody, readTravelGate, projectTravelGate, travelGateCommand, travelGateReceipt } from "../lib/datesTravelGate.ts";
 import { projectDatesAdminResponse } from "../lib/datesAdminProjection.ts";
 
 const row = { key: TRAVEL_GATE_KEY, type: "boolean", value: false, effective_value: false, effective_scope: "global", effective_by_storefront: null,
@@ -37,6 +37,7 @@ test("bridge returns only typed travel fields and drops all opaque values on an 
 });
 
 test("a save requires a closed command and a receipt for its boolean and revision", () => {
+  assert.equal(normalizeDatesTravelGateProxyBody("dates_configuration", { future_selector: 1 }), undefined);
   assert.deepEqual(travelGateCommand(command), command);
   for (const invalid of [{ ...command, value: "false" }, { ...command, expected_revision: -1 }, { ...command, expected_revision: "0" },
     { ...command, reason: "  " }, { ...command, reason: "a".repeat(1001) }, { ...command, extra: 1 }, { ...command, idempotency_key: "tiny" }]) {
