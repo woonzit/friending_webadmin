@@ -31,7 +31,7 @@ export default function NewsroomFrame({locale, title}: {locale: string; title: s
     return () => { abort.abort(); window.removeEventListener("message", receive); };
   }, []);
   return ready ? <iframe ref={frame} title={title} src={studioURL + "?lang=" + (locale === "hu" ? "hu" : "en")}
-    sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
+    sandbox="allow-scripts allow-same-origin" allow="microphone https://friending.com" referrerPolicy="no-referrer"
     style={{width:"100%",height:"calc(100dvh - 5rem)",minHeight:"440px",border:0,borderRadius:"12px"}} /> : null;
 }
 

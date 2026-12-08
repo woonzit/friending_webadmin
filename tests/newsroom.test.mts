@@ -25,3 +25,11 @@ test("the newsroom POST passes the same protected browser boundary as the admin 
   assert.deepEqual(JSON.parse(String(init.body)),command);
   headers.set("origin","https://other.invalid"); assert.equal(isTrustedAdminRequest(headers),false);
 });
+
+test("only the newsroom delegates its microphone to the editorial frame", async () => {
+  const {default:config} = await import("../next.config.mjs");
+  const entries = await config.headers();
+  const delegated = entries.filter((entry: {headers: Array<{key:string,value:string}>}) =>
+    entry.headers.some(h=>h.key === "Permissions-Policy" && h.value.includes('microphone=(self "https://friending.com")')));
+  assert.deepEqual(delegated.map((entry:{source:string})=>entry.source),["/newsroom"]);
+});

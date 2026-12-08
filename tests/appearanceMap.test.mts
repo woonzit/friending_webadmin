@@ -80,8 +80,9 @@ test("the global console headers are unchanged: strict CSP, no-referrer, never f
 
 test("only the map document carries Google's Maps allow-list, a same-origin frame ancestor and an origin referrer", async () => {
   const entries = await headerEntries();
-  assert.equal(entries.length, 2, "exactly one route-scoped entry exists");
-  const frame = entries[1];
+  const cspOverrides = entries.filter(entry => entry.source !== "/(.*)" && entry.headers.some(header => header.key === "Content-Security-Policy"));
+  assert.equal(cspOverrides.length, 1, "only the map route overrides the console CSP");
+  const frame = cspOverrides[0];
   assert.ok(frame);
   assert.equal(frame.source, APPEARANCE_MAP_FRAME_PATH);
   assert.equal(frame.source, "/appearance-map", "an exact path, not a pattern: no other route inherits the wider policy");

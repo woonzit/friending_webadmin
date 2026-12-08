@@ -73,6 +73,10 @@ const nextConfig = {
         ],
       },
       {
+        source: "/newsroom",
+        headers: [{ key: "Permissions-Policy", value: 'camera=(), geolocation=(), microphone=(self "https://friending.com"), payment=(), usb=()' }],
+      },
+      {
         // Later entries win for a repeated header key, so this narrows exactly
         // four headers for the map document and inherits the rest from above.
         source: appearanceMapFramePath,
