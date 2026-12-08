@@ -274,7 +274,7 @@ export const ADMIN_HELP_PAGES = [
   {
     key: "datesConfiguration",
     route: "/dates/configuration",
-    sections: ["runtimeSettings", "activityTypes", "suggestionLeaderboard", "externalPins", "reportReasons"],
+    sections: ["runtimeSettings", "activityTypes", "suggestionLeaderboard", "eventIcons", "externalPins", "reportReasons"],
     matches: exact("/dates/configuration"),
   },
   {

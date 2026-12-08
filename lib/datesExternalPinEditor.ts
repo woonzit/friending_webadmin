@@ -1,7 +1,7 @@
 import { EVENT_ICON_REASON_MIN } from "./datesEventIcons";
 import { pinRowProblems, type EventIconField, type EventIconProblemCode } from "./datesEventIconEditor";
 import {
-  externalPinSaveOutcome, serializeExternalPins, validExternalPinDefaultColor,
+  externalPinSaveOutcome, serializeExternalPins,
   type DatesExternalPin, type DatesExternalPinCatalog, type DatesExternalPinFields,
 } from "./datesExternalPins";
 
@@ -21,8 +21,8 @@ import {
  * - nothing is sent while a field Core would refuse is invalid.
  *
  * What differs is the catalogue: the eleven types are fixed, so there is
- * nothing to add, remove, disable or make a default; and the catalogue has one
- * field of its own, the colour of every pin without a colour of its own.
+ * nothing to add, remove, disable or make a default. The stored legacy
+ * catalogue color is carried through saves unchanged.
  */
 
 type ExternalPinProblem = { key: string; field: EventIconField; code: EventIconProblemCode };
@@ -35,7 +35,7 @@ export type ExternalPinCommand = { pins: string; default_marker_background_color
 type ExternalPinOutcome = { kind: "saved" } | { kind: "refused"; error: string } | { kind: "unknown" };
 export type ExternalPinEditorState = {
   pins: DatesExternalPin[];
-  /** The catalogue's default colour as it is edited: always a colour (a half-typed one stays in the field). */
+  /** The legacy catalogue color from the last read or receipt. Every save carries it unchanged. */
   defaultColor: string;
   /** `null`: no catalogue was ever read; there is nothing to show or save. */
   revision: number | null;
@@ -62,7 +62,6 @@ export type ExternalPinEditorAction =
   | { type: "loaded"; catalog: DatesExternalPinCatalog | null; force: boolean }
   | { type: "selected"; key: string }
   | { type: "edited"; key: string; patch: Partial<Omit<DatesExternalPinFields, "key">> }
-  | { type: "defaultColor"; value: string }
   | { type: "reason"; value: string }
   | { type: "saveStarted"; command: ExternalPinCommand }
   | { type: "saveAnswered"; response: unknown };
@@ -101,10 +100,6 @@ export function externalPinEditorReducer(state: ExternalPinEditorState, action: 
       const next = { ...target, emoji, image_url, marker_background_color, name_en, name_hu, order };
       return { ...state, outcome: afterEdit(state.outcome), pins: state.pins.map(pin => pin.key === action.key ? next : pin) };
     }
-    case "defaultColor":
-      // The default is never absent: only a whole colour replaces it.
-      if (state.pending !== null || state.revision === null || !validExternalPinDefaultColor(action.value)) return state;
-      return { ...state, outcome: afterEdit(state.outcome), defaultColor: action.value };
     case "saveStarted":
       return { ...state, busy: true, outcome: null, attempts: state.pending === action.command ? state.attempts + 1 : 1, pending: action.command };
     case "saveAnswered": {

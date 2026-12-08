@@ -269,7 +269,7 @@ export default function DatesEventIconsConfiguration({ canManage, onHoldChange }
   return (
     <section className="panel dates-section dates-event-icons">
       <div className="panel-header">
-        <div><h2>{t("title")}</h2><p>{t("copy")}</p></div>
+        <div><h2>{t("title")}</h2><p>{t("copy")}</p><p>{t("glyphHelp")}</p></div>
         <button type="button" className="button button-secondary" disabled={state.busy} onClick={reload}>{common("refresh")}</button>
       </div>
       {state.loadFailed && <p className="alert alert-error dates-event-icons-notice" role="alert">{t("loadError")}</p>}

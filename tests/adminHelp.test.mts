@@ -166,7 +166,8 @@ test("every inventoried functional section has detailed English and Hungarian he
   // The Email delivery page (Freelove port) adds its filters, summary and list (294).
   // The research follow-ups page adds its filters, its rows and the Done / Dismiss / Reopen states (297).
   // D-153 (T-937) adds FriendingGO: Preorders 5, Email 6, Sent 2 (310).
-  assert.equal(totalSections, 322, "review the functional-section census when the UI changes");
+  // D-162 adds the member pin editor to the AreYouIn configuration guide.
+  assert.equal(totalSections, 323, "review the functional-section census when the UI changes");
   assert.deepEqual(
     ADMIN_HELP_PAGES.find((page) => page.route === "/signup-options")?.sections,
     [

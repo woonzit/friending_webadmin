@@ -20,8 +20,6 @@ import {
  */
 export const EXTERNAL_PIN_KEYS = ["sport", "music", "party", "festival", "arts", "learning", "market", "food", "community", "outdoor", "other"] as const;
 type DatesExternalPinKey = (typeof EXTERNAL_PIN_KEYS)[number];
-/** Core's code default of the catalogue colour (`DatesExternalPins::DEFAULT_MARKER_COLOR`): what "reset" puts back. */
-export const DEFAULT_EXTERNAL_PIN_COLOR = "#6D5BD0";
 
 /** The fields an administrator edits; a save carries exactly these seven per type. */
 export type DatesExternalPinFields = {
@@ -30,8 +28,8 @@ export type DatesExternalPinFields = {
   marker_background_color: string | null;
   name_en: string; name_hu: string; order: number;
 };
-/** A row as it is read: the editable fields and the fine categories the type covers (read-only). */
-export type DatesExternalPin = DatesExternalPinFields & { categories: string[] };
+/** A row as it is read: the editable fields, its fine categories and its default family color. */
+export type DatesExternalPin = DatesExternalPinFields & { categories: string[]; type_default_marker_background_color: string };
 export type DatesExternalPinCatalog = { pins: DatesExternalPin[]; default_marker_background_color: string; revision: number };
 
 const record = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -68,11 +66,12 @@ export function externalPinCatalog(value: unknown): DatesExternalPinCatalog | nu
   if (!record(value) || value.success !== true || value.status_code !== 200
     || !Number.isSafeInteger(value.revision) || (value.revision as number) < 0
     || !validExternalPinDefaultColor(value.default_marker_background_color)
-    || !Array.isArray(value.pins) || !value.pins.every(row => pinFields(row, storedEventIconName))
+    || !Array.isArray(value.pins) || !value.pins.every(row => pinFields(row, storedEventIconName) && validExternalPinDefaultColor(row.type_default_marker_background_color))
     || !everyType(value.pins) || !categoriesOf(value.pins)) return null;
   // The named fields as they were served: a stored name is read whatever its edges (lib/datesEventIcons.ts, storedEventIconName).
   const pins = (value.pins as DatesExternalPin[]).map(row => ({ key: row.key, emoji: row.emoji, image_url: row.image_url,
-    marker_background_color: row.marker_background_color, name_en: row.name_en, name_hu: row.name_hu, order: row.order, categories: [...row.categories] }));
+    marker_background_color: row.marker_background_color, name_en: row.name_en, name_hu: row.name_hu, order: row.order, categories: [...row.categories],
+    type_default_marker_background_color: row.type_default_marker_background_color }));
   return { pins, default_marker_background_color: value.default_marker_background_color, revision: value.revision as number };
 }
 

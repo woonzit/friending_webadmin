@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  DEFAULT_EVENT_PIN_COLOR, eventIconCatalog, eventIconImageURL, eventIconReceipt, eventIconSaveOutcome, eventPinColorFromInput, eventPinLuminance,
+  DEFAULT_EVENT_PIN_COLOR, eventGlyphPinPaint, eventIconCatalog, eventIconImageURL, eventIconReceipt, eventIconSaveOutcome, eventPinColorFromInput, eventPinLuminance,
   eventPinOutline, normalizeDatesEventIconsProxyBody, normalizeEventIconName, validEventPinColor, type DatesEventIcon, type DatesEventIconCatalog,
 } from "../lib/datesEventIcons.ts";
 import {
@@ -174,14 +174,59 @@ test("a very light pin color gets a darker outline; the others keep the white on
     assert.match(outline.stroke, /^#[0-9A-F]{6}$/);
     assert.ok(eventPinLuminance(outline.stroke) < eventPinLuminance(color) / 2, `${color} -> ${outline.stroke} is clearly darker`);
   }
-  for (const color of [DEFAULT_EVENT_PIN_COLOR, "#FFA45F", "#8A72D8", "#2B9D8F", "#E47768", "#E6B640", "#000000"]) {
+  for (const color of [DEFAULT_EVENT_PIN_COLOR, "#FF7A45", "#8A72D8", "#2B9D8F", "#E47768", "#E6B640", "#000000"]) {
     assert.deepEqual(eventPinOutline(color), { stroke: "#FFFFFF", ring: color, light: false });
   }
-  const markup = (color: string | null, selected = false) => renderToStaticMarkup(createElement(EventIconPin, { icon: { ...icon, marker_background_color: color }, selected }));
+  const markup = (color: string | null, selected = false) => renderToStaticMarkup(createElement(EventIconPin, { icon: { ...icon, key: "custom_yoga", marker_background_color: color }, selected }));
   assert.match(markup("#FFFFFF"), /--event-pin-stroke:#8C8C8C;--event-pin-ring:#8C8C8C;--event-pin-plate:#8C8C8C/);
-  assert.match(markup(null), /--event-pin-color:#F68B3F;--event-pin-stroke:#FFFFFF;--event-pin-ring:#F68B3F;--event-pin-plate:transparent/);
-  assert.match(renderToStaticMarkup(createElement(EventIconPin, { icon, dark: true })), /--event-pin-color:#FFA45F/);
+  assert.match(markup(null), /--event-pin-color:#CC420C;--event-pin-stroke:#FFFFFF;--event-pin-ring:#CC420C;--event-pin-plate:transparent/);
+  assert.match(renderToStaticMarkup(createElement(EventIconPin, { icon: { ...icon, key: "custom_yoga" }, dark: true })), /--event-pin-color:#FF7A45/);
   assert.match(markup("#8A72D8", true), /class="dates-event-icon-pin selected"[^>]*--event-pin-ring:#8A72D8/);
+});
+
+test("the built-in pins use the approved shapes, ink and selected scale across both catalogues", () => {
+  const members = "running yoga football cycling tennis basketball swimming hiking trip coffee drinks food music art games dogs books".split(" ");
+  const external = "sport music party festival arts learning market food community outdoor other".split(" ");
+  const sprite = readFileSync(new URL("../public/dates-pin-glyphs.svg", import.meta.url), "utf8");
+  const keys = [...members, ...external.map(key => "external_" + key)];
+  assert.deepEqual([...sprite.matchAll(/<symbol id="dates-pin-([^"]+)"/g)].map(match => match[1]).sort(), [...keys].sort());
+  assert.doesNotMatch(sprite, /#000000/);
+  const draw = (key: string, shape: "member" | "external", selected = false, image_url: string | null = null) =>
+    renderToStaticMarkup(createElement(EventIconPin, { icon: { ...icon, key, image_url }, shape, selected, defaultColor: shape === "external" ? "#F2C230" : undefined }));
+  for (const key of keys) {
+    const third = key.startsWith("external_"), html = draw(third ? key.slice(9) : key, third ? "external" : "member");
+    assert.ok(html.includes('href="/dates-pin-glyphs.svg#dates-pin-' + key + '"'));
+    assert.ok(html.includes(third ? 'width="22" height="22"' : 'width="24" height="24"'));
+    assert.doesNotMatch(html, /dates-event-icon-art/);
+  }
+  for (const html of [draw("unknown", "member"), draw("external_music", "member"), draw("unknown", "external")]) {
+    assert.match(html, /dates-event-icon-art/); assert.ok(html.includes(icon.emoji)); assert.doesNotMatch(html, /<use/);
+  }
+  const image = draw("coffee", "member", true, "https://img.friending.co/coffee.png");
+  assert.match(image, /dates-event-icon-pin selected/); assert.match(image, /dates-event-icon-art/);
+  assert.match(image, /src="https:\/\/img\.friending\.co\/coffee\.png"/); assert.doesNotMatch(image, /<use/);
+  for (const [key,shape,width,height] of [["market","external",58,62],["coffee","member",62,66]] as const) {
+    const selected = draw(key, shape, true);
+    assert.ok(selected.includes('width="' + width * 1.3 + '" height="' + height * 1.3 + '"'));
+    assert.match(selected, /fill="#FFFFFF" stroke="[^"]+" stroke-width="2.5"/);
+  }
+});
+
+test("glyph ink, edges and overrides follow the 0.30 luminance boundary in both schemes", () => {
+  assert.ok(eventPinLuminance("#949494") < 0.30 && eventPinLuminance("#959595") > 0.30);
+  assert.deepEqual(eventGlyphPinPaint("#949494", false, false, false), {fill: "#949494", ink: "#FFFFFF", edge: "#FFFFFF"});
+  assert.deepEqual(eventGlyphPinPaint("#959595", false, false, false), {fill: "#959595", ink: "#1B1B1B", edge: "#686868"});
+  assert.deepEqual(eventGlyphPinPaint("#F2C230", false, false, false), {fill: "#F2C230", ink: "#2C2309", edge: "#A98822"});
+  assert.deepEqual(eventGlyphPinPaint("#F2C230", true, false, false), {fill: "#F2C230", ink: "#2C2309", edge: "#1B2433"});
+  assert.deepEqual(eventGlyphPinPaint("#F2C230", true, true, false), {fill: "#FFFFFF", ink: "#856B1A", edge: "#856B1A"});
+  assert.deepEqual(eventGlyphPinPaint("#E0457B", false, true, false), {fill: "#FFFFFF", ink: "#E0457B", edge: "#E0457B"});
+  assert.equal(eventGlyphPinPaint("#CC420C", false, false, true).ink, "#FFFFFF");
+  assert.equal(eventGlyphPinPaint("#FF7A45", true, false, true).ink, "#1E0A03");
+  assert.equal(eventGlyphPinPaint("#FF7A45", true, false, false).ink, "#2E160C");
+  const draw = (dark: boolean, color: string | null) => renderToStaticMarkup(createElement(EventIconPin, { icon: { ...icon, marker_background_color: color }, dark }));
+  assert.match(draw(false, null), /fill="#CC420C" stroke="#FFFFFF"/);
+  assert.match(draw(true, null), /fill="#FF7A45" stroke="#1B2433".*color="#1E0A03"/);
+  assert.match(draw(true, "#FF7A45"), /color="#2E160C"/);
 });
 
 test("server owns the color contract selector only for icon routes", () => {

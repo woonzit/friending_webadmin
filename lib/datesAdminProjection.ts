@@ -160,7 +160,7 @@ const MEMBER = {
   standing: leaves("strikes strike_limit banned_until"),
 };
 const INTAKE_RECEIPT = leaves("intake_id revision status");
-const EXTERNAL_PIN = leaves("key emoji image_url marker_background_color name_en name_hu order categories");
+const EXTERNAL_PIN = leaves("key emoji image_url marker_background_color name_en name_hu order categories type_default_marker_background_color");
 const STATEMENT = leaves("en hu");
 
 /** The named fields of each Dates Admin route's success body. A route that is not here has no body the browser may see. */

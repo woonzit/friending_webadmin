@@ -6,8 +6,8 @@ export type DatesEventIcon = {
   name_en: string; name_hu: string; enabled: boolean; is_default: boolean; order: number;
   marker_background_color: string | null;
 };
-export const DEFAULT_EVENT_PIN_COLOR = "#F68B3F";
-export const DEFAULT_EVENT_PIN_COLOR_DARK = "#FFA45F";
+export const DEFAULT_EVENT_PIN_COLOR = "#CC420C";
+export const DEFAULT_EVENT_PIN_COLOR_DARK = "#FF7A45";
 export const EVENT_ICON_NAME_MAX = 60;
 export const EVENT_ICON_ORDER_MAX = 100000;
 export const EVENT_ICON_MAX_COUNT = 128;
@@ -129,9 +129,25 @@ function channels(color: string): [number, number, number] {
 }
 /** WCAG relative luminance of a `#RRGGBB` colour, 0 (black) to 1 (white). */
 export function eventPinLuminance(color: string): number {
-  const [r, g, b] = channels(color).map(value => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  const [r, g, b] = channels(color).map(value => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+function shade(color: string, factor: number): string {
+  return "#" + channels(color).map(value => Math.round(value * factor).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+/** The map ink and edges for a built-in glyph. A custom member color follows the same contrast rule as an external pin. */
+export function eventGlyphPinPaint(color: string, dark: boolean, selected: boolean, memberAccent: boolean) {
+  const bright = eventPinLuminance(color) > 0.30;
+  if (selected) {
+    const ink = bright ? shade(color, 0.55) : color;
+    return { fill: "#FFFFFF", ink, edge: ink };
+  }
+  const ink = memberAccent ? (dark ? "#1E0A03" : "#FFFFFF") : bright ? shade(color, 0.18) : "#FFFFFF";
+  const edge = dark ? "#1B2433" : bright ? shade(color, 0.7) : "#FFFFFF";
+  return { fill: color, ink, edge };
+}
+
 const VERY_LIGHT_PIN = 0.6;
 /**
  * The two outlines of a pin in the console's previews, derived from its
@@ -143,6 +159,6 @@ const VERY_LIGHT_PIN = 0.6;
  */
 export function eventPinOutline(color: string): { stroke: string; ring: string; light: boolean } {
   if (!/^#[A-Fa-f0-9]{6}$/.test(color) || eventPinLuminance(color) <= VERY_LIGHT_PIN) return { stroke: "#FFFFFF", ring: color, light: false };
-  const darker = `#${channels(color).map(value => Math.round(value * 0.55).toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+  const darker = shade(color, 0.55);
   return { stroke: darker, ring: darker, light: true };
 }

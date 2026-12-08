@@ -3,7 +3,7 @@
 // The default import keeps the component renderable where JSX compiles to React.createElement (the test runner).
 import React, { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { EventIconPin, PinArtRow, PinColorField, PinHexInputs, PinMapPreview, uploadPinImage, usePinColorDraft, type PinSwatch } from "@/components/DatesPinControls";
+import { EventIconPin, PinArtRow, PinColorField, PinMapPreview, uploadPinImage, usePinColorDraft, type PinSwatch } from "@/components/DatesPinControls";
 import { adminCall } from "@/lib/adminClient";
 import { createAdminIdempotencyKey, humanizeMachineKey } from "@/lib/datesAdmin";
 import type { EventIconField } from "@/lib/datesEventIconEditor";
@@ -12,9 +12,9 @@ import {
   EXTERNAL_PIN_EDITOR_INITIAL, externalPinDirty, externalPinEditorReducer, externalPinHold, externalPinProblems, externalPinSaveBlock, externalPinSaveCommand,
   type ExternalPinEditorState,
 } from "@/lib/datesExternalPinEditor";
-import { DEFAULT_EXTERNAL_PIN_COLOR, externalPinCatalog, type DatesExternalPin, type DatesExternalPinFields } from "@/lib/datesExternalPins";
+import { externalPinCatalog, type DatesExternalPin, type DatesExternalPinFields } from "@/lib/datesExternalPins";
 
-/** The quick colours. The first one stands for "no colour of its own": the catalogue's default, not a stored colour. */
+/** The quick colours. The first one stands for "no colour of its own": the type's family color. */
 const SWATCHES = [
   { name: "default", color: null },
   { name: "blue", color: "#3B82D6" },
@@ -22,13 +22,10 @@ const SWATCHES = [
   { name: "magenta", color: "#C2409A" },
   { name: "green", color: "#4C9A52" },
 ] as const;
-/** The target name of the catalogue colour's HEX field (a pin's field is named by its type). */
-const CATALOG_COLOR = "catalog";
 
 /**
  * The pins of the eleven third-party event types (AreYouIn -> Configuration).
- * The list is fixed: a type's look is edited, and one colour for every type
- * that has none of its own. Loading, the save with its reason, a stale
+ * The list is fixed. Each type may override its family color. Loading, the save with its reason, a stale
  * refusal, an unknown outcome and the reload are the member icon editor's
  * (components/DatesEventIconsConfiguration.tsx); the state is
  * lib/datesExternalPinEditor.ts.
@@ -69,12 +66,10 @@ export default function DatesExternalPinsConfiguration({ canManage, onHoldChange
   const categoryName = (category: string) => categories.has(category) ? categories(category) : humanizeMachineKey(category);
   const locked = !canManage || state.busy || state.pending !== null;
   const colorDraft = usePinColorDraft(current?.key, current?.marker_background_color ?? null, color => edit({ marker_background_color: color }));
-  // The catalogue's colour is required: an empty field is not "default", and nothing is stored until it is a colour.
-  const catalogDraft = usePinColorDraft(CATALOG_COLOR, state.defaultColor, color => { if (color !== null) dispatch({ type: "defaultColor", value: color }); }, true);
-  const { clear: clearColorDraft } = colorDraft, { clear: clearCatalogDraft } = catalogDraft;
+  const { clear: clearColorDraft } = colorDraft;
   // A new catalogue (a read or a receipt) ends every half-typed value.
-  useEffect(() => { clearColorDraft(); clearCatalogDraft(); setUploadError(null); }, [state.revision, state.baseline, clearColorDraft, clearCatalogDraft]);
-  const draftInvalid = colorDraft.hexInvalid || catalogDraft.hexInvalid;
+  useEffect(() => { clearColorDraft(); setUploadError(null); }, [state.revision, state.baseline, clearColorDraft]);
+  const draftInvalid = colorDraft.hexInvalid;
   const block = externalPinSaveBlock(state, canManage, draftInvalid);
   const dirty = externalPinDirty(state);
 
@@ -131,24 +126,11 @@ export default function DatesExternalPinsConfiguration({ canManage, onHoldChange
       <div className="dates-event-icons-body">
         <div className="dates-event-icons-layout">
           <div className="dates-event-icons-catalog">
-            <fieldset className="dates-external-pin-default" disabled={locked}>
-              <legend>{t("defaultColorTitle")}</legend>
-              <div className="dates-external-pin-default-line">
-                <EventIconPin shape="external" size="small" icon={{ emoji: pin.emoji, image_url: pin.image_url, marker_background_color: null }} defaultColor={loaded.defaultColor} />
-                <PinHexInputs draft={catalogDraft} pickerColor={loaded.defaultColor} invalid={catalogDraft.hexInvalid} labels={{ ...colorLabels, hex: t("defaultColorTitle") }}
-                  describedBy={catalogDraft.hexInvalid ? field("default-color-error") : field("default-color-hint")} />
-                <button type="button" className="dates-event-link" disabled={loaded.defaultColor === DEFAULT_EXTERNAL_PIN_COLOR && !catalogDraft.hexInvalid}
-                  onClick={() => catalogDraft.choose(DEFAULT_EXTERNAL_PIN_COLOR)}>{t("defaultColorReset", { color: DEFAULT_EXTERNAL_PIN_COLOR })}</button>
-              </div>
-              {catalogDraft.hexInvalid && <p id={field("default-color-error")} className="dates-event-icon-error">{t("defaultColorInvalid", { color: DEFAULT_EXTERNAL_PIN_COLOR })}</p>}
-              <small id={field("default-color-hint")} className="dates-event-icon-hint">{t("defaultColorHint")}</small>
-            </fieldset>
-
             <div className="dates-event-icons-grid" role="radiogroup" aria-label={t("catalogLabel")}>
               {loaded.pins.map(row => (
                 <label key={row.key} className={`dates-event-icon-choice${row.key === pin.key ? " active" : ""}`}>
                   <input type="radio" name={field("pin")} value={row.key} checked={row.key === pin.key} disabled={loaded.busy} onChange={() => select(row.key)} />
-                  <EventIconPin shape="external" icon={row} size="large" defaultColor={loaded.defaultColor} />
+                  <EventIconPin shape="external" icon={row} size="large" defaultColor={row.type_default_marker_background_color} />
                   <strong>{pinName(row)}</strong>
                   <small>{shared(row.marker_background_color === null ? "tileDefault" : "tileCustom")}</small>
                   <span className="dates-event-icon-tags">
@@ -200,26 +182,26 @@ export default function DatesExternalPinsConfiguration({ canManage, onHoldChange
                 </div>
               </div>
 
-              <PinColorField id={field} draft={colorDraft} color={pin.marker_background_color} base={loaded.defaultColor} error={own.get("marker_background_color")}
-                swatches={SWATCHES.map((swatch): PinSwatch => ({ ...swatch, shown: swatch.color ?? loaded.defaultColor, label: t(`swatches.${swatch.name}`) }))}
+              <PinColorField id={field} draft={colorDraft} color={pin.marker_background_color} base={pin.type_default_marker_background_color} error={own.get("marker_background_color")}
+                swatches={SWATCHES.map((swatch): PinSwatch => ({ ...swatch, shown: swatch.color ?? pin.type_default_marker_background_color, label: t(`swatches.${swatch.name}`) }))}
                 labels={{ ...colorLabels, title: shared("colorTitle"), modeDefault: shared("colorModeDefault"), modeCustom: shared("colorModeCustom"),
-                  invalid: shared("colorInvalid"), swatches: shared("colorSwatches"), reset: t("colorReset"), base: t("colorBase", { color: loaded.defaultColor }),
-                  defaultHint: t("colorDefaultHint", { color: loaded.defaultColor }) }} />
+                  invalid: shared("colorInvalid"), swatches: shared("colorSwatches"), reset: t("colorReset"), base: t("colorBase", { color: pin.type_default_marker_background_color }),
+                  defaultHint: t("colorDefaultHint", { color: pin.type_default_marker_background_color }) }} />
 
               <div className="dates-event-pin-previews-block">
                 <h4>{shared("colorPreview")}</h4>
                 <div className="dates-event-pin-previews">
                   {([false, true] as const).map(dark => (
                     <PinMapPreview key={String(dark)} dark={dark} label={shared(dark ? "colorPreviewNight" : "colorPreviewDay")} chip={shared(dark ? "colorNight" : "colorDay")}>
-                      <EventIconPin shape="external" icon={pin} dark={dark} defaultColor={loaded.defaultColor} />
-                      <EventIconPin shape="external" icon={pin} dark={dark} defaultColor={loaded.defaultColor} selected />
+                      <EventIconPin shape="external" icon={pin} dark={dark} defaultColor={pin.type_default_marker_background_color} />
+                      <EventIconPin shape="external" icon={pin} dark={dark} defaultColor={pin.type_default_marker_background_color} selected />
                     </PinMapPreview>
                   ))}
                 </div>
-                {/* Once, beside a member pin with the same icon: the two differ in the shape of the head and in the colour. */}
+                {/* Show the two pin shapes together. */}
                 <div className="dates-external-pin-compare" role="img" aria-label={t("compareLabel")}>
-                  <span><EventIconPin size="small" icon={{ emoji: pin.emoji, image_url: pin.image_url, marker_background_color: null }} dark />{t("compareMember")}</span>
-                  <span><EventIconPin shape="external" size="small" icon={pin} defaultColor={loaded.defaultColor} />{t("compareExternal")}</span>
+                  <span><EventIconPin size="small" icon={{ key: "coffee", emoji: "☕", image_url: null, marker_background_color: null }} />{t("compareMember")}</span>
+                  <span><EventIconPin shape="external" size="small" icon={pin} defaultColor={pin.type_default_marker_background_color} />{t("compareExternal")}</span>
                 </div>
               </div>
             </fieldset>
@@ -272,7 +254,7 @@ export default function DatesExternalPinsConfiguration({ canManage, onHoldChange
   return (
     <section className="panel dates-section dates-event-icons dates-external-pins">
       <div className="panel-header">
-        <div><h2>{t("title")}</h2><p>{t("copy")}</p></div>
+        <div><h2>{t("title")}</h2><p>{t("copy")}</p><p>{shared("glyphHelp")}</p></div>
         <button type="button" className="button button-secondary" disabled={state.busy} onClick={reload}>{common("refresh")}</button>
       </div>
       {state.loadFailed && <p className="alert alert-error dates-event-icons-notice" role="alert">{t("loadError")}</p>}

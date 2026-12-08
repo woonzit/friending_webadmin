@@ -4,8 +4,9 @@
 import React, { useCallback, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { adminUploadProfileIcon } from "@/lib/adminClient";
 import {
-  DEFAULT_EVENT_PIN_COLOR, DEFAULT_EVENT_PIN_COLOR_DARK, eventIconImageURL, eventPinColorFromInput, eventPinOutline, validEventPinColor,
+  DEFAULT_EVENT_PIN_COLOR, DEFAULT_EVENT_PIN_COLOR_DARK, eventGlyphPinPaint, eventIconImageURL, eventPinColorFromInput, eventPinOutline, validEventPinColor,
 } from "@/lib/datesEventIcons";
+import { EXTERNAL_PIN_KEYS } from "@/lib/datesExternalPins";
 
 /**
  * What the two pin catalogue editors of AreYouIn -> Configuration share: the
@@ -14,8 +15,8 @@ import {
  * components/DatesExternalPinsConfiguration.tsx: the third-party event types.)
  */
 
-/** What a pin shows: the icon on its plate and the colour behind it (`null`: the default of its kind). */
-type PinArt = { emoji: string; image_url: string | null; marker_background_color: string | null };
+/** A catalogue row supplies the artwork and an optional color override. */
+type PinArt = { key?: string; emoji: string; image_url: string | null; marker_background_color: string | null };
 /** A member event's pin is a teardrop; a third-party event's has a rounded-square head on the same pointer. */
 type PinShape = "member" | "external";
 /**
@@ -30,18 +31,42 @@ const PIN_OUTLINES: Record<PinShape, string> = {
   external: "M15.5 2.5h17a13 13 0 0 1 13 13v17a13 13 0 0 1-11.02 12.85C30.13 50.98 25.76 55.74 24 57.5C22.24 55.74 17.87 50.98 13.52 45.35A13 13 0 0 1 2.5 32.5v-17a13 13 0 0 1 13-13Z",
 };
 
-/**
- * A map pin as the apps draw it: the icon on a white plate, on the assigned
- * colour; the selected pin is larger and light. Without a colour of its own a
- * pin takes `defaultColor` when one is given (the third-party catalogue's, the
- * same by day and at night), else the member pins' orange of the mode.
- */
+const MEMBER_GLYPHS = new Set(["running", "yoga", "football", "cycling", "tennis", "basketball", "swimming", "hiking",
+  "trip", "coffee", "drinks", "food", "music", "art", "games", "dogs", "books"]);
+const EXTERNAL_GLYPHS = new Set<string>(EXTERNAL_PIN_KEYS);
+const GLYPH_PIN = {
+  member: { width: 62, height: 66, glyph: 24, x: 19, y: 17,
+    path: "M31 60C25 51.5 10 45 10 29a21 21 0 0 1 42 0C52 45 37 51.5 31 60Z" },
+  external: { width: 58, height: 62, glyph: 22, x: 18, y: 16,
+    path: "M21 46a11 11 0 0 1-11-11V19a11 11 0 0 1 11-11h16a11 11 0 0 1 11 11v16a11 11 0 0 1-11 11h-2.5l-4.2 7a1.5 1.5 0 0 1-2.6 0l-4.2-7Z" },
+};
+
+/** The uploaded image takes precedence even if it later fails to load and its emoji takes over. */
+function bundledGlyph(icon: PinArt, shape: PinShape): string | null {
+  if (icon.image_url !== null || !icon.key) return null;
+  if (shape === "external") return EXTERNAL_GLYPHS.has(icon.key) ? "external_" + icon.key : null;
+  return MEMBER_GLYPHS.has(icon.key) ? icon.key : null;
+}
+
 export function EventIconPin({ icon, dark = false, selected = false, size = "regular", shape = "member", defaultColor }:
   { icon: PinArt; dark?: boolean; selected?: boolean; size?: "small" | "regular" | "large"; shape?: PinShape; defaultColor?: string }) {
   // The image the browser could not load; the emoji takes its place, as it does in the apps.
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const fallback = defaultColor !== undefined && validEventPinColor(defaultColor) ? defaultColor : dark ? DEFAULT_EVENT_PIN_COLOR_DARK : DEFAULT_EVENT_PIN_COLOR;
   const color = icon.marker_background_color !== null && validEventPinColor(icon.marker_background_color) ? icon.marker_background_color : fallback;
+  const glyph = bundledGlyph(icon, shape);
+  if (glyph) {
+    const pin = GLYPH_PIN[shape];
+    const paint = eventGlyphPinPaint(color, dark, selected, shape === "member" && icon.marker_background_color === null);
+    const scale = (size === "small" ? 0.72 : size === "large" ? 1.12 : 1) * (selected ? 1.3 : 1);
+    return (
+      <svg className={dark ? "dates-event-glyph-pin night" : "dates-event-glyph-pin"} aria-hidden="true" focusable="false"
+        viewBox={[0, 0, pin.width, pin.height].join(" ")} width={pin.width * scale} height={pin.height * scale}>
+        <path d={pin.path} fill={paint.fill} stroke={paint.edge} strokeWidth={selected ? 2.5 : 2} strokeLinejoin="round" />
+        <use href={"/dates-pin-glyphs.svg#dates-pin-" + glyph} x={pin.x} y={pin.y} width={pin.glyph} height={pin.glyph} color={paint.ink} />
+      </svg>
+    );
+  }
   const outline = eventPinOutline(color);
   const image = icon.image_url !== null && icon.image_url !== failedImage ? icon.image_url : null;
   const style = { "--event-pin-color": color, "--event-pin-stroke": outline.stroke, "--event-pin-ring": outline.ring,
@@ -152,17 +177,16 @@ type PinColorDraft = {
 /**
  * The typing state of one colour field. `target` names what is edited (a
  * half-typed value belongs to it alone), `color` is its colour and `write`
- * stores a new one. With `required` the field has no "default" to fall back
- * to: an empty field is not a colour, and `null` is never written.
+ * stores the new color or null to restore the default.
  */
-export function usePinColorDraft(target: string | undefined, color: string | null, write: (color: string | null) => void, required = false): PinColorDraft {
+export function usePinColorDraft(target: string | undefined, color: string | null, write: (color: string | null) => void): PinColorDraft {
   // What is typed into the HEX field while it is not a colour yet.
   const [hexDraft, setHexDraft] = useState<{ key: string; text: string } | null>(null);
   // The target whose Custom mode is open although no custom colour is chosen yet.
   const [customOpen, setCustomOpen] = useState<string | null>(null);
   const defaultMode = useRef<HTMLInputElement>(null);
   const typed = target !== undefined && hexDraft?.key === target ? hexDraft.text : null;
-  const hexInvalid = typed !== null && (required || typed.trim() !== "") && eventPinColorFromInput(typed) === null;
+  const hexInvalid = typed !== null && typed.trim() !== "" && eventPinColorFromInput(typed) === null;
   const clear = useCallback(() => { setHexDraft(null); setCustomOpen(null); }, []);
   return {
     hexText: typed ?? color ?? "", hexInvalid, custom: target !== undefined && (color !== null || customOpen === target), defaultMode, clear,
@@ -179,7 +203,7 @@ export function usePinColorDraft(target: string | undefined, color: string | nul
       setCustomOpen(target);
       const next = eventPinColorFromInput(text);
       if (next !== null) write(next);
-      else if (!required && text.trim() === "") write(null);
+      else if (text.trim() === "") write(null);
     },
     blur() { if (!hexInvalid) setHexDraft(null); },
     pick(value) { setHexDraft(null); if (target !== undefined) setCustomOpen(target); write(value.toUpperCase()); },
@@ -188,7 +212,7 @@ export function usePinColorDraft(target: string | undefined, color: string | nul
 }
 
 /** The HEX field and the native colour picker beside it. `pickerColor` is what the picker shows. */
-export function PinHexInputs({ draft, pickerColor, invalid, describedBy, labels }: {
+function PinHexInputs({ draft, pickerColor, invalid, describedBy, labels }: {
   draft: PinColorDraft; pickerColor: string; invalid: boolean; describedBy?: string; labels: { hex: string; picker: string };
 }) {
   return (

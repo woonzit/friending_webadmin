@@ -15,7 +15,7 @@ import {
   type ExternalPinCommand, type ExternalPinEditorAction, type ExternalPinEditorState,
 } from "../lib/datesExternalPinEditor.ts";
 import {
-  DEFAULT_EXTERNAL_PIN_COLOR, EXTERNAL_PIN_KEYS, externalPinCatalog, externalPinReceipt, externalPinSaveOutcome, normalizeDatesExternalPinsProxyBody,
+  EXTERNAL_PIN_KEYS, externalPinCatalog, externalPinReceipt, externalPinSaveOutcome, normalizeDatesExternalPinsProxyBody,
   serializeExternalPins, type DatesExternalPinCatalog, type DatesExternalPinFields,
 } from "../lib/datesExternalPins.ts";
 
@@ -57,7 +57,11 @@ test("the corpus is Core's, byte for byte: every body has the sha256 its manifes
 test("genuine reads decode: the code defaults, then the saved catalogue in Core's order", () => {
   const defaults = catalogOf("webadmin-pins-read-default");
   assert.equal(defaults.revision, 0);
-  assert.equal(defaults.default_marker_background_color, DEFAULT_EXTERNAL_PIN_COLOR);
+  assert.equal(defaults.default_marker_background_color, "#6D5BD0");
+  assert.deepEqual(Object.fromEntries(defaults.pins.map(pin => [pin.key, pin.type_default_marker_background_color])), {
+    sport: "#0E97A8", music: "#E0457B", party: "#E0457B", festival: "#E0457B", arts: "#7C68E6", learning: "#7C68E6",
+    market: "#F2C230", food: "#F2C230", community: "#6B7A99", outdoor: "#0E97A8", other: "#6B7A99",
+  });
   assert.deepEqual(defaults.pins.map(pin => pin.key), [...EXTERNAL_PIN_KEYS]);
   assert.ok(defaults.pins.every(pin => pin.marker_background_color === null && pin.image_url === null));
   assert.deepEqual(Object.fromEntries(defaults.pins.map(pin => [pin.key, pin.categories])), SPECIFIED);
@@ -88,7 +92,7 @@ test("the catalogue is closed and fail closed: exactly the eleven types, typed f
   for (const patch of [{ key: "cinema" }, { key: "Sport" }, { emoji: "ab" }, { emoji: "⚽⚽" }, { emoji: "", image_url: null }, { image_url: "https://evil.test/a.png" },
     { image_url: "https://img.friending.co/a.svg" }, { marker_background_color: "#ff2d95" }, { marker_background_color: "" }, { name_en: "" }, { name_hu: "Spo\nrt" },
     { name_en: "x".repeat(61) }, { order: 1.5 }, { order: -1 }, { order: "10" }, { order: 100001 }, { categories: [] }, { categories: "sport_match" },
-    { categories: ["sport_match", "sport_match"] }, { categories: ["surprise"] }, { categories: undefined }]) {
+    { categories: ["sport_match", "sport_match"] }, { categories: ["surprise"] }, { type_default_marker_background_color: null }, { type_default_marker_background_color: "#aabbcc" }, { type_default_marker_background_color: undefined }, { categories: undefined }]) {
     assert.equal(externalPinCatalog(row(patch)), null, JSON.stringify(patch));
   }
   // A category under two types is no catalogue either: each fine category belongs to exactly one type.
@@ -109,18 +113,21 @@ test("the catalogue is closed and fail closed: exactly the eleven types, typed f
 
 const reduce = (state: ExternalPinEditorState, ...actions: ExternalPinEditorAction[]) => actions.reduce(externalPinEditorReducer, state);
 const loaded = (name = "webadmin-pins-read-default") => reduce(EXTERNAL_PIN_EDITOR_INITIAL, { type: "requestStarted" }, { type: "loaded", catalog: catalogOf(name), force: false });
+// The historical generator changed the global field in its request. For its receipt test, load that value as an existing setting.
+const withHistoricalColor = () => reduce(EXTERNAL_PIN_EDITOR_INITIAL, { type: "loaded",
+  catalog: { ...catalogOf("webadmin-pins-read-default"), default_marker_background_color: GENERATOR_FORM.default_marker_background_color.toUpperCase() },
+  force: false });
 /** The edits of the genuine save, made the way the operator makes them in this editor. */
 const GENUINE_EDITS: ExternalPinEditorAction[] = [
   { type: "edited", key: "party", patch: { marker_background_color: "#FF2D95" } },
   { type: "edited", key: "arts", patch: { emoji: "", image_url: "https://img.friending.co/dates/pins/arts.png" } },
   { type: "edited", key: "other", patch: { name_hu: " Minden más " } },
   { type: "edited", key: "music", patch: { order: 5 } },
-  { type: "defaultColor", value: "#5B4BC4" },
   { type: "reason", value: `  ${GENERATOR_FORM.reason} ` },
 ];
 const mint = () => GENERATOR_FORM.idempotency_key;
 const noMint = () => { throw new Error("a retained command must not get a new request key"); };
-const genuineCommand = () => { const command = externalPinSaveCommand(reduce(loaded(), ...GENUINE_EDITS), true, mint); assert.ok(command); return command; };
+const genuineCommand = () => { const command = externalPinSaveCommand(reduce(withHistoricalColor(), ...GENUINE_EDITS), true, mint); assert.ok(command); return command; };
 
 test("genuine save receipt and its replay settle the request this editor sends; Core's refusals are named", () => {
   const command = genuineCommand();
@@ -141,7 +148,7 @@ test("genuine save receipt and its replay settle the request this editor sends; 
     assert.equal(externalPinSaveOutcome(body, command, replayed).outcome.kind, "success");
     // The same body is no receipt for another revision, another default colour or another catalogue.
     assert.equal(externalPinReceipt(body, { ...command, expected_revision: 1 }), null);
-    assert.equal(externalPinReceipt(body, { ...command, default_marker_background_color: DEFAULT_EXTERNAL_PIN_COLOR }), null);
+    assert.equal(externalPinReceipt(body, { ...command, default_marker_background_color: "#6D5BD0" }), null);
     const other = JSON.parse(command.pins); other[2].marker_background_color = null;
     assert.equal(externalPinReceipt(body, { ...command, pins: JSON.stringify(other) }), null);
     assert.equal(externalPinReceipt({ ...body, audit_id: undefined }, command), null, "success without an audit id is not a receipt");
@@ -171,7 +178,7 @@ test("genuine: the generator's own form is refused by this bridge, and Core's an
 });
 
 test("lost response: the reducer keeps the one command until Core's replay settles it", () => {
-  let state = loaded();
+  let state = withHistoricalColor();
   assert.equal(externalPinHold(state), false);
   state = reduce(state, ...GENUINE_EDITS);
   assert.equal(externalPinDirty(state), true);
@@ -198,7 +205,7 @@ test("lost response: the reducer keeps the one command until Core's replay settl
   state = reduce(state, { type: "requestStarted" }, { type: "loaded", catalog: catalogOf("webadmin-pins-read-default"), force: false });
   assert.equal(state.pending, command);
   assert.equal(state.pins, before.pins);
-  assert.equal(reduce(state, { type: "edited", key: "sport", patch: { name_en: "Other" } }, { type: "defaultColor", value: "#000000" }, { type: "reason", value: "x" }), state);
+  assert.equal(reduce(state, { type: "edited", key: "sport", patch: { name_en: "Other" } }, { type: "reason", value: "x" }), state);
   // 3. A retry that the bridge refuses proves nothing about the first attempt; neither does a timeout.
   attempt({ success: false, status_code: 403, error: "dates-admin-capability-required" });
   assert.deepEqual(state.outcome, { kind: "unknown" });
@@ -221,7 +228,7 @@ test("lost response: the reducer keeps the one command until Core's replay settl
 });
 
 test("the uncertain state has an explicit exit: a forced read of the stored catalogue", () => {
-  let state = reduce(loaded(), ...GENUINE_EDITS);
+  let state = reduce(withHistoricalColor(), ...GENUINE_EDITS);
   const command = externalPinSaveCommand(state, true, mint)!;
   state = reduce(state, { type: "saveStarted", command }, { type: "saveAnswered", response: { success: false, status_code: 502, error: "admin-request-outcome-unknown" } });
   assert.equal(state.pending, command);
@@ -241,7 +248,7 @@ test("the uncertain state has an explicit exit: a forced read of the stored cata
 });
 
 test("a proven refusal releases the command and keeps the edits; an unforced read never replaces them", () => {
-  let state = reduce(loaded(), ...GENUINE_EDITS);
+  let state = reduce(withHistoricalColor(), ...GENUINE_EDITS);
   const command = externalPinSaveCommand(state, true, mint)!;
   state = reduce(state, { type: "saveStarted", command }, { type: "saveAnswered", response: wire("webadmin-pins-save-stale") });
   assert.deepEqual(state.outcome, { kind: "refused", error: "dates-admin-stale-revision" });
@@ -258,7 +265,6 @@ test("a proven refusal releases the command and keeps the edits; an unforced rea
   assert.equal(failed.revision, null);
   assert.equal(failed.loadFailed, true);
   assert.equal(externalPinSaveCommand(failed, true, mint), null);
-  assert.equal(reduce(failed, { type: "defaultColor", value: "#000000" }), failed, "nothing to edit before a catalogue is read");
 });
 
 test("nothing is sent while a field Core would refuse is invalid, and the reason is required", () => {
@@ -287,25 +293,25 @@ test("nothing is sent while a field Core would refuse is invalid, and the reason
   assert.equal(externalPinSaveBlock(state, true), null);
   assert.equal(externalPinSaveCommand(state, false, mint), null);
   assert.equal(externalPinSaveCommand({ ...state, busy: true }, true, mint), null);
-  // The default colour alone is a change of the catalogue.
-  state = reduce(loaded(), { type: "defaultColor", value: "#112233" }, { type: "reason", value: "New default" });
-  assert.equal(externalPinDirty(state), true);
-  assert.equal(externalPinSaveCommand(state, true, mint)?.default_marker_background_color, "#112233");
-  assert.equal(externalPinDirty(reduce(state, { type: "defaultColor", value: DEFAULT_EXTERNAL_PIN_COLOR })), false, "back to what is stored is no change");
+  // A row edit preserves either value already in storage.
+  for (const name of ["webadmin-pins-read-default", "webadmin-pins-read-saved"]) {
+    const original = loaded(name);
+    state = reduce(original, { type: "edited", key: "market", patch: { name_en: "Market day" } }, { type: "reason", value: "Market label" });
+    assert.equal(externalPinSaveCommand(state, true, mint)?.default_marker_background_color, original.defaultColor);
+  }
 });
 
 test("editing rules: the list is fixed, the default colour is never absent, a pin's own colour may be", () => {
   let state = loaded("webadmin-pins-read-saved");
   const byKey = (key: string) => state.pins.find(pin => pin.key === key)!;
   // Neither a type's key nor the categories it covers can be edited, whatever a patch carries.
-  state = reduce(state, { type: "edited", key: "party", patch: { key: "sport", categories: ["concert"], name_en: "Clubbing" } as never });
+  state = reduce(state, { type: "edited", key: "party", patch: { key: "sport", categories: ["concert"], type_default_marker_background_color: "#112233", name_en: "Clubbing" } as never });
   assert.deepEqual([byKey("party").key, byKey("party").categories, byKey("party").name_en], ["party", ["club_night"], "Clubbing"]);
+  assert.equal(byKey("party").type_default_marker_background_color, "#E0457B");
   assert.equal(state.pins.length, 11);
   assert.equal(reduce(state, { type: "edited", key: "cinema", patch: { name_en: "x" } }), state, "there is no such type");
   assert.equal(reduce(state, { type: "selected", key: "cinema" }), state);
   assert.equal(reduce(state, { type: "selected", key: "food" }).selected, "food");
-  // Only a whole colour replaces the default.
-  for (const value of ["", "#5b4bc4", "#FFF", "violet"]) assert.equal(reduce(state, { type: "defaultColor", value }), state, value);
   // Back to the default colour is `null` on the pin, never a stored copy of the default.
   state = reduce(state, { type: "edited", key: "party", patch: { marker_background_color: null } });
   const sent = JSON.parse(serializeExternalPins(state.pins)) as Record<string, unknown>[];
@@ -315,7 +321,7 @@ test("editing rules: the list is fixed, the default colour is never absent, a pi
   // A saved notice ends with the next edit; a refusal stays until the next save.
   const saved = reduce({ ...state, outcome: { kind: "saved" } }, { type: "edited", key: "food", patch: { order: 7 } });
   assert.equal(saved.outcome, null);
-  const refused = reduce({ ...state, outcome: { kind: "refused", error: "dates-admin-stale-revision" } }, { type: "defaultColor", value: "#000000" });
+  const refused = reduce({ ...state, outcome: { kind: "refused", error: "dates-admin-stale-revision" } }, { type: "edited", key: "food", patch: { order: 9 } });
   assert.deepEqual(refused.outcome, { kind: "refused", error: "dates-admin-stale-revision" });
 });
 
@@ -369,7 +375,7 @@ test("what the browser receives is the named fields of a pin body, and nothing C
 
 // ---------------------------------------------------------------- what is drawn
 
-test("a third-party pin has its own outline and takes the catalogue's colour by day and at night", () => {
+test("an unknown key keeps the released plate and selected outline on the supplied type color", () => {
   const art = { emoji: "🎵", image_url: null, marker_background_color: null };
   const markup = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(EventIconPin, { icon: art, ...props }));
   const path = (html: string) => /<path d="([^"]+)"/.exec(html)![1];
@@ -380,10 +386,10 @@ test("a third-party pin has its own outline and takes the catalogue's colour by 
   // The same box and the same tip: only the head differs.
   for (const html of [member, external]) { assert.match(html, /viewBox="0 0 48 60"/); assert.match(path(html), /24 57\.5/); }
   for (const dark of [false, true]) assert.match(markup({ shape: "external", defaultColor: "#6D5BD0", dark }), /--event-pin-color:#6D5BD0;--event-pin-stroke:#FFFFFF;--event-pin-ring:#6D5BD0/);
-  // A colour of its own wins over the catalogue's; a member pin keeps the orange of its mode.
+  // A colour of its own wins over the catalogue's; the member default follows the scheme.
   assert.match(renderToStaticMarkup(createElement(EventIconPin, { icon: { ...art, marker_background_color: "#FF2D95" }, shape: "external", defaultColor: "#6D5BD0" })), /--event-pin-color:#FF2D95/);
-  assert.match(markup({ dark: true }), /--event-pin-color:#FFA45F/);
-  assert.match(markup({ shape: "external", defaultColor: "not a colour" }), /--event-pin-color:#F68B3F/, "a default that is no colour is not painted");
+  assert.match(markup({ dark: true }), /--event-pin-color:#FF7A45/);
+  assert.match(markup({ shape: "external", defaultColor: "not a colour" }), /--event-pin-color:#CC420C/, "a default that is no colour is not painted");
   assert.match(markup({ shape: "external", defaultColor: "#6D5BD0", selected: true, size: "small" }), /class="dates-event-icon-pin external small selected"/);
 });
 
@@ -416,13 +422,15 @@ test("the editor renders the genuine catalogue whole in English and Hungarian", 
     assert.ok(html.includes(`value="${escaped(state.pins.find(pin => pin.key === "arts")!.name_hu)}"`));
     assert.doesNotMatch(html, /type="checkbox"|<select/);
     for (const absent of [copyOf.eventIcons.add, copyOf.eventIcons.enabled, copyOf.eventIcons.default, copyOf.eventIcons.filterAll]) assert.equal(html.includes(`>${escaped(absent)}<`), false, absent);
-    // The catalogue's colour, in its own field and on every pin without a colour of its own; the one custom colour on its pin.
-    assert.ok(html.includes(`value="#5B4BC4"`));
-    assert.equal((html.match(/class="dates-event-icon-pin external large"[^>]*--event-pin-color:#5B4BC4/g) ?? []).length, 10);
-    assert.equal((html.match(/class="dates-event-icon-pin external large"[^>]*--event-pin-color:#FF2D95/g) ?? []).length, 1);
-    // Day and night previews in the external shape, and one member pin beside it.
+    assert.doesNotMatch(html, /dates-external-pin-default|#5B4BC4/);
+    for (const row of state.pins.filter(row => row.image_url === null)) {
+      assert.ok(html.includes("#dates-pin-external_" + row.key));
+      assert.ok(html.includes('fill="' + (row.marker_background_color ?? row.type_default_marker_background_color) + '"'));
+    }
+    assert.ok(html.includes("--event-pin-color:#7C68E6"), "the uploaded arts picture keeps its plate on the type color");
+    assert.ok(html.includes(escaped(copyOf.eventIcons.glyphHelp)));
     assert.equal((html.match(/class="dates-event-pin-preview (day|night)"/g) ?? []).length, 2);
-    assert.equal((html.match(/class="dates-event-icon-pin small"/g) ?? []).length, 1, "one member pin, in the comparison");
+    assert.equal((html.match(/#dates-pin-coffee"/g) ?? []).length, 1, "one member pin beside the third-party pin");
     assert.ok(html.includes(escaped(copyOf.externalPins.compareMember)) && html.includes(escaped(copyOf.externalPins.compareExternal)));
     // Nothing changed yet: the save is blocked and says why.
     assert.ok(html.includes(escaped(copyOf.eventIcons.blockClean)));
@@ -439,12 +447,12 @@ test("the editor says what blocks a save, and offers the two exits of a save in 
     const broken = render(locale, reduce(loaded(), { type: "edited", key: "food", patch: { emoji: "" } }, { type: "reason", value: "Icons" }));
     assert.ok(broken.includes(escaped(copyOf.externalPins.problemsElsewhere)) && broken.includes(escaped(copyOf.eventIcons.problems.emoji.required)));
     const command = genuineCommand();
-    const doubt = render(locale, reduce(reduce(loaded(), ...GENUINE_EDITS), { type: "saveStarted", command }, { type: "saveAnswered", response: null }));
+    const doubt = render(locale, reduce(reduce(withHistoricalColor(), ...GENUINE_EDITS), { type: "saveStarted", command }, { type: "saveAnswered", response: null }));
     for (const text of [copyOf.eventIcons.unknown, copyOf.eventIcons.retry, copyOf.eventIcons.reloadFromServer]) assert.ok(doubt.includes(escaped(text)), text);
     assert.match(doubt, /<fieldset class="dates-event-icon-fields" disabled="">/, "the fields are locked while the outcome is in doubt");
-    const stale = render(locale, reduce(reduce(loaded(), ...GENUINE_EDITS), { type: "saveStarted", command }, { type: "saveAnswered", response: wire("webadmin-pins-save-stale") }));
+    const stale = render(locale, reduce(reduce(withHistoricalColor(), ...GENUINE_EDITS), { type: "saveStarted", command }, { type: "saveAnswered", response: wire("webadmin-pins-save-stale") }));
     assert.ok(stale.includes(escaped(copyOf.eventIcons.refusedStale)));
-    const saved = render(locale, reduce(reduce(loaded(), ...GENUINE_EDITS), { type: "saveStarted", command }, { type: "saveAnswered", response: wire("webadmin-pins-save") }));
+    const saved = render(locale, reduce(reduce(withHistoricalColor(), ...GENUINE_EDITS), { type: "saveStarted", command }, { type: "saveAnswered", response: wire("webadmin-pins-save") }));
     assert.ok(saved.includes(escaped(copyOf.externalPins.saved)));
   }
 });

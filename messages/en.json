@@ -1524,15 +1524,24 @@
             },
             "guidance": "The leaderboard appears only where members' suggestions are switched on (a switch of the Runtime settings). If a save stops half way, the panel says which settings it has already saved and keeps the rest of your changes for another try."
           },
+          "eventIcons": {
+            "title": "Event icons",
+            "purpose": "Choose the icons and pin colors members can use when they create an AreYouIn event.",
+            "actions": {
+              "1": "Select an icon to edit its names, emoji or uploaded picture.",
+              "2": "Leave the color empty for the AreYouIn accent in each scheme, or choose a custom color and check both previews."
+            },
+            "guidance": "Newer apps show a built-in icon when one exists. Older apps and keys without a built-in icon show the emoji. An uploaded picture takes precedence and appears on a white plate."
+          },
           "externalPins": {
             "title": "Third-party event pins",
-            "purpose": "Third-party events are sorted into eleven fixed types by their category, and every type has its own pin on the map. This panel sets the emoji or PNG, the names, the order and the pin color of each type, and the one default color of all third-party pins.",
+            "purpose": "Each of the eleven third-party event types has its own pin. Choose its names, order, artwork and optional color.",
             "actions": {
               "1": "Choose a type in the catalogue and edit its emoji or PNG, its Hungarian and English name and its order.",
-              "2": "Leave the pin color on Default to follow the default color of third-party pins, or choose Custom for a color of its own, and check the day and night preview.",
-              "3": "Enter a reason and save. One save stores the whole catalogue with the default color and is recorded in the audit log."
+              "2": "Leave the color empty to use the type’s family color, or choose Custom and check the day and night previews.",
+              "3": "Enter a reason and save. The audit log records the catalogue change."
             },
-            "guidance": "Types cannot be added or removed, and an event's type follows from its category: to move one event to another type, change its category in the external event editor. If the result of a save is unknown, use “Confirm / retry save” or “Reload from server” instead of repeating the change by hand."
+            "guidance": "Newer apps show a built-in icon when one exists. Older apps and keys without a built-in icon show the emoji. An uploaded picture takes precedence and appears on a white plate. To move one event to another type, edit its category. If a save has an unknown outcome, use “Confirm / retry save” or “Reload from server”."
           }
         }
       },
@@ -8715,7 +8724,8 @@
   "datesAdmin": {
     "eventIcons": {
       "title": "Event icons",
-      "copy": "Manage the icons of the event types and their pin colors. Several icons can belong to one type. A disabled icon is hidden from new choices; published events keep their icon.",
+      "glyphHelp": "Newer apps show a built-in icon when one exists. Older apps and keys without a built-in icon show the emoji. An uploaded picture takes precedence and appears on a white plate.",
+      "copy": "A member event type can offer several icons. Disabling an icon hides it from new choices. Published events keep their icon.",
       "loading": "Loading the icon catalogue…",
       "loadError": "The event icon catalogue could not be loaded. Use Refresh to try again; if it keeps failing, Core may not serve the icon catalogue yet.",
       "filterLabel": "Filter by event type",
@@ -8740,7 +8750,7 @@
       "nameEn": "English name",
       "emoji": "Emoji",
       "image": "Upload PNG",
-      "imageHint": "Transparent PNG, 16 to 2048 px, up to 2 MB. The emoji is used when the image cannot load.",
+      "imageHint": "Transparent PNG, 16–2048 px, up to 2 MB. If the image cannot load, the pin shows its emoji.",
       "imageError": "The image was not uploaded. Choose a valid PNG of up to 2 MB, or try again.",
       "imageUploaded": "A PNG image is set for this icon.",
       "removeImage": "Use emoji only",
@@ -8761,9 +8771,9 @@
         "coral": "Coral",
         "yellow": "Yellow"
       },
-      "colorReset": "Reset to orange",
+      "colorReset": "Use the AreYouIn accent",
       "colorBase": "Base color: {color}",
-      "colorDefaultHint": "Base color: {day} by day, {night} at night. The pin color appears on the map, in the icon picker and on generated map images.",
+      "colorDefaultHint": "With no custom color, member pins use the AreYouIn accent, {day} by day and {night} at night.",
       "colorPreview": "Preview",
       "colorDay": "Day",
       "colorNight": "Night",
@@ -8815,23 +8825,20 @@
     },
     "externalPins": {
       "title": "Third-party event pins",
-      "copy": "Third-party events (a concert, a match, a festival…) get one of eleven fixed types. The type follows from the event's category, which the AI assigns and an administrator can change on the event. Here you set how the pin of each type looks; types cannot be added or removed.",
+      "copy": "Each third-party event gets one of eleven pin types from its category. To change one event’s type, edit its category on the event.",
       "loading": "Loading the pin catalogue…",
       "loadError": "The third-party pin catalogue could not be loaded. Use Refresh to try again; if it keeps failing, Core may not serve this catalogue yet.",
       "catalogLabel": "Third-party event types. Choose the type to edit.",
       "untitled": "Unnamed type",
-      "defaultColorTitle": "Default color of third-party pins",
-      "defaultColorHint": "Every type without a color of its own gets this color, by day and at night. It is saved together with the types.",
-      "defaultColorReset": "Reset to {color}",
-      "defaultColorInvalid": "Enter a six-digit HEX color, for example {color}. The default color cannot be left empty.",
+
       "edit": "Edit type",
       "covers": "Categories",
       "coversHint": "Events of these categories get this pin. To move one event to another type, change its category in the external event editor.",
-      "colorReset": "Use the default color",
-      "colorBase": "Default color: {color}",
-      "colorDefaultHint": "This type uses the default color of third-party pins: {color}.",
+      "colorReset": "Use the type color",
+      "colorBase": "Type color {color}",
+      "colorDefaultHint": "With no custom color, this type uses its family color, {color}, by day and at night.",
       "swatches": {
-        "default": "Default color",
+        "default": "Type color",
         "blue": "Blue",
         "teal": "Teal",
         "magenta": "Magenta",

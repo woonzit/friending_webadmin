@@ -1524,15 +1524,24 @@
             },
             "guidance": "A ranglista csak ott jelenik meg, ahol a tagok javaslatai be vannak kapcsolva (ez a Runtime beállítások egyik kapcsolója). Ha a mentés félúton megáll, a panel megmondja, mely beállításokat mentette már el, a többi módosításodat pedig megőrzi a következő próbálkozáshoz."
           },
+          "eventIcons": {
+            "title": "Eseményikonok",
+            "purpose": "Itt állíthatod be a tagi eseményeknél választható ikonokat és pinszíneket.",
+            "actions": {
+              "1": "Válassz ikont a nevei, az emojija vagy a feltöltött képe módosításához.",
+              "2": "Az AreYouIn nappali és éjszakai kiemelőszínéhez hagyd üresen a színt, vagy válassz egyedi színt, és nézd meg mindkét előnézetet."
+            },
+            "guidance": "Az újabb appok a beépített ikont mutatják, ha van ilyen. A régebbi appok és a beépített ikon nélküli típusok az emojit jelenítik meg. A feltöltött kép elsőbbséget élvez, és fehér alapon jelenik meg."
+          },
           "externalPins": {
             "title": "Külső események pinjei",
-            "purpose": "A külső események a kategóriájuk alapján tizenegy rögzített típusba kerülnek, és minden típusnak saját pinje van a térképen. Ez a panel állítja be a típusok emojiját vagy PNG-képét, nevét, sorrendjét és pinszínét, valamint a külső pinek közös alapszínét.",
+            "purpose": "A tizenegy külső eseménytípusnak saját pinje van. Itt állíthatod be a nevüket, sorrendjüket, ikonképüket és egyedi színüket.",
             "actions": {
               "1": "Válassz egy típust a katalógusban, és szerkeszd az emojiját vagy PNG-képét, a magyar és az angol nevét, valamint a sorrendjét.",
-              "2": "A pinszínt hagyd Alapértelmezetten, ha a külső pinek alapszínét kövesse, vagy válaszd az Egyedit saját színhez, és nézd meg a nappali és az éjszakai előnézetet.",
-              "3": "Adj meg indokot, és ments. Egy mentés a teljes katalógust tárolja az alapszínnel együtt, és bekerül az auditnaplóba."
+              "2": "Hagyd üresen a színt a típuscsalád színének használatához, vagy válassz egyedi színt, és ellenőrizd a nappali és éjszakai előnézetet.",
+              "3": "Adj meg indokot, majd mentsd a katalógust. A módosítás bekerül az auditnaplóba."
             },
-            "guidance": "Típust felvenni vagy törölni nem lehet, az esemény típusa pedig a kategóriájából adódik: egy eseményt úgy tehetsz át másik típusba, hogy a külső esemény szerkesztőjében módosítod a kategóriáját. Ha a mentés eredménye nem ismert, a módosítás kézi megismétlése helyett használd a „Mentés ellenőrzése / újrapróbálása” vagy az „Újratöltés a szerverről” gombot."
+            "guidance": "Az újabb appok a beépített ikont mutatják, ha van ilyen. A régebbi appok és a beépített ikon nélküli típusok az emojit jelenítik meg. A feltöltött kép elsőbbséget élvez, és fehér alapon jelenik meg. Egy esemény típusát a kategóriája szerkesztésével módosíthatod. Ha a mentés eredménye ismeretlen, használd a „Mentés ellenőrzése / újrapróbálása” vagy az „Újratöltés a szerverről” gombot."
           }
         }
       },
@@ -8715,7 +8724,8 @@
   "datesAdmin": {
     "eventIcons": {
       "title": "Eseményikonok",
-      "copy": "Itt kezelheted az eseménytípusok ikonjait és pinszíneit. Egy típushoz több ikon is tartozhat. A kikapcsolt ikon új eseménynél nem választható, a korábbi eseményeken megmarad.",
+      "glyphHelp": "Az újabb appok a beépített ikont mutatják, ha van ilyen. A régebbi appok és a beépített ikon nélküli típusok az emojit jelenítik meg. A feltöltött kép elsőbbséget élvez, és fehér alapon jelenik meg.",
+      "copy": "Egy tagi eseménytípushoz több ikon is tartozhat. A kikapcsolt ikont új eseménynél már nem lehet választani. A közzétett események megtartják az ikonjukat.",
       "loading": "Az ikonkatalógus betöltése…",
       "loadError": "Az ikonkatalógust nem sikerült betölteni. Próbáld újra a Frissítés gombbal; ha továbbra sem megy, a Core talán még nem szolgálja ki az ikonkatalógust.",
       "filterLabel": "Szűrés eseménytípus szerint",
@@ -8740,7 +8750,7 @@
       "nameEn": "Angol név",
       "emoji": "Emoji",
       "image": "PNG feltöltése",
-      "imageHint": "Átlátszó PNG, 16–2048 px, legfeljebb 2 MB. Ha a kép nem tölthető be, az emoji jelenik meg.",
+      "imageHint": "Átlátszó PNG, 16–2048 px, legfeljebb 2 MB. Ha a kép nem töltődik be, az emoji jelenik meg.",
       "imageError": "A képet nem sikerült feltölteni. Válassz érvényes, legfeljebb 2 MB-os PNG-t, vagy próbáld újra.",
       "imageUploaded": "Ehhez az ikonhoz PNG kép van beállítva.",
       "removeImage": "Csak emoji használata",
@@ -8761,9 +8771,9 @@
         "coral": "Korall",
         "yellow": "Sárga"
       },
-      "colorReset": "Visszaállítás narancsra",
+      "colorReset": "Az AreYouIn kiemelőszínének használata",
       "colorBase": "Alapszín: {color}",
-      "colorDefaultHint": "Alapszín: nappal {day}, éjjel {night}. A pinszín a térképen, az ikonválasztóban és az elkészített térképképeken jelenik meg.",
+      "colorDefaultHint": "Egyedi szín nélkül a tagi pinek az AreYouIn kiemelőszínét használják. Nappal {day}, éjjel {night} a színük.",
       "colorPreview": "Előnézet",
       "colorDay": "Nappal",
       "colorNight": "Éjjel",
@@ -8815,23 +8825,19 @@
     },
     "externalPins": {
       "title": "Külső események pinjei",
-      "copy": "A külső események (koncert, meccs, fesztivál…) tizenegy rögzített típus egyikébe kerülnek. A típus az esemény kategóriájából adódik: azt az MI állítja be, és az eseménynél egy adminisztrátor módosíthatja. Itt azt adod meg, hogyan nézzen ki az egyes típusok pinje; típust felvenni vagy törölni nem lehet.",
+      "copy": "Minden külső esemény a kategóriája alapján kapja meg a tizenegy pintípus egyikét. Egy esemény típusát az esemény kategóriájának módosításával változtathatod meg.",
       "loading": "A pinkatalógus betöltése…",
       "loadError": "A külső események pinkatalógusát nem sikerült betölteni. Próbáld újra a Frissítés gombbal; ha továbbra sem megy, a Core talán még nem szolgálja ki ezt a katalógust.",
       "catalogLabel": "Külső eseménytípusok. Válaszd ki a szerkesztendő típust.",
       "untitled": "Névtelen típus",
-      "defaultColorTitle": "Külső pinek alapszíne",
-      "defaultColorHint": "Ezt a színt kapja minden típus, amelynek nincs saját színe, nappal és éjjel egyaránt. A típusokkal együtt mentjük.",
-      "defaultColorReset": "Visszaállítás erre: {color}",
-      "defaultColorInvalid": "Adj meg hatjegyű HEX színt, például: {color}. Az alapszín nem maradhat üresen.",
       "edit": "Típus szerkesztése",
       "covers": "Kategóriák",
       "coversHint": "Az ilyen kategóriájú események kapják ezt a pint. Ha egy eseményt másik típusba tennél, a külső esemény szerkesztőjében módosítsd a kategóriáját.",
-      "colorReset": "Alapszín használata",
-      "colorBase": "Alapszín: {color}",
-      "colorDefaultHint": "Ez a típus a külső pinek alapszínét használja: {color}.",
+      "colorReset": "A típus színének használata",
+      "colorBase": "A típus színe {color}",
+      "colorDefaultHint": "Egyedi szín nélkül a típus nappal és éjjel is a típuscsalád színét használja ({color}).",
       "swatches": {
-        "default": "Alapszín",
+        "default": "A típus színe",
         "blue": "Kék",
         "teal": "Türkizzöld",
         "magenta": "Magenta",
