@@ -15,7 +15,8 @@
             "order": 5,
             "categories": [
                 "concert"
-            ]
+            ],
+            "type_default_marker_background_color": "#E0457B"
         },
         {
             "key": "sport",
@@ -28,7 +29,8 @@
             "categories": [
                 "sport_match",
                 "sport_participation"
-            ]
+            ],
+            "type_default_marker_background_color": "#0E97A8"
         },
         {
             "key": "party",
@@ -40,7 +42,8 @@
             "order": 30,
             "categories": [
                 "club_night"
-            ]
+            ],
+            "type_default_marker_background_color": "#E0457B"
         },
         {
             "key": "festival",
@@ -52,7 +55,8 @@
             "order": 40,
             "categories": [
                 "festival"
-            ]
+            ],
+            "type_default_marker_background_color": "#E0457B"
         },
         {
             "key": "arts",
@@ -66,7 +70,8 @@
                 "theatre",
                 "cinema",
                 "exhibition"
-            ]
+            ],
+            "type_default_marker_background_color": "#7C68E6"
         },
         {
             "key": "learning",
@@ -79,7 +84,8 @@
             "categories": [
                 "talk",
                 "workshop"
-            ]
+            ],
+            "type_default_marker_background_color": "#7C68E6"
         },
         {
             "key": "market",
@@ -91,7 +97,8 @@
             "order": 70,
             "categories": [
                 "market"
-            ]
+            ],
+            "type_default_marker_background_color": "#F2C230"
         },
         {
             "key": "food",
@@ -103,7 +110,8 @@
             "order": 80,
             "categories": [
                 "food_drink"
-            ]
+            ],
+            "type_default_marker_background_color": "#F2C230"
         },
         {
             "key": "community",
@@ -115,7 +123,8 @@
             "order": 90,
             "categories": [
                 "community"
-            ]
+            ],
+            "type_default_marker_background_color": "#6B7A99"
         },
         {
             "key": "outdoor",
@@ -127,7 +136,8 @@
             "order": 100,
             "categories": [
                 "outdoor"
-            ]
+            ],
+            "type_default_marker_background_color": "#0E97A8"
         },
         {
             "key": "other",
@@ -139,7 +149,8 @@
             "order": 110,
             "categories": [
                 "other"
-            ]
+            ],
+            "type_default_marker_background_color": "#6B7A99"
         }
     ],
     "message": 200,

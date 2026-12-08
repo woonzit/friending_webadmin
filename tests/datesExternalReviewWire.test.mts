@@ -23,9 +23,9 @@ const route = (entry: Entry) => entry.route.replace(/^\/v1\/webadmin\//, "");
 
 test("the corpus is Core's, byte for byte: every body has the sha256 its manifest names, and nothing else is here", () => {
   assert.equal(manifest.contract, "friending-dates-external-review-wire-v1");
-  // Re-pinned to the D-149 yield lane (Core ef10bc77): `drop_detail` on the run detail, and the span / ongoing / date-only details.
-  assert.equal(manifest.source_commit, "d9f54d599012d648dfbf1c42e82821748c4f76a1");
-  assert.equal(manifest.fixture_set_sha256, "c8660e08dbec515cb6e40577fa2de0a8315c0d1d56d4bffb056644b57081d78e");
+  // The D-162 pin binds the complete review corpus, including the member-facing family colors.
+  assert.equal(manifest.source_commit, "86b734f88fff8910303f646388aa8386d649a64f");
+  assert.equal(manifest.fixture_set_sha256, "42b36158ebea4f1257c15089565579172ec51574d27d597edc684031c59a82bc");
   const lines = manifest.fixtures.map(({ file, sha256 }) => {
     assert.equal(createHash("sha256").update(bytes(file)).digest("hex"), sha256, file);
     return `${file}\0${sha256}`;

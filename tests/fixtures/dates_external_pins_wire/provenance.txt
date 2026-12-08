@@ -1,12 +1,9 @@
 dates_external_pins_wire: bodies Core answers on /v1/webadmin/dates_external_pins and
 /v1/webadmin/dates_external_pins_save (the catalogue of third-party event pins).
 
-Source: Core tests/fixtures/dates_external_pins_admin_wire at commit
-        7276444db15d365fce4db334bca6d04b994bc6ce (local on Core main, not yet published when
-        copied on 2026-10-09). The corpus was generated at
-        a356553affc4a2afddad46e5b38345d9d2f34df7 (manifest.json, `source_commit`) by
-        tests/dates_external_pins_admin_fixture_dump.php: both routes through the real secret
-        middleware, router, controller, storage and Response::send.
+Source: Core tests/fixtures/dates_external_pins_admin_wire at d669f0543a96632110c014e014e21f1c2328cb19.
+        The corpus was captured twice at 86b734f88fff8910303f646388aa8386d649a64f using
+        tests/dates_external_pins_admin_fixture_dump.php through the real routes and storage.
 How:    BYTE COPIES of the eleven files of that directory, manifest.json included; nothing
         was edited. tests/datesExternalPins.test.mts checks every body against the sha256
         the manifest names, so a body changed here is noticed. In Core's capture `server_now`
@@ -29,10 +26,10 @@ NOT a file of Core's corpus:
 
 webadmin-pins-save.request  The parameters of the save whose receipt is webadmin-pins-save.json.
         Core's corpus does not carry them, so they were reconstructed: lines 56-64 of the
-        generator at a356553a, run unchanged (PHP 8.5) against webadmin-pins-read-default.json.
+        generator at 86b734f8, run unchanged (PHP 8.5) against webadmin-pins-read-default.json.
         `pins` is the JSON text PHP's json_encode gave. It is a form this console never sends
         and its bridge refuses (400 invalid-input): two colours in lower case, a name with a
-        no-break space and a space at its edges, and one row that carries `categories`. Core
+        no-break space and a space at its edges, and the read-only family colors and one row that carries `categories`. Core
         accepts it and stores it normalised, which is why its receipt is a receipt of the same
         catalogue as this console's editor sends it (the tests build that request from the
         editor's reducer) and not of this literal form.

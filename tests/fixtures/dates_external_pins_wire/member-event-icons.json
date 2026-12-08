@@ -11,7 +11,7 @@
             "enabled": true,
             "is_default": false,
             "order": 10,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#0E97A8"
         },
         "sport_participation": {
             "key": "external_sport",
@@ -22,7 +22,7 @@
             "enabled": true,
             "is_default": false,
             "order": 10,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#0E97A8"
         },
         "concert": {
             "key": "external_music",
@@ -33,7 +33,7 @@
             "enabled": true,
             "is_default": false,
             "order": 5,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#E0457B"
         },
         "club_night": {
             "key": "external_party",
@@ -55,7 +55,7 @@
             "enabled": true,
             "is_default": false,
             "order": 40,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#E0457B"
         },
         "theatre": {
             "key": "external_arts",
@@ -66,7 +66,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "cinema": {
             "key": "external_arts",
@@ -77,7 +77,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "exhibition": {
             "key": "external_arts",
@@ -88,7 +88,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "talk": {
             "key": "external_learning",
@@ -99,7 +99,7 @@
             "enabled": true,
             "is_default": false,
             "order": 60,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "workshop": {
             "key": "external_learning",
@@ -110,7 +110,7 @@
             "enabled": true,
             "is_default": false,
             "order": 60,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "market": {
             "key": "external_market",
@@ -121,7 +121,7 @@
             "enabled": true,
             "is_default": false,
             "order": 70,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#F2C230"
         },
         "food_drink": {
             "key": "external_food",
@@ -132,7 +132,7 @@
             "enabled": true,
             "is_default": false,
             "order": 80,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#F2C230"
         },
         "community": {
             "key": "external_community",
@@ -143,7 +143,7 @@
             "enabled": true,
             "is_default": false,
             "order": 90,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#6B7A99"
         },
         "outdoor": {
             "key": "external_outdoor",
@@ -154,7 +154,7 @@
             "enabled": true,
             "is_default": false,
             "order": 100,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#0E97A8"
         },
         "other": {
             "key": "external_other",
@@ -165,7 +165,7 @@
             "enabled": true,
             "is_default": false,
             "order": 110,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#6B7A99"
         }
     },
     "en": {
@@ -178,7 +178,7 @@
             "enabled": true,
             "is_default": false,
             "order": 10,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#0E97A8"
         },
         "sport_participation": {
             "key": "external_sport",
@@ -189,7 +189,7 @@
             "enabled": true,
             "is_default": false,
             "order": 10,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#0E97A8"
         },
         "concert": {
             "key": "external_music",
@@ -200,7 +200,7 @@
             "enabled": true,
             "is_default": false,
             "order": 5,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#E0457B"
         },
         "club_night": {
             "key": "external_party",
@@ -222,7 +222,7 @@
             "enabled": true,
             "is_default": false,
             "order": 40,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#E0457B"
         },
         "theatre": {
             "key": "external_arts",
@@ -233,7 +233,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "cinema": {
             "key": "external_arts",
@@ -244,7 +244,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "exhibition": {
             "key": "external_arts",
@@ -255,7 +255,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "talk": {
             "key": "external_learning",
@@ -266,7 +266,7 @@
             "enabled": true,
             "is_default": false,
             "order": 60,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "workshop": {
             "key": "external_learning",
@@ -277,7 +277,7 @@
             "enabled": true,
             "is_default": false,
             "order": 60,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#7C68E6"
         },
         "market": {
             "key": "external_market",
@@ -288,7 +288,7 @@
             "enabled": true,
             "is_default": false,
             "order": 70,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#F2C230"
         },
         "food_drink": {
             "key": "external_food",
@@ -299,7 +299,7 @@
             "enabled": true,
             "is_default": false,
             "order": 80,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#F2C230"
         },
         "community": {
             "key": "external_community",
@@ -310,7 +310,7 @@
             "enabled": true,
             "is_default": false,
             "order": 90,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#6B7A99"
         },
         "outdoor": {
             "key": "external_outdoor",
@@ -321,7 +321,7 @@
             "enabled": true,
             "is_default": false,
             "order": 100,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#0E97A8"
         },
         "other": {
             "key": "external_other",
@@ -332,7 +332,7 @@
             "enabled": true,
             "is_default": false,
             "order": 110,
-            "marker_background_color": "#5B4BC4"
+            "marker_background_color": "#6B7A99"
         }
     }
 }

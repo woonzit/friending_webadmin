@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
     "contract": "dates-external-pins-v1",
-    "source_commit": "a356553affc4a2afddad46e5b38345d9d2f34df7",
-    "fixture_set_sha256": "396410cdfafe787e6b54bc4cc1853ff9a69706e166412e908bed6a7097031bbd",
+    "source_commit": "86b734f88fff8910303f646388aa8386d649a64f",
+    "fixture_set_sha256": "fb78670a562fc3b26438b15d4945dfb7d4332ec2d4c35e59e86be3c828244ae0",
     "provenance": {
         "generator": "tests/dates_external_pins_admin_fixture_dump.php",
         "generator_sha256": "3614e76ca1959c3c4edfbe47c9dd2ffbddb8c9eded19642e005f54d9cffb5379",
@@ -32,9 +32,11 @@
             "src/Http/Controllers/BrowseController.php",
             "src/Http/Controllers/ChatController.php",
             "src/Http/Controllers/ChatRequestController.php",
+            "src/Http/Controllers/ConnectController.php",
             "src/Http/Controllers/DatesChatController.php",
             "src/Http/Controllers/DatesController.php",
             "src/Http/Controllers/DatesEventSuggestionController.php",
+            "src/Http/Controllers/DatesExternalCorrectionController.php",
             "src/Http/Controllers/DatesExternalMembershipController.php",
             "src/Http/Controllers/DatesHostTransferController.php",
             "src/Http/Controllers/DatesLiveController.php",
@@ -42,24 +44,34 @@
             "src/Http/Controllers/DatesNotificationController.php",
             "src/Http/Controllers/DatesReviewController.php",
             "src/Http/Controllers/DatesSafetyController.php",
+            "src/Http/Controllers/DatesWaitlistController.php",
+            "src/Http/Controllers/DatesWallController.php",
+            "src/Http/Controllers/DiditAttemptController.php",
             "src/Http/Controllers/EmailVerificationController.php",
+            "src/Http/Controllers/ExploreEarlyController.php",
             "src/Http/Controllers/FeedController.php",
             "src/Http/Controllers/FootprintController.php",
             "src/Http/Controllers/ForcedVerificationAdminController.php",
+            "src/Http/Controllers/FriendingStartController.php",
             "src/Http/Controllers/GiveawayController.php",
+            "src/Http/Controllers/GoWebController.php",
             "src/Http/Controllers/GoogleRtdnController.php",
             "src/Http/Controllers/HealthController.php",
             "src/Http/Controllers/HelpSupportController.php",
             "src/Http/Controllers/IcebreakerController.php",
+            "src/Http/Controllers/IdentityVerificationController.php",
             "src/Http/Controllers/IntoTagController.php",
             "src/Http/Controllers/InvitesController.php",
             "src/Http/Controllers/IosadminController.php",
             "src/Http/Controllers/JoinController.php",
             "src/Http/Controllers/LocationController.php",
+            "src/Http/Controllers/MeetController.php",
             "src/Http/Controllers/MembershipController.php",
             "src/Http/Controllers/MembershipStoreController.php",
             "src/Http/Controllers/ModerationController.php",
+            "src/Http/Controllers/NewsroomController.php",
             "src/Http/Controllers/NotificationController.php",
+            "src/Http/Controllers/PasskeyController.php",
             "src/Http/Controllers/PeopleController.php",
             "src/Http/Controllers/PersonaController.php",
             "src/Http/Controllers/PersonaScreensAdminController.php",
@@ -83,6 +95,7 @@
             "src/Http/Controllers/RetiredFeatureController.php",
             "src/Http/Controllers/SessionActivityController.php",
             "src/Http/Controllers/SettingsController.php",
+            "src/Http/Controllers/SharingController.php",
             "src/Http/Controllers/SportInterestController.php",
             "src/Http/Controllers/SubscriptionController.php",
             "src/Http/Controllers/UserController.php",
@@ -97,10 +110,13 @@
             "src/Http/Controllers/WebadminDatesIntakeController.php",
             "src/Http/Controllers/WebadminDatesResearchController.php",
             "src/Http/Controllers/WebadminFeatureSwitchesController.php",
+            "src/Http/Controllers/WebadminFriendingStartPolicyController.php",
+            "src/Http/Controllers/WebadminGoPreordersController.php",
             "src/Http/Controllers/WebadminIntoTagModerationController.php",
             "src/Http/Controllers/WebadminInviteConfigurationController.php",
             "src/Http/Controllers/WebadminLayer2Controller.php",
             "src/Http/Controllers/WebadminLocationAccessPolicyController.php",
+            "src/Http/Controllers/WebadminMailDeliveryController.php",
             "src/Http/Controllers/WebadminMemberBirthdayLockController.php",
             "src/Http/Controllers/WebadminMembershipController.php",
             "src/Http/Controllers/WebadminModeCardsController.php",
@@ -110,10 +126,14 @@
             "src/Http/Controllers/WebadminProfileTextModerationController.php",
             "src/Http/Controllers/WebadminProfileVerificationController.php",
             "src/Http/Controllers/WebadminSectionTeasersController.php",
+            "src/Http/Controllers/WebadminWaitlistController.php",
             "src/Http/Middleware/AuthMiddleware.php",
+            "src/Http/Middleware/ConnectBoundaryMiddleware.php",
             "src/Http/Middleware/DatesApiVersionMiddleware.php",
             "src/Http/Middleware/DatesRestrictionMiddleware.php",
+            "src/Http/Middleware/ForcedVerificationExploreRedactionFilter.php",
             "src/Http/Middleware/ForcedVerificationGateMiddleware.php",
+            "src/Http/Middleware/GoWebSecretMiddleware.php",
             "src/Http/Middleware/JoinWebSecretMiddleware.php",
             "src/Http/Middleware/SessionBoundaryMiddleware.php",
             "src/Http/Middleware/StorefrontCountryMiddleware.php",
@@ -132,10 +152,12 @@
             "src/Services/DatesExternalPinService.php",
             "src/Services/DatesModerationReadService.php",
             "src/Services/DatesTransaction.php",
+            "src/Services/ForcedVerificationService.php",
             "src/Services/MongoAdministrativeMessageConsentStore.php",
             "src/Services/ProfileIntentsService.php",
             "src/Support/AppAppearancePolicy.php",
             "src/Support/AuthMethodPolicy.php",
+            "src/Support/ConnectPolicy.php",
             "src/Support/DatesAdminInput.php",
             "src/Support/DatesCanonicalPayload.php",
             "src/Support/DatesEventIcons.php",
@@ -143,6 +165,7 @@
             "src/Support/DatesExternalPins.php",
             "src/Support/DatesId.php",
             "src/Support/EventAi/EventImageNormalizer.php",
+            "src/Support/ForcedVerificationExplorePolicy.php",
             "src/Support/ForcedVerificationPolicy.php",
             "src/Support/IpGeo.php",
             "src/Support/MongoNamespacePolicy.php",
@@ -166,7 +189,7 @@
             "route": null,
             "http_status": 200,
             "status_code": null,
-            "sha256": "02c8f61d548d28c523b06951f2722a661039b736a6ac30f1d49e5eee1654dc82"
+            "sha256": "5f9f289cca8bb55e9e10add99685cf83ff1265d55f4f97e57161fe004b4bd3a8"
         },
         {
             "file": "webadmin-pins-read-default.json",
@@ -174,7 +197,7 @@
             "route": "/v1/webadmin/dates_external_pins",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "fa24ae913ce964a747d5567d43a36f17a42b36913a5e46df334ee41be69f097e"
+            "sha256": "6d7f1c51c90d37d0c25acca07d28862510ea1546b265ccdeec0bfb392256de47"
         },
         {
             "file": "webadmin-pins-read-saved.json",
@@ -182,7 +205,7 @@
             "route": "/v1/webadmin/dates_external_pins_save",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "082a6604e96bc3305d975ac1098db445b3c62d313b59c12389b2ed08103ed1f8"
+            "sha256": "7fca93a68847bf817df9099da56a09b1f66937ec65225760b970ff7fa3b4e205"
         },
         {
             "file": "webadmin-pins-save-default-color-null.json",
@@ -206,7 +229,7 @@
             "route": "/v1/webadmin/dates_external_pins_save",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "43861d282f83e2fea3b75c9a78b051a5281d3b9a5a6ce34b20349d7e5abfe750"
+            "sha256": "707e9815ba344700666243d2adfe6d9623be6b4464df3ea77a5b87bb62540541"
         },
         {
             "file": "webadmin-pins-save-stale.json",
@@ -238,7 +261,7 @@
             "route": "/v1/webadmin/dates_external_pins_save",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "2b03feb597a1229597373e6e3dd7c49767eaab348e187a427524171950087d87"
+            "sha256": "0e8149942ad5521775d2522c4c1675ef2f4bb3d8cb24bd4e125702479cb7a011"
         }
     ]
 }

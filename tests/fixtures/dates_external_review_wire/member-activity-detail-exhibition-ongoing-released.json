@@ -148,7 +148,7 @@
             "enabled": true,
             "is_default": false,
             "order": 50,
-            "marker_background_color": "#6D5BD0"
+            "marker_background_color": "#7C68E6"
         },
         "map_snapshot": {
             "contract_version": 1,
@@ -162,6 +162,12 @@
             "latitude": null,
             "longitude": null,
             "zoom": null
+        },
+        "media": {
+            "contract_version": 1,
+            "maximum_photos": 8,
+            "photos": [],
+            "featured_photo_id": null
         }
     },
     "message": 200,

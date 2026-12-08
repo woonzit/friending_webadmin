@@ -42,8 +42,8 @@ test("the corpus is Core's, byte for byte: every body has the sha256 its manifes
   const manifest = raw("manifest.json") as { contract: string; source_commit: string; fixture_set_sha256: string; fixtures: { file: string; sha256: string; consumer: string }[] };
   assert.equal(manifest.contract, "dates-external-pins-v1");
   // The pin (docs/WIRE_CORPUS_PINNING.md): a body or a manifest changed here does not pass as Core's.
-  assert.equal(manifest.source_commit, "a356553affc4a2afddad46e5b38345d9d2f34df7");
-  assert.equal(manifest.fixture_set_sha256, "396410cdfafe787e6b54bc4cc1853ff9a69706e166412e908bed6a7097031bbd");
+  assert.equal(manifest.source_commit, "86b734f88fff8910303f646388aa8386d649a64f");
+  assert.equal(manifest.fixture_set_sha256, "fb78670a562fc3b26438b15d4945dfb7d4332ec2d4c35e59e86be3c828244ae0");
   const lines = manifest.fixtures.map(({ file, sha256 }) => {
     assert.equal(createHash("sha256").update(bytes(file)).digest("hex"), sha256, file);
     return `${file}\0${sha256}`;
@@ -133,8 +133,8 @@ test("genuine save receipt and its replay settle the request this editor sends; 
   const command = genuineCommand();
   // The same catalogue as Core's generator posted, in this console's form: the editable fields only, colours in upper
   // case, names trimmed.
-  const posted = JSON.parse(GENERATOR_FORM.pins) as (DatesExternalPinFields & { categories?: string[] })[];
-  assert.deepEqual(JSON.parse(command.pins), posted.map(({ categories: _categories, ...pin }) => ({ ...pin,
+  const posted = JSON.parse(GENERATOR_FORM.pins) as (DatesExternalPinFields & { categories?: string[]; type_default_marker_background_color: string })[];
+  assert.deepEqual(JSON.parse(command.pins), posted.map(({ categories: _categories, type_default_marker_background_color: _typeColor, ...pin }) => ({ ...pin,
     marker_background_color: pin.marker_background_color?.toUpperCase() ?? null, name_en: pin.name_en.trim(), name_hu: pin.name_hu.trim() })));
   assert.deepEqual({ ...command, pins: "" }, { pins: "", default_marker_background_color: "#5B4BC4", expected_revision: 0, reason: GENERATOR_FORM.reason, idempotency_key: GENERATOR_FORM.idempotency_key });
   assert.equal(normalizeDatesExternalPinsProxyBody("dates_external_pins_save", { ...command }) !== null, true, "the bridge forwards exactly this shape");
@@ -165,7 +165,7 @@ test("genuine save receipt and its replay settle the request this editor sends; 
 
 test("genuine: the generator's own form is refused by this bridge, and Core's answer to it is no receipt of that literal form", () => {
   const literal = { pins: GENERATOR_FORM.pins, default_marker_background_color: GENERATOR_FORM.default_marker_background_color, expected_revision: GENERATOR_FORM.expected_revision };
-  const posted = JSON.parse(GENERATOR_FORM.pins) as (DatesExternalPinFields & { categories?: string[] })[];
+  const posted = JSON.parse(GENERATOR_FORM.pins) as (DatesExternalPinFields & { categories?: string[]; type_default_marker_background_color: string })[];
   assert.deepEqual([literal.default_marker_background_color, posted.find(pin => pin.key === "party")!.marker_background_color, posted.find(pin => pin.key === "other")!.name_hu,
     posted.find(pin => pin.key === "sport")!.categories], ["#5b4bc4", "#ff2d95", " Minden más ", ["sport_match", "sport_participation"]]);
   assert.equal(normalizeDatesExternalPinsProxyBody("dates_external_pins_save", { ...GENERATOR_FORM }), null, "this console's bridge answers 400 and forwards nothing");

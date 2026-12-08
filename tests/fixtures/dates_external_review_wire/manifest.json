@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
     "contract": "friending-dates-external-review-wire-v1",
-    "source_commit": "d9f54d599012d648dfbf1c42e82821748c4f76a1",
-    "fixture_set_sha256": "c8660e08dbec515cb6e40577fa2de0a8315c0d1d56d4bffb056644b57081d78e",
+    "source_commit": "86b734f88fff8910303f646388aa8386d649a64f",
+    "fixture_set_sha256": "42b36158ebea4f1257c15089565579172ec51574d27d597edc684031c59a82bc",
     "selectors": {
         "member": {
             "dates_api_version": 1,
@@ -74,6 +74,7 @@
             "src/Http/Controllers/BrowseController.php",
             "src/Http/Controllers/ChatController.php",
             "src/Http/Controllers/ChatRequestController.php",
+            "src/Http/Controllers/ConnectController.php",
             "src/Http/Controllers/DatesChatController.php",
             "src/Http/Controllers/DatesController.php",
             "src/Http/Controllers/DatesEventSuggestionController.php",
@@ -85,17 +86,22 @@
             "src/Http/Controllers/DatesNotificationController.php",
             "src/Http/Controllers/DatesReviewController.php",
             "src/Http/Controllers/DatesSafetyController.php",
+            "src/Http/Controllers/DatesWaitlistController.php",
             "src/Http/Controllers/DatesWallController.php",
+            "src/Http/Controllers/DiditAttemptController.php",
             "src/Http/Controllers/EmailVerificationController.php",
+            "src/Http/Controllers/ExploreEarlyController.php",
             "src/Http/Controllers/FeedController.php",
             "src/Http/Controllers/FootprintController.php",
             "src/Http/Controllers/ForcedVerificationAdminController.php",
             "src/Http/Controllers/FriendingStartController.php",
             "src/Http/Controllers/GiveawayController.php",
+            "src/Http/Controllers/GoWebController.php",
             "src/Http/Controllers/GoogleRtdnController.php",
             "src/Http/Controllers/HealthController.php",
             "src/Http/Controllers/HelpSupportController.php",
             "src/Http/Controllers/IcebreakerController.php",
+            "src/Http/Controllers/IdentityVerificationController.php",
             "src/Http/Controllers/IntoTagController.php",
             "src/Http/Controllers/InvitesController.php",
             "src/Http/Controllers/IosadminController.php",
@@ -105,6 +111,7 @@
             "src/Http/Controllers/MembershipController.php",
             "src/Http/Controllers/MembershipStoreController.php",
             "src/Http/Controllers/ModerationController.php",
+            "src/Http/Controllers/NewsroomController.php",
             "src/Http/Controllers/NotificationController.php",
             "src/Http/Controllers/PasskeyController.php",
             "src/Http/Controllers/PeopleController.php",
@@ -146,6 +153,7 @@
             "src/Http/Controllers/WebadminDatesResearchController.php",
             "src/Http/Controllers/WebadminFeatureSwitchesController.php",
             "src/Http/Controllers/WebadminFriendingStartPolicyController.php",
+            "src/Http/Controllers/WebadminGoPreordersController.php",
             "src/Http/Controllers/WebadminIntoTagModerationController.php",
             "src/Http/Controllers/WebadminInviteConfigurationController.php",
             "src/Http/Controllers/WebadminLayer2Controller.php",
@@ -160,10 +168,14 @@
             "src/Http/Controllers/WebadminProfileTextModerationController.php",
             "src/Http/Controllers/WebadminProfileVerificationController.php",
             "src/Http/Controllers/WebadminSectionTeasersController.php",
+            "src/Http/Controllers/WebadminWaitlistController.php",
             "src/Http/Middleware/AuthMiddleware.php",
+            "src/Http/Middleware/ConnectBoundaryMiddleware.php",
             "src/Http/Middleware/DatesApiVersionMiddleware.php",
             "src/Http/Middleware/DatesRestrictionMiddleware.php",
+            "src/Http/Middleware/ForcedVerificationExploreRedactionFilter.php",
             "src/Http/Middleware/ForcedVerificationGateMiddleware.php",
+            "src/Http/Middleware/GoWebSecretMiddleware.php",
             "src/Http/Middleware/JoinWebSecretMiddleware.php",
             "src/Http/Middleware/SessionBoundaryMiddleware.php",
             "src/Http/Middleware/StorefrontCountryMiddleware.php",
@@ -230,14 +242,17 @@
             "src/Services/DatesNotificationReadService.php",
             "src/Services/DatesPairVisibility.php",
             "src/Services/DatesPhotoCleanupService.php",
+            "src/Services/DatesPlusLock.php",
             "src/Services/DatesReferenceService.php",
             "src/Services/DatesReportReasonService.php",
             "src/Services/DatesReportService.php",
+            "src/Services/DatesResearchArtworkService.php",
             "src/Services/DatesRestrictionService.php",
             "src/Services/DatesRuntimeConfiguration.php",
             "src/Services/DatesSafetyService.php",
             "src/Services/DatesTransaction.php",
             "src/Services/ForcedVerificationService.php",
+            "src/Services/IdentityVerificationConfigurationService.php",
             "src/Services/ModeratedUidSetService.php",
             "src/Services/MongoAdministrativeMessageConsentStore.php",
             "src/Services/MongoVerificationPolicyDataSource.php",
@@ -248,6 +263,7 @@
             "src/Services/ProfileVerificationConfigService.php",
             "src/Services/ProfileVerificationSubmissionMedia.php",
             "src/Services/StorefrontAttestationService.php",
+            "src/Services/StorefrontSwitchSettings.php",
             "src/Services/UserModerationService.php",
             "src/Services/VerificationMethodAvailabilityService.php",
             "src/Services/VerificationMethodPolicyService.php",
@@ -264,6 +280,8 @@
             "src/Support/AudienceVisibilityPolicy.php",
             "src/Support/AudienceVisibilityReadinessPolicy.php",
             "src/Support/AuthMethodPolicy.php",
+            "src/Support/ConnectPolicy.php",
+            "src/Support/DatesActivityMediaPolicy.php",
             "src/Support/DatesActivityPhotoPolicy.php",
             "src/Support/DatesActivityPolicy.php",
             "src/Support/DatesAdminInput.php",
@@ -271,6 +289,7 @@
             "src/Support/DatesChatPolicy.php",
             "src/Support/DatesCityKey.php",
             "src/Support/DatesContract.php",
+            "src/Support/DatesDiscoveryContract.php",
             "src/Support/DatesEventContract.php",
             "src/Support/DatesEventCorrectionContract.php",
             "src/Support/DatesEventDedupe.php",
@@ -282,6 +301,7 @@
             "src/Support/DatesEventIntakeProjection.php",
             "src/Support/DatesEventIntakeSettings.php",
             "src/Support/DatesEventOrigin.php",
+            "src/Support/DatesEventResearchBrief.php",
             "src/Support/DatesEventResearchDomainPolicy.php",
             "src/Support/DatesEventResearchPolicy.php",
             "src/Support/DatesEventText.php",
@@ -294,6 +314,7 @@
             "src/Support/DatesExternalEventInput.php",
             "src/Support/DatesExternalEventPolicy.php",
             "src/Support/DatesExternalEventProjection.php",
+            "src/Support/DatesExternalMediaPolicy.php",
             "src/Support/DatesExternalPins.php",
             "src/Support/DatesExternalPlacePolicy.php",
             "src/Support/DatesExternalRecheckPolicy.php",
@@ -303,6 +324,8 @@
             "src/Support/DatesInput.php",
             "src/Support/DatesMapSnapshotPolicy.php",
             "src/Support/DatesMembershipPolicy.php",
+            "src/Support/DatesPlusLockContract.php",
+            "src/Support/DatesPlusLockPolicy.php",
             "src/Support/DatesResearchDomain.php",
             "src/Support/DatesResearchPublicationPolicy.php",
             "src/Support/DatesResearchRobots.php",
@@ -313,6 +336,7 @@
             "src/Support/DatesViewerPolicy.php",
             "src/Support/DatesVisibilityPolicy.php",
             "src/Support/DatesWireResponse.php",
+            "src/Support/DiditPolicy.php",
             "src/Support/EmailProofPolicy.php",
             "src/Support/ErrorLogDestination.php",
             "src/Support/EventAi/AbstractEventAiProvider.php",
@@ -336,8 +360,12 @@
             "src/Support/EventAi/EventSheetSchema.php",
             "src/Support/EventAi/OpenAiEventAiProvider.php",
             "src/Support/ForcedVerificationEvaluator.php",
+            "src/Support/ForcedVerificationExploreContract.php",
+            "src/Support/ForcedVerificationExploreModePolicy.php",
+            "src/Support/ForcedVerificationExplorePolicy.php",
             "src/Support/ForcedVerificationPolicy.php",
             "src/Support/IdentityV2Policy.php",
+            "src/Support/IdentityVerificationConfigurationPolicy.php",
             "src/Support/ImageModerationStatus.php",
             "src/Support/IpGeo.php",
             "src/Support/ModerationPolicy.php",
@@ -378,7 +406,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "83098ac312d868509d30c694ec80f7c9f1e6055053ed0e11f507a55bf7be0dd1"
+            "sha256": "243c125b9a7e967a3916a59afcfb7ee18b84d9893f7411fcca13529e4a9b5c6d"
         },
         {
             "file": "member-activity-detail-correction-pending.json",
@@ -386,7 +414,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "aa0bff8aecc29afd44d84ac2d1786d47cfee5e4d0fac1803623e2487e78da408"
+            "sha256": "89cc51f25e3e285308bb821c242776440ce626aa032fe56ba69b17d5c007cde7"
         },
         {
             "file": "member-activity-detail-date-only-released-denied.json",
@@ -410,7 +438,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "90190298c11aa501262c31cab08f362060e997a09364d90c0d26b242c9c3eb73"
+            "sha256": "e9eda0ed93834fc27923e7ee78b2fc1ed9c2cd35874d4cffa4e2c7730d221424"
         },
         {
             "file": "member-activity-detail-exhibition-ongoing-joined.json",
@@ -418,7 +446,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "12be906d0397343e239f1a6567c83c52dc034f8d167d6faa5310ad26d56ae062"
+            "sha256": "eb280c8569b9c2e2e0e686be3eaa32b5321e2250f55b081a58cd09bd8929ea0b"
         },
         {
             "file": "member-activity-detail-exhibition-ongoing-released.json",
@@ -426,7 +454,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "a21ebed740c8233809327e1e0d4093c132a82e53dace925ae2c7be95c497aacf"
+            "sha256": "94da52a0f40e21d1a881402abb1c02a8039857aa4924e47d318d8d66ab34d1d7"
         },
         {
             "file": "member-activity-detail-exhibition-ongoing-v3.json",
@@ -434,7 +462,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "a447c5c854f72c78eb022f7b900a002e3b873897e1b56ad8697bceb84cc7cc41"
+            "sha256": "5a601108b86199264a3adeaad9a19919fe52554bfe7b88adcdb964a5aa87a7f9"
         },
         {
             "file": "member-activity-detail-festival-released.json",
@@ -442,7 +470,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "f3e3102e21a507e8eb1064bc16c6b877c8736c9be7aee8faab8f13fce209bf83"
+            "sha256": "b4edcffa77f99e50f7baabb04642c4395980c8a5db701e1ebe86ed1e524f9dfb"
         },
         {
             "file": "member-activity-detail-festival-v3.json",
@@ -450,7 +478,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "47d333e204cc190fab22f2c5742a892cc28b7c6fe1360f6b4ffab45030541f6c"
+            "sha256": "5da75884baca1d530d10a533f233dc07d59d863448c70bdbab25f6e6196e4096"
         },
         {
             "file": "member-activity-detail-released.json",
@@ -458,7 +486,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "2b8053762836d50434848b9f071dabc0c3230b44b719b166bcaa50b058a3fa32"
+            "sha256": "1fa827b80bfe0aef013b1c6b71372d63baed42fdb78cb7227602d20d2489db7b"
         },
         {
             "file": "member-activity-detail-unknown-facts-released-denied.json",
@@ -482,7 +510,7 @@
             "route": "/v1/dates/activity/detail",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "236349e63aed7f9d6438d16a4fabeaaba2060e4af8385969ebbc9e927fffc17d"
+            "sha256": "73db2a73bf81481e9f978f6825d562a95ce36598a11ae3060d510f1e600fbc14"
         },
         {
             "file": "member-activity-join-exhibition-ongoing.json",
@@ -490,7 +518,7 @@
             "route": "/v1/dates/activity/join",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "f3c9818b404876767da9c83a8aa03fe6f4224ac60fddd08355473c5434328ef4"
+            "sha256": "d485bf6360f826d37621fa0fa42445a5327f980365fd2c71c21ab5c025733750"
         },
         {
             "file": "member-activity-leave-exhibition-ongoing.json",
@@ -498,7 +526,7 @@
             "route": "/v1/dates/activity/leave",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "7f8c4b4e0cf89701b5e1c53e7ffefc6c7d9c6b5c00f77a565ff5fd70d90c3880"
+            "sha256": "c10e6bb7a1266ca5473ff4dd9fae16dcbc31a2c5c73c2e88a29bbefeea739317"
         },
         {
             "file": "member-activity-mine-correctable.json",
@@ -506,7 +534,7 @@
             "route": "/v1/dates/mine",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "acf88c52f98a4ac71b8cebc852ef2db5c1e10705cb9c882ad64afd5010916c67"
+            "sha256": "b7bff0ea22a88862917eb827fc13f4ef55d85e47dd9b54872c9d6745aa9f6276"
         },
         {
             "file": "member-activity-mine-unknown-facts-v1.json",
@@ -522,7 +550,7 @@
             "route": "/v1/dates/mine",
             "http_status": 200,
             "status_code": 200,
-            "sha256": "9f12ad5ff33da469d22726a3cdeff98cff0b1406180d98c43f2cb0e07db3fd4f"
+            "sha256": "21fa8d6c13a0eafcf8dae088b8b8ff5ab8b8740bfaf47fb1eb7783f46f06c11f"
         },
         {
             "file": "member-correction-mine-approved.json",
