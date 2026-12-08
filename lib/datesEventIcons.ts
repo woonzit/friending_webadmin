@@ -140,7 +140,7 @@ function shade(color: string, factor: number): string {
 export function eventGlyphPinPaint(color: string, dark: boolean, selected: boolean, memberAccent: boolean) {
   const bright = eventPinLuminance(color) > 0.30;
   if (selected) {
-    const ink = bright ? shade(color, 0.55) : color;
+    const ink = memberAccent ? DEFAULT_EVENT_PIN_COLOR : bright ? shade(color, 0.55) : color;
     return { fill: "#FFFFFF", ink, edge: ink };
   }
   const ink = memberAccent ? (dark ? "#1E0A03" : "#FFFFFF") : bright ? shade(color, 0.18) : "#FFFFFF";

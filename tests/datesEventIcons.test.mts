@@ -223,6 +223,10 @@ test("glyph ink, edges and overrides follow the 0.30 luminance boundary in both 
   assert.equal(eventGlyphPinPaint("#CC420C", false, false, true).ink, "#FFFFFF");
   assert.equal(eventGlyphPinPaint("#FF7A45", true, false, true).ink, "#1E0A03");
   assert.equal(eventGlyphPinPaint("#FF7A45", true, false, false).ink, "#2E160C");
+  for (const [dark, color] of [[false, "#CC420C"], [true, "#FF7A45"]] as const) {
+    assert.deepEqual(eventGlyphPinPaint(color, dark, true, true), { fill: "#FFFFFF", ink: "#CC420C", edge: "#CC420C" });
+  }
+  assert.deepEqual(eventGlyphPinPaint("#FF7A45", true, true, false), { fill: "#FFFFFF", ink: "#8C4326", edge: "#8C4326" });
   const draw = (dark: boolean, color: string | null) => renderToStaticMarkup(createElement(EventIconPin, { icon: { ...icon, marker_background_color: color }, dark }));
   assert.match(draw(false, null), /fill="#CC420C" stroke="#FFFFFF"/);
   assert.match(draw(true, null), /fill="#FF7A45" stroke="#1B2433".*color="#1E0A03"/);

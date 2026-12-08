@@ -1539,7 +1539,7 @@
             "actions": {
               "1": "Choose a type in the catalogue and edit its emoji or PNG, its Hungarian and English name and its order.",
               "2": "Leave the color empty to use the type’s family color, or choose Custom and check the day and night previews.",
-              "3": "Enter a reason and save. The audit log records the catalogue change."
+              "3": "Enter a reason and save. The audit log records the catalog change."
             },
             "guidance": "Newer apps show a built-in icon when one exists. Older apps and keys without a built-in icon show the emoji. An uploaded picture takes precedence and appears on a white plate. To move one event to another type, edit its category. If a save has an unknown outcome, use “Confirm / retry save” or “Reload from server”."
           }
