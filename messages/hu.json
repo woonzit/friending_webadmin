@@ -10523,6 +10523,30 @@
       "settingSaved": "A runtime beállítás elmentve.",
       "storefrontOverridesLabel": "Storefront-felülírások (JSON)",
       "storefrontOverridesHelp": "Nagybetűs, hárombetűs storefront-kódokhoz rendelj true vagy false értéket. Üres objektummal mindenhol a globális kapcsoló érvényesül. A támogatott országkódokat a Core ellenőrzi; ez önmagában nem kapcsolja be az AreYouIn szekciót.",
+      "travelGate": {
+        "title": "Más városokhoz és utazásokhoz PLUS kell",
+        "copy": "Az ingyenes tagok a jelenlegi helyükről és a szülővárosukból böngészhetnek. Másik város kiválasztásához, utazás mentéséhez és mindkét helytől 100 mérföldnél távolabbi térképes böngészéshez PLUS kell. Akik az App Store-országukban nem vásárolhatnak PLUS-t, továbbra is mindent elérnek.",
+        "counts": {
+          "plus_members": {
+            "title": "PLUS-tagsággal rendelkezők",
+            "hint": "Teljes hozzáférés az utazásokhoz"
+          },
+          "free_with_trip": {
+            "title": "Utazással rendelkező ingyenes tagok",
+            "hint": "A mentett utak a végükig láthatók"
+          },
+          "free_hometown_change_left": {
+            "title": "Fennmaradó szülőváros-módosítások",
+            "hint": "Ingyenes tagok, akik még egyszer válthatnak"
+          }
+        },
+        "reason": "A módosítás indoka",
+        "reasonHint": "Bekerül az auditnaplóba",
+        "retry": "Mentés újra",
+        "readOnly": "Ehhez a kapcsolóhoz olvasási jogosultságod van.",
+        "rollout": "Alapból kikapcsolva. A régebbi alkalmazásverziók másik város vagy utazás kiválasztásakor a tag jelenlegi helyéről mutatnak találatokat. Minden mentéskor bekerül a neved és az indok az auditnaplóba.",
+        "unreadable": "Az utazási beállítás vagy a létszámadatok nem olvashatók. Próbáld meg frissíteni a beállításokat."
+      },
       "supporterOffer": {
         "title": "Támogatói ajánlat",
         "copy": "Kikapcsolva az ingyenes tagok nem látják a „Legyél támogató” sort a profiljukon és a Beállításokban, a vásárlási gombot a támogatói jelvény adatlapján és a támogatói előfizetési ajánlatot, ha nincs a közelükben PLUS-hoz kötött AreYouIn-esemény.",
@@ -10631,6 +10655,10 @@
           "eventSuggestion": {
             "title": "A tagok eseményjavaslatai",
             "copy": "A kapcsoló, a korlátok, a figyelmeztetési szabály és a hozzájárulás verziója ahhoz a csatornához, amelyen a tagok nyilvános eseményeket javasolnak. A javaslatból ugyanaz az MI készít vázlatot, és ember ellenőrzi; amíg a javaslatkapcsoló ki van kapcsolva, itt semmi nem lép érvénybe."
+          },
+          "travelGate": {
+            "title": "Utazás és PLUS",
+            "copy": "A két ingyenes hely, a térképes körzet és a korábban elmentett utazások."
           },
           "plusLock": {
             "title": "PLUS-zár az élő és közelgő eseményekre",
@@ -10931,6 +10959,12 @@
             "purpose": "Engedélyezi, hogy a Core magától publikálja egy tag javaslatát, ha minden automatikus ellenőrzés teljesül. Alapértéke KI; csak a pontosan true logikai érték kapcsolja be.",
             "effect": "BE állapotban csak akkor publikál javaslatot, ha az egyetlen eseményére a teljes engedélyezési lista teljesül, semmi nem utal duplikátumra, senki nem ellenőrzi éppen, nem felülvizsgálat, és a beküldőnek nincs figyelmeztetése. Az ilyen esemény a bizonyítékai szerinti szintet kapja, és a négy adminisztrátori megerősítés egyikét sem.",
             "caution": "Bekapcsolva olyan események is eljutnak a tagokhoz, amelyeket ember nem ellenőrzött. Hagyd kikapcsolva, hacsak a tulajdonos másként nem döntött; három tagi bejelentés az ilyen eseményt is visszahúzza, mint bármelyiket."
+          },
+          "travel_plus_gate_global": {
+            "title": "Más városokhoz és utazásokhoz PLUS kell",
+            "purpose": "Más városok, az utazástervezés és a két ingyenes körzeten túli térkép elérését szabályozza.",
+            "effect": "Bekapcsolva az ingyenes tagok a jelenlegi helyükről és a szülővárosukból böngészhetnek. Mindkét hely 100 mérföldes körzetét látják a térképen, és egyszer ingyen módosíthatják a szülővárosukat.",
+            "caution": "A korábban mentett utak a végükig láthatók. Akik az App Store-országukban nem vásárolhatnak PLUS-t, továbbra is minden utazási funkciót elérnek."
           },
           "dates_plus_lock_global": {
             "title": "PLUS-zár: globális kapcsoló",

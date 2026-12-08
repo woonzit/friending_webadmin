@@ -15075,3 +15075,28 @@ fieldset.dates-external-fields {
   .didit-attempts .page-header-copy { min-width: 0; max-width: 100%; }
   .didit-attempts .page-header h1 { overflow-wrap: anywhere; }
 }
+
+.travel-gate-card { padding: clamp(16px, 2.2vw, 26px); }
+.travel-gate-form { display: grid; gap: 16px; }
+.travel-gate-form p, .travel-gate-heading h2, .travel-gate-counts { margin: 0; }
+.travel-gate-form > p { line-height: 1.5; color: var(--muted); }
+.travel-gate-heading, .travel-gate-toggle { display: flex; align-items: center; gap: 12px; }
+.travel-gate-heading { justify-content: space-between; }
+.travel-gate-toggle { flex-shrink: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.travel-gate-toggle:disabled { cursor: default; }
+.travel-gate-track { width: 48px; height: 28px; border-radius: 20px; padding: 3px; background: var(--border-strong); }
+.travel-gate-track::before { content: ""; display: block; width: 22px; height: 22px; background: #fff; border-radius: 50%; }
+.travel-gate-toggle[aria-checked=true] .travel-gate-track { background: var(--accent); }
+.travel-gate-toggle[aria-checked=true] .travel-gate-track::before { transform: translateX(20px); }
+.travel-gate-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.travel-gate-counts > div { padding: 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); }
+.travel-gate-counts dt { font-weight: 600; }
+.travel-gate-counts dd { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.travel-gate-counts dd:first-of-type { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.travel-gate-actions { display: flex; align-items: flex-end; gap: 10px; }
+.travel-gate-actions .field { flex: 1; }
+.travel-gate-actions .button:disabled { background: var(--surface-raised); color: var(--muted); border-color: var(--border); opacity: 1; }
+@media (max-width: 700px) {
+  .travel-gate-counts { grid-template-columns: 1fr; }
+  .travel-gate-heading { align-items: flex-start; }
+}

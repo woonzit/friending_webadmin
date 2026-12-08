@@ -147,9 +147,9 @@ test("the intake settings have their own help group and full help in both langua
   const suggestion = DATES_RUNTIME_HELP_GROUPS.find((item) => item.id === "eventSuggestion");
   assert.ok(suggestion);
   assert.deepEqual([...suggestion.settingKeys], SUGGESTION.map(([key]) => key));
-  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-20, -3), [...INTAKE, ...SUGGESTION].map(([key]) => key));
-  // D-154 / D-154d (T-941, T-947): the PLUS lock's three rows close the help, in the order Core serves them.
-  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-3), [...PLUS_LOCK_SETTING_KEYS]);
+  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-21, -4), [...INTAKE, ...SUGGESTION].map(([key]) => key));
+  // D-154 / D-154d (T-941, T-947): the PLUS lock's three rows precede the travel setting, in the order Core serves them.
+  assert.deepEqual(DATES_RUNTIME_HELP_KEYS.slice(-4), [...PLUS_LOCK_SETTING_KEYS, "travel_plus_gate_global"]);
   // Every setting the generic list shows is documented: nothing falls into the "undocumented" list of the help dialog.
   // (Not rows of that list: the section switch, and the leaderboard's four, whose help is their card's and the page's.)
   const served = (fixture("configuration").settings as Array<{ key: string }>).map((row) => row.key).filter((key) => key !== "dates_enabled" && !isLeaderboardSettingKey(key));

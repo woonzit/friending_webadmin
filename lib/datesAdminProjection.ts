@@ -1,3 +1,5 @@
+import { projectTravelGate } from "./datesTravelGate";
+
 import { OPERATIONAL_RECORD_SAFE_KEYS } from "@/lib/auditLog";
 import { DATES_RESEARCH_CONFLICT_NAMED, DATES_RESEARCH_NAMED } from "@/lib/datesResearchProjection";
 
@@ -219,6 +221,7 @@ export const DATES_ADMIN_NAMED: Readonly<Record<string, DatesNamedTree>> = {
     ...ENVELOPE, known_limitation: L,
     // Served with the selector: the version of the suggestion terms a member must accept, and where its text stands.
     event_suggestion_consent: leaves("required_version text_status"),
+    travel_plus_gate: { ...leaves("schema_version enabled revision can_write"), counts: leaves("plus_members free_with_trip free_hometown_change_left") },
     settings: [{ ...leaves("key type effective_scope minimum maximum system_owned deletable valid revision updated_at"),
       // A setting's value is data: the editor shows it and sends it back.
       value: OPAQUE, effective_value: OPAQUE, default_value: OPAQUE, allowed_values: OPAQUE,
@@ -451,8 +454,8 @@ export function projectDatesAdminBody(action: string, body: unknown, warn: (line
  * nothing of a Core body may reach a log from there). The line is built by
  * `projectDatesAdminBody` from the route, the family and the key's name only.
  */
-export function projectDatesAdminResponse(action: string, body: unknown): unknown {
-  return projectDatesAdminBody(action, body, (line) => console.warn(line));
+export function projectDatesAdminResponse(action: string, body: unknown, sent: Record<string, unknown> = {}): unknown {
+  return projectTravelGate(action, projectDatesAdminBody(action, body, (line) => console.warn(line)), sent);
 }
 
 /** Whether a route's bodies go through the projection: every Dates Admin route of Core. */

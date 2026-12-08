@@ -203,6 +203,7 @@ const EXPECTED_RUNTIME_HELP_KEYS = [
   "dates_plus_lock_global",
   "dates_plus_lock_live_events",
   "dates_plus_lock_live_events_overrides",
+  "travel_plus_gate_global",
 ] as const;
 
 test("Dates Core bridge actions are an exact explicit allow-list", () => {
@@ -713,7 +714,7 @@ test("Dates availability has no second control, writer, route, permission, or na
 test("Dates runtime help covers every bounded Core setting in both locales", () => {
   assert.deepEqual(DATES_RUNTIME_HELP_KEYS, EXPECTED_RUNTIME_HELP_KEYS);
   assert.equal(new Set(DATES_RUNTIME_HELP_KEYS).size, EXPECTED_RUNTIME_HELP_KEYS.length);
-  assert.equal(DATES_RUNTIME_HELP_GROUPS.length, 9);
+  assert.equal(DATES_RUNTIME_HELP_GROUPS.length, 10);
 
   const page = readFileSync(new URL("../app/(dashboard)/dates/configuration/page.tsx", import.meta.url), "utf8");
   const component = readFileSync(new URL("../components/DatesRuntimeSettingsHelp.tsx", import.meta.url), "utf8");

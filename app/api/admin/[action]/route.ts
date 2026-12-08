@@ -39,6 +39,7 @@ import { datesResearchProxyCapabilityAuthorized, normalizeDatesResearchProxyBody
 import { normalizeDatesEventIconsProxyBody } from "@/lib/datesEventIcons";
 import { eventContentProxyAuthorized, normalizeEventContentBody } from "@/lib/datesEventContent";
 import { normalizeDatesExternalPinsProxyBody } from "@/lib/datesExternalPins";
+import { normalizeDatesTravelGateProxyBody } from "@/lib/datesTravelGate";
 import { normalizeDatesLeaderboardProxyBody } from "@/lib/datesSuggestionLeaderboard";
 import {
   featureSwitchesProxyCapabilityAuthorized,
@@ -276,6 +277,9 @@ export async function POST(
   if (externalPinsBody === null) return bridgeError("invalid-input", 400);
   if (externalPinsBody !== undefined) body = externalPinsBody;
   // A leaderboard setting is saved as its closed value: a switch, a scope, or a storefront map of them.
+  const travelBody = normalizeDatesTravelGateProxyBody(action, body);
+  if (travelBody === null) return bridgeError("invalid-input", 400);
+  if (travelBody !== undefined) body = travelBody;
   const leaderboardBody = normalizeDatesLeaderboardProxyBody(action, body);
   if (leaderboardBody === null) return bridgeError("invalid-input", 400);
   if (leaderboardBody !== undefined) body = leaderboardBody;
@@ -557,7 +561,7 @@ export async function POST(
   if (isDatesAdminRoute(action)) {
     // The browser never receives a raw Core body of a Dates route: only the fields this console names. A key on the
     // deny-list is dropped and reported by name (never by value) from the projection; the page is not failed for it.
-    const projected = projectDatesAdminResponse(action, result.data);
+    const projected = projectDatesAdminResponse(action, result.data, body);
     if (projected === undefined) return bridgeError("invalid-core-response", 502);
     return NextResponse.json(projected, { status: result.status || 502, headers: NO_STORE_HEADERS });
   }

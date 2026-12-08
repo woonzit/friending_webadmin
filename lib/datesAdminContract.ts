@@ -141,7 +141,10 @@ export function withDatesAdminContract(action: string, params: Record<string, un
   selector: DatesAdminContractSelector | null = DATES_ADMIN_INTAKE_CONTRACT_SELECTOR): Record<string, unknown> {
   for (const [key, value] of Object.entries({ ...datesAdminContractParams(action, selector), ...datesAdminCommandContractParams(action), ...datesAdminResearchContractParams(action, params),
     ...datesExternalAdminContractParams(action), ...datesAdminPlusLockContractParams(action, selector) })) params[key] = value;
-  if (selector !== null && DATES_ADMIN_PLUS_LOCK_ROUTES.includes(action)) params.plus_supporter_offer_admin_contract_version = 1;
+  if (selector !== null && DATES_ADMIN_PLUS_LOCK_ROUTES.includes(action)) {
+    params.plus_supporter_offer_admin_contract_version = 1;
+    params.travel_plus_gate_admin_contract_version = 1;
+  }
   if (action === "dates_event_icons" || action === "dates_event_icons_save") params.dates_event_icon_contract_version = 2;
   if (["dates_activity_detail", "dates_moderation_evidence", "dates_moderation_resolve"].includes(action)) params.dates_event_media_contract_version = 1;
   return params;

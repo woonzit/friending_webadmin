@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import DatesAdminTabs from "@/components/DatesAdminTabs";
 import DatesEventIconsConfiguration from "@/components/DatesEventIconsConfiguration";
 import DatesExternalPinsConfiguration from "@/components/DatesExternalPinsConfiguration";
+import DatesTravelGateCard from "@/components/DatesTravelGateCard";
+import { TRAVEL_GATE_KEY, readTravelGate, type TravelGateRead } from "@/lib/datesTravelGate";
 import DatesRuntimeSettingsHelp from "@/components/DatesRuntimeSettingsHelp";
 import DatesSuggestionConsentStatus from "@/components/DatesSuggestionConsentStatus";
 import DatesSuggestionLeaderboardCard from "@/components/DatesSuggestionLeaderboardCard";
@@ -105,6 +107,7 @@ export default function DatesConfigurationPage() {
   // The four leaderboard settings of the last configuration that was read; they are edited in their own card only.
   const [leaderboard, setLeaderboard] = useState<LeaderboardRead>({ status: "absent" });
   // D-154 / D-154d: the three rows of "Live and upcoming events need PLUS", shown as one control of their own; absent on an older Core.
+  const [travelGate, setTravelGate] = useState<TravelGateRead>({ status: "absent" });
   const [supporterOffer, setSupporterOffer] = useState<PlusLockRead<Setting>>({ status: "absent" });
   const [plusLock, setPlusLock] = useState<PlusLockRead<Setting>>({ status: "absent" });
 
@@ -123,9 +126,10 @@ export default function DatesConfigurationPage() {
       return;
     }
     setSettings((configuration.settings as Setting[]).filter(
-      (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key) && !isPlusLockSettingKey(setting?.key) && !isSupporterOfferSettingKey(setting?.key),
+      (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key) && !isPlusLockSettingKey(setting?.key) && !isSupporterOfferSettingKey(setting?.key) && setting?.key !== TRAVEL_GATE_KEY,
     ));
     setLeaderboard(leaderboardSettings(configuration.settings));
+    setTravelGate(readTravelGate(configuration));
     setPlusLock(plusLockSettings<Setting>(configuration.settings));
     setSupporterOffer(supporterOfferSettings<Setting>(configuration.settings));
     setActivityTypes(configuration.activity_types as ActivityType[]);
@@ -220,6 +224,8 @@ export default function DatesConfigurationPage() {
         </>}
       </section>}
 
+      <DatesTravelGateCard read={travelGate} operator={principal.email} reload={load} saved={() => success(t("settingSaved"))} />
+
       {supporterOffer.status !== "absent" && <section className="panel dates-section" aria-labelledby="supporter-offer-title">
         <div className="panel-header"><div><h2 id="supporter-offer-title">{t("supporterOffer.title")}</h2>
           <p>{t("supporterOffer.copy")}</p><p>{t("supporterOffer.kept")}</p><p>{t("supporterOffer.countryHelp")}</p></div></div>
@@ -266,7 +272,7 @@ export default function DatesConfigurationPage() {
           </div>)}
         </div>
       </section>
-      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={plusLock.status === "ready" ? [...settings, plusLock.global, plusLock.fallback, plusLock.overrides] : settings} onClose={() => setRuntimeHelpOpen(false)} />}
+      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={[...settings, ...(plusLock.status === "ready" ? [plusLock.global, plusLock.fallback, plusLock.overrides] : []), ...(travelGate.status === "ready" ? [travelGate.row] : [])]} onClose={() => setRuntimeHelpOpen(false)} />}
       </>}
     </>
   );

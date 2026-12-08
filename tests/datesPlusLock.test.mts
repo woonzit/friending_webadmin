@@ -50,7 +50,7 @@ test("the PLUS lock console selector 2 goes with the configuration read and save
     assert.deepEqual(datesAdminPlusLockContractParams(action), { dates_plus_lock_admin_contract_version: 2 }, action);
     // Written last by the server: a browser value under the name does not survive.
     const sent = withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test", dates_plus_lock_admin_contract_version: 1 }));
-    assert.deepEqual({ ...sent }, { admin_email: "operator@example.test", dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1 }, action);
+    assert.deepEqual({ ...sent }, { admin_email: "operator@example.test", dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 }, action);
     // Core serves the rows only with both selectors: without the intake one this one asks for nothing and is not sent.
     assert.deepEqual(datesAdminPlusLockContractParams(action, null), {}, action);
     assert.deepEqual({ ...withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test" }), null) }, { admin_email: "operator@example.test" });

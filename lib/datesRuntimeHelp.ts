@@ -100,6 +100,7 @@ export const DATES_RUNTIME_HELP_GROUPS = [
       "dates_plus_lock_live_events_overrides",
     ],
   },
+  { id: "travelGate", settingKeys: ["travel_plus_gate_global"] },
 ] as const;
 
 export const DATES_RUNTIME_HELP_KEYS = DATES_RUNTIME_HELP_GROUPS.flatMap(

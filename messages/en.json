@@ -10524,6 +10524,30 @@
       "settingSaved": "The runtime setting was saved.",
       "storefrontOverridesLabel": "Storefront overrides (JSON)",
       "storefrontOverridesHelp": "Map uppercase three-letter storefront codes to true or false. Use an empty object to inherit the global switch everywhere. Core validates the supported country codes; this never enables the AreYouIn section itself.",
+      "travelGate": {
+        "title": "Other cities and trips need PLUS",
+        "copy": "Free members can explore from their current location and their hometown. Choosing another city, saving a trip, or exploring the map more than 100 miles from both places requires PLUS. Members who can’t buy PLUS in their App Store country keep full access.",
+        "counts": {
+          "plus_members": {
+            "title": "Members with PLUS",
+            "hint": "Full travel access"
+          },
+          "free_with_trip": {
+            "title": "Free members with a trip",
+            "hint": "Saved trips stay listed until they end"
+          },
+          "free_hometown_change_left": {
+            "title": "Hometown changes left",
+            "hint": "Free members with one change available"
+          }
+        },
+        "reason": "Reason for the change",
+        "reasonHint": "Goes into the audit log",
+        "retry": "Retry save",
+        "readOnly": "You have read-only access to this switch.",
+        "rollout": "Starts off. Older app versions show results from the member’s current location when they request another city or a trip. Each save records your name and reason in the audit log.",
+        "unreadable": "The travel setting or its counts could not be read. Refresh the configuration to try again."
+      },
       "supporterOffer": {
         "title": "Supporter offer",
         "copy": "Turning this off hides “Become a supporter” in Profile and Settings, the buy button on a supporter badge, and the supporter paywall when a free member has no locked AreYouIn events nearby.",
@@ -10632,6 +10656,10 @@
           "eventSuggestion": {
             "title": "Members' event suggestions",
             "copy": "The switch, the limits, the strike rule and the consent version of the channel through which members suggest public events. A suggestion is drafted by the same AI and reviewed by a person; nothing here takes effect while the suggestion switch is off."
+          },
+          "travelGate": {
+            "title": "Travel and PLUS",
+            "copy": "The two free locations, map radius, and existing trips."
           },
           "plusLock": {
             "title": "PLUS lock for live and upcoming events",
@@ -10932,6 +10960,12 @@
             "purpose": "Lets Core publish a member's suggestion by itself when every automatic check holds. Its default is OFF; only the exact stored boolean true turns it on.",
             "effect": "ON publishes a suggestion only when the whole allow-list holds for its single event, nothing suggests a duplicate, nobody is reviewing it, it is not a second look and its submitter has no strike. Such an event carries the tier its evidence supports and none of the four administrator confirmations.",
             "caution": "With this on, events reach members that no person has checked. Leave it off unless the owner has decided otherwise; three member reports pull such an event back like any other."
+          },
+          "travel_plus_gate_global": {
+            "title": "Other cities and trips need PLUS",
+            "purpose": "Controls access to other cities, trip planning, and the map outside both free areas.",
+            "effect": "When on, free members can explore from their current location and hometown, see the map within 100 miles of either, and change their hometown once for free.",
+            "caution": "Previously saved trips remain listed until they end. Members who cannot buy PLUS in their App Store country keep full travel access."
           },
           "dates_plus_lock_global": {
             "title": "PLUS lock: global switch",
