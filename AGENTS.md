@@ -235,9 +235,11 @@ checks. Any edited shell script must at least pass `bash -n` and its safe dry-ru
   immediately before cutover and never overwrite a newer divergent whole-tree release.
 - The deploy script preserves `.env.local`, excludes generated/dependency trees, never uses
   `rsync --delete`, removes from the server exactly the tracked files the release removed
-  (`scripts/deploy-prune.sh`: the live commit's files the released commit no longer has), repeats
-  tests/typecheck/build on the server, restarts PM2 only after success, and writes the exact
-  `.deploy_commit`.
+  (`scripts/deploy-prune.sh`: the live commit's files the released commit no longer has), installs
+  and builds on the server at low priority, restarts PM2 only after success, and writes the exact
+  `.deploy_commit`. The test suite and the typecheck run once, on the workstation: the server is a
+  two-core machine shared with other live products and must not run them (owner decision,
+  2026-12-08).
 - Run `sudo apache2ctl configtest` before any Apache reload. A failed config test means no reload.
 - Verify exact source hashes and `.deploy_commit`, not merely rsync or PM2 exit status.
 

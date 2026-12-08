@@ -138,6 +138,12 @@ if [[ -s "$REMOVED_PATHS" ]]; then
     "bash '$TARGET/scripts/deploy-prune.sh' apply '$TARGET'" <"$REMOVED_PATHS"
 fi
 
+# The server installs and builds, and nothing more. It is a two-core machine
+# shared with other live products: the test suite and the typecheck ran above,
+# on the workstation, on this exact commit, and repeating them there took one
+# of the two cores for eleven minutes (2026-12-08). `next build` still stops
+# on a type error. Both steps run at low priority.
+#
 # PM2 runs as the login user (`googlecloud`); its daemon owns
 # friending-webadmin. Under `sudo` PM2 talks to root's daemon and reports the
 # process as not found, so this block must never be wrapped in sudo.
@@ -145,10 +151,8 @@ ssh -i "$SSH_KEY" -o BatchMode=yes "$SERVER_HOST" "
   set -euo pipefail
   cd '$TARGET'
   test -f .env.local
-  npm ci
-  npm test
-  npm run typecheck
-  npm run build
+  nice -n 15 npm ci
+  nice -n 15 npm run build
   if pm2 describe '$PM2_NAME' >/dev/null 2>&1; then
     pm2 restart '$PM2_NAME' --update-env
   else

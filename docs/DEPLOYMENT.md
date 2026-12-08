@@ -109,9 +109,14 @@ steps 2 to 7 and refuses to start unless step 1 has happened.
    directory, server-owned or generated. The dry run prints the list. The
    script stops before uploading when the deploy record names a commit the
    workstation does not have: fetch first.
-6. **Server gates.** `npm ci`, `npm test`, `npm run typecheck` and
-   `npm run build` run again in `/opt/friending/admin`, and the script first
-   asserts that `.env.local` is present.
+6. **Server install and build.** The script asserts that `.env.local` is
+   present, then runs `npm ci` and `npm run build` in `/opt/friending/admin`,
+   both at low priority (`nice -n 15`). The test suite and the typecheck are
+   not repeated there: they passed in step 3 on this exact commit, and the
+   server is a two-core machine shared with other live products, where the
+   suite held one core for eleven minutes. `next build` still stops on a type
+   error. Say on the team channel that a release is starting, and do not
+   start one beside another batch job on that machine.
 7. **Restart PM2 as the `googlecloud` user.** The PM2 daemon that owns
    `friending-webadmin` belongs to that login user. Never wrap this in `sudo`:
    under `sudo` PM2 talks to root's daemon and reports the process as not
@@ -125,7 +130,7 @@ The canonical commands are:
 
 ```bash
 ./deploy.sh        # dry run: itemized rsync of the staged archive
-./deploy.sh --go   # gates, upload, server gates, restart, deploy record
+./deploy.sh --go   # gates, upload, server install and build, restart, deploy record
 ```
 
 The dry run stages and hashes the archive exactly like a real release, so the
@@ -133,7 +138,7 @@ file list it prints is the file list `--go` would upload, followed by the files
 `--go` would remove from the server.
 
 The removal list covers the step from the live commit to the released one. If
-a release stopped at the server gates, its uploaded files are on the server
+a release stopped at the server build, its uploaded files are on the server
 while `.deploy_commit` still names the previous commit: release a fixed commit
 on top (its list is computed from the same live commit), or, to go back,
 compare the server tree with the live commit by hand before the next release.

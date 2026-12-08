@@ -166,7 +166,7 @@ test("apply removes a tracked link itself, never what it points at", (t) => {
   assert.ok(existsSync(join(outside, "target.txt")), "the link's target is untouched");
 });
 
-test("deploy.sh still never lets rsync delete, and prunes between the upload and the server gates", () => {
+test("deploy.sh still never lets rsync delete, and prunes between the upload and the server build", () => {
   const source = readFileSync(DEPLOY, "utf8");
   assert.ok(!/rsync[^\n]*--delete|^\s*--delete/m.test(source), "rsync must never be given --delete");
   const upload = source.indexOf("rsync -az \\");
@@ -175,7 +175,22 @@ test("deploy.sh still never lets rsync delete, and prunes between the upload and
   const serverGates = source.indexOf("npm ci");
   assert.ok(list > 0 && apply > 0 && upload > 0 && serverGates > 0, "the release lists and applies the removals");
   assert.ok(list < upload, "the removal list is computed from the live commit before anything is uploaded");
-  assert.ok(upload < apply && apply < serverGates, "removals follow the upload and precede the server's own gates");
+  assert.ok(upload < apply && apply < serverGates, "removals follow the upload and precede the server's own build");
+});
+
+test("deploy.sh runs the test suite and the typecheck only on the workstation; the shared server installs and builds at low priority", () => {
+  const source = readFileSync(DEPLOY, "utf8");
+  const upload = source.indexOf("rsync -az \\");
+  const local = source.slice(0, upload);
+  const remote = source.slice(source.indexOf("test -f .env.local"));
+  assert.ok(upload > 0 && remote.length > 0 && remote.length < source.length, "the script has a workstation part and a server part");
+  assert.match(local, /^npm test$/m, "the suite runs before anything is uploaded");
+  assert.match(local, /^npm run typecheck$/m, "the typecheck runs before anything is uploaded");
+  assert.ok(!/npm (run )?test\b/.test(remote), "the two-core shared server never runs the test suite");
+  assert.ok(!/typecheck/.test(remote), "the server does not repeat the typecheck: next build stops on a type error");
+  assert.match(remote, /^\s*nice -n 15 npm ci$/m, "the install runs at low priority");
+  assert.match(remote, /^\s*nice -n 15 npm run build$/m, "the build runs at low priority");
+  assert.ok(remote.indexOf("npm run build") < remote.indexOf("pm2 restart"), "PM2 restarts only after the build");
 });
 
 test("deploy.sh runs the dependency audit gate before anything is uploaded, with no standing exception", () => {
