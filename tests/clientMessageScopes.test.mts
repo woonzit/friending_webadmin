@@ -67,7 +67,7 @@ function wrongMounts(rows: CensusRow[], scopes: Scopes): string[] {
 
 test("the census derives every read: no namespace built at run time, no whole-catalogue hook, no unscoped provider", () => {
   assert.deepEqual(census.problems, []);
-  assert.equal(census.routes.length, ADMIN_HELP_PAGES.length + ADMIN_HELP_REDIRECTS.length + 2, "every dashboard screen, the sign-in page and the map frame");
+  assert.equal(census.routes.length, ADMIN_HELP_PAGES.length + ADMIN_HELP_REDIRECTS.length + 3, "dashboard screens, sign-in, News editor and map frame");
   assert.ok(census.rows.length > 1000, "the census sees the client reads");
 });
 
@@ -77,7 +77,7 @@ test("every client read on every route is shipped by the provider that serves it
 
 test("every screen's guide is shown by exactly one help mount, and only dashboard screens have one", () => {
   assert.deepEqual(wrongMounts(census.rows, SHIPPED), []);
-  for (const scope of ["root", "login", "frames"] as const) {
+  for (const scope of ["root", "login", "frames", "editor"] as const) {
     assert.ok(!census.rows.some((row) => row.scope === scope && row.file === HELP_FILE), `${scope} renders no help`);
     assert.ok(!SHIPPED[scope].some((entry) => entry.startsWith("adminHelp")), `${scope} ships no help copy`);
   }

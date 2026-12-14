@@ -58,6 +58,7 @@ export const CLIENT_MESSAGE_SCOPES = {
   // Whatever renders with no deeper provider: the dashboard layout's neutral membership page.
   root: { messages: ["adminMembership", "adminWriteOutcome", "common"] },
   login: { messages: ["adminMembership", "adminWriteOutcome", "common", "login"] },
+  editor: { messages: ["editor"] },
   frames: { messages: ["adminMembership", "adminWriteOutcome", "appearance.map", "common"] },
   // The shell (navigation, notices, the research-leave dialog), the overview and the redirects.
   dashboard: {

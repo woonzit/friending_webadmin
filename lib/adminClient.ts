@@ -90,8 +90,10 @@ export async function adminCall(
   body: Record<string, unknown> = {},
   signal?: AbortSignal,
 ): Promise<AdminResponse | null> {
-  // These two writer-gated probes only look up a receipt or resolve geometry. Losing their reply cannot lose a write.
-  const readOnly = isAdminClientReadAction(action) || action === "waitlist_command_status" || action === "waitlist_open_preview";
+  // The owner settings route accepts both lookups and writes. Only exact lookups are read-only.
+  const editorLookup = action === "editor-settings" && Object.keys(body).length === 1
+    && (body.action === "read" || body.action === "models");
+  const readOnly = editorLookup || isAdminClientReadAction(action) || action === "waitlist_command_status" || action === "waitlist_open_preview";
   if (signal?.aborted) return null;
     // Reads can be the first step of a write. NEVER hold/resend any caller's
     // Promise: recovery starts registered read-only page loaders from the top.

@@ -231,6 +231,15 @@ test("DERIVED an earlier lost-write notice survives membership recovery and a la
   assert.equal(h.api.adminWriteOutcomeNotice.getSnapshot(), true, "a later refusal cannot settle the earlier write");
   assert.deepEqual(h.calls.map(call => call.url), ["/api/admin/set_settings", "/api/admin/admin_me", "/api/admin/dates_event_research_area_save"]);
 });
+test("DERIVED lost editor settings lookups do not report an uncertain change to access or models", async () => {
+  for (const action of ["read", "models", "grant", "revoke", "model", "unknown"]) {
+    const h = client();
+    h.state.hook = async () => { throw new Error("DERIVED lost response"); };
+    await h.api.adminCall("editor-settings", { action });
+    assert.equal(h.api.adminWriteOutcomeNotice.getSnapshot(), !["read", "models"].includes(action));
+    assert.equal(h.calls.length, 1);
+  }
+});
 test("DERIVED dedicated Persona lookup: lost read resolves immediately to failure but never raises a lost-write notice or retries itself", async () => {
   const h = client(); h.state.hook = async () => { throw new Error("DERIVED lost lookup connection"); };
   assert.deepEqual(await h.api.adminCall("persona-member", { uid: "123" }), adminMembershipFailure());

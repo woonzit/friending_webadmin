@@ -73,6 +73,10 @@ const nextConfig = {
         ],
       },
       {
+        source: "/editor",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self), payment=(), usb=()" }],
+      },
+      {
         source: "/newsroom",
         headers: [{ key: "Permissions-Policy", value: 'camera=(), geolocation=(), microphone=(self "https://friending.com"), payment=(), usb=()' }],
       },

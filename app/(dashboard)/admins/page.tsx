@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import EditorSettings from "@/components/EditorSettings";
 import PageHeader from "@/components/PageHeader";
 import { EmptyPanel, ErrorPanel, LoadingPanel } from "@/components/StatePanel";
 import { adminCall } from "@/lib/adminClient";
@@ -112,6 +113,7 @@ export default function AdminsPage() {
   return (
     <>
       <PageHeader eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle")} />
+      {manageNewsroom && state==="ready" && <EditorSettings />}
       <section className="panel admin-add-panel">
         <div className="panel-header"><h2>{t("addTitle")}</h2></div>
         <div className="panel-body">

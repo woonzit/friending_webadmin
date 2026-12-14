@@ -1,0 +1,140 @@
+"use client";
+
+import {useEffect,useRef,useState, type ReactNode} from "react";
+import {useTranslations} from "next-intl";
+import type {Article,Part} from "@/lib/editorWire";
+import {Icon,Instructions} from "./Controls";
+import type {Input} from "./client";
+
+function inline(text:string) {
+  return text.split(/(\*\*.+?\*\*|\*[^*]+?\*)/gs).map((run,i)=>i%2===0 ? run :
+    run.startsWith("**")?<strong key={i}>{run.slice(2,-2)}</strong>:<em key={i}>{run.slice(1,-1)}</em>);
+}
+
+function block(part:Part) {
+  const text=part.key.startsWith("legacy:")?part.text:inline(part.text);
+  switch (part.kind) {
+    case "heading":return <h2>{text}</h2>;
+    case "quote":return <blockquote>{text}</blockquote>;
+    case "list":return <ul>{part.text.split("\n").filter(Boolean).map((line,i)=><li key={i}>{inline(line)}</li>)}</ul>;
+    default:return <p>{text}</p>;
+  }
+}
+
+function EditText({field,initial,save,cancel,busy}:{field:string;initial:string;save:(value:string)=>void;cancel:()=>void;busy:boolean}) {
+  const t=useTranslations("editor");
+  const [text,setText]=useState(initial);
+  const area=useRef<HTMLTextAreaElement>(null);
+  const limit=field==="title"?500:field==="intro"?5000:field==="social.text"?2400:field==="social.tags"?420:20000;
+  function format(token:string) {
+    const node=area.current;
+    if (!node) return;
+    const {selectionStart:start,selectionEnd:end}=node;
+    const updated=text.slice(0,start)+token+text.slice(start,end)+token+text.slice(end);
+    if (updated.length>limit) return;
+    setText(updated);
+    requestAnimationFrame(()=>{node.focus();node.setSelectionRange(start+token.length,end+token.length);});
+  }
+  return <form className="ed-inline" onSubmit={event=>{event.preventDefault();save(text);}}>
+    {field.startsWith("block:") && <div className="ed-inline-tools">
+      <button type="button" onClick={()=>format("**")} aria-label={t("bold")}><strong>B</strong></button>
+      <button type="button" onClick={()=>format("*")} aria-label={t("italic")}><em>I</em></button>
+    </div>}
+    <textarea autoFocus aria-label={t("editText")} ref={area} maxLength={limit} value={text}
+      disabled={busy} rows={Math.min(18,Math.max(2,Math.ceil(text.length/66)+text.split("\n").length))} onChange={event=>setText(event.target.value)}/>
+    {field==="social.tags" && <small>{t("tagHint")}</small>}
+    <div className="ed-buttons"><small>{text.length} / {limit}</small>
+      <button type="button" className="ed-quiet" onClick={cancel} disabled={busy}>{t("cancel")}</button>
+      <button className="ed-action" disabled={busy||(!text.trim()&&["title","social.text"].includes(field))}>{t("save")}</button>
+    </div>
+  </form>;
+}
+
+function EditImage({image,busy,cancel,generate}:{image:string;busy:boolean;cancel:()=>void;generate:(v:Input)=>void}) {
+  const t=useTranslations("editor");
+  const [instruction,setInstruction]=useState(""),[use,setUse]=useState(!!image);
+  return <form className="ed-inline" onSubmit={event=>{event.preventDefault();generate({use_current:use,instruction});}}>
+    <fieldset disabled={busy}>
+      {image && <label className="ed-check"><input type="checkbox" checked={use} onChange={event=>setUse(event.target.checked)}/>{t("keep")}</label>}
+      <Instructions value={instruction} change={setInstruction} label={use?t("imageChange"):t("imageRequest")}/>
+      <div className="ed-buttons">
+        <button type="button" className="ed-quiet" onClick={cancel}>{t("cancel")}</button>
+        <button className="ed-action" disabled={use && !instruction.trim()}><Icon name="spark"/>{use?t("editImage"):t("newImage")}</button>
+      </div>
+    </fieldset>
+  </form>;
+}
+
+type Props={
+  doc:Article;busy:boolean;step:"article"|"social";choice:boolean|null;
+  editing:string;edit:(key:string)=>void;save:(input:Input)=>void;start:(input:Input)=>void;
+  choose:(share:boolean)=>void;publish:()=>void;next:()=>void;withdraw:()=>void;
+};
+
+export default function Preview({doc,busy,step,choice,editing,edit,save,start,choose,publish,next,withdraw}:Props) {
+  const t=useTranslations("editor");
+  const locked=busy||!!editing;
+  const cancel=()=>edit("");
+  useEffect(()=>{
+    if (!editing) return;
+    const leave=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};
+    window.addEventListener("beforeunload",leave);
+    return ()=>window.removeEventListener("beforeunload",leave);
+  },[editing]);
+  function pencil(key:string,label:string) {
+    return <button type="button" className="ed-pencil" title={label} aria-label={label} disabled={locked} onClick={()=>edit(key)}><Icon name="edit"/></button>;
+  }
+  function text(key:string,initial:string,children:ReactNode,label=t("editText")) {
+    return <div key={key} className="ed-passage">
+      {editing===key?<EditText field={key} initial={initial} busy={busy} save={value=>save({key,text:value})} cancel={cancel}/>
+        : <>{children}{pencil(key,label)}</>}
+    </div>;
+  }
+  function picture(key:string,url:string,alt="",caption="",layout="wide") {
+    return <figure key={key} className={"ed-figure ed-"+layout}>
+      {url ? <img src={url} alt={alt}/> : <div className="ed-add-image"><Icon name="picture"/>{t("addCover")}</div>}
+      {caption && <figcaption>{caption}</figcaption>}
+      {editing===key?<EditImage image={url} busy={busy} cancel={cancel} generate={input=>start({action:"image",key,...input})}/>
+        :pencil(key,url?t("editImage"):t("addCover"))}
+    </figure>;
+  }
+  if (step==="social") return <section className="ed-social-step">
+    <h1>{t("shareQuestion")}</h1>
+    <p>{doc.canShare?t("shareHint"):t("shareLocked")}</p>
+    {doc.canShare && <div className="ed-options">
+      <button className="ed-sub" disabled={locked} aria-pressed={choice===true} onClick={()=>choose(true)}>{t("yes")}</button>
+      <button className="ed-sub" disabled={locked} aria-pressed={choice===false} onClick={()=>choose(false)}>{t("no")}</button>
+    </div>}
+    {choice && doc.social && <article className="ed-social">
+      <header><img src="/logo.svg" width="46" height="46" alt=""/><div><strong>Friending Inc</strong><small>{t("preview")}</small></div>
+        <b aria-label="LinkedIn">in</b></header>
+      {text("social.text",doc.social.text,<p>{doc.social.text}</p>)}
+      {text("social.tags",doc.social.tags.join(" "),<p className="ed-tags">{doc.social.tags.join(" ") || t("addTags")}</p>,t("editTags"))}
+      {picture("social.image",doc.social.image)}
+      <footer><strong>{doc.title.slice(0,200)}</strong><small>friending.com</small></footer>
+    </article>}
+    {(choice===false||!doc.canShare) && <div className="ed-review">
+      {doc.image && <img src={doc.image} alt=""/>}<div><small>{t("articleOnly")}</small><strong>{doc.title}</strong></div>
+    </div>}
+    <div className="ed-bottom">
+      <button className="ed-action" disabled={locked || (doc.canShare && (choice===null || (choice && !doc.social)))}
+        onClick={publish}><Icon name="check"/>{choice && doc.canShare?t("publishBoth"):t("publish")}</button>
+    </div>
+  </section>;
+  return <div className="ed-preview">
+    <div className="ed-state"><span>{doc.status==="publish"?t("published"):t("draft")}</span>
+      {doc.dirty && <small>{t("private")}</small>}
+      {doc.status==="publish" && <button className="ed-quiet" disabled={locked} onClick={withdraw}>{t("withdraw")}</button>}
+    </div>
+    {doc.stale && <p className="ed-error" role="status">{t("outdated")}</p>}
+    <article lang="en-US" className="ed-story">
+      {text("title",doc.title,<h1>{doc.title}</h1>,t("editTitle"))}
+      {picture("cover",doc.image,doc.alt,doc.credit)}
+      {doc.byline && <small>{t("by",{name:doc.byline})}</small>}
+      {doc.intro && text("intro",doc.intro,<p className="ed-intro">{doc.intro}</p>,t("editIntro"))}
+      {doc.parts.map(part=>part.kind==="image"?picture(part.key,part.url??"",part.alt,[part.text,part.credit].filter(Boolean).join(" · "),part.layout)
+        :text(part.key,part.text,block(part)))}
+    </article>
+    <div className="ed-bottom"><button className="ed-action" disabled={locked} onClick={next}>{t("next")}<Icon name="arrow"/></button></div>
+  </div>;
+}
