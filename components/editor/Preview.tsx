@@ -3,6 +3,7 @@
 import {useEffect,useRef,useState, type ReactNode} from "react";
 import {useTranslations} from "next-intl";
 import type {Article,Part} from "@/lib/editorWire";
+import {Help} from "./Help";
 import {Icon,Instructions} from "./Controls";
 import type {Input} from "./client";
 
@@ -44,6 +45,7 @@ function EditText({field,initial,save,cancel,busy}:{field:string;initial:string;
       disabled={busy} rows={Math.min(18,Math.max(2,Math.ceil(text.length/66)+text.split("\n").length))} onChange={event=>setText(event.target.value)}/>
     {field==="social.tags" && <small>{t("tagHint")}</small>}
     <div className="ed-buttons"><small>{text.length} / {limit}</small>
+      <Help topic={field==="social.tags"?"tags":field==="social.text"?"linkedin":"text"}/>
       <button type="button" className="ed-quiet" onClick={cancel} disabled={busy}>{t("cancel")}</button>
       <button className="ed-action" disabled={busy||(!text.trim()&&["title","social.text"].includes(field))}>{t("save")}</button>
     </div>
@@ -56,7 +58,7 @@ function EditImage({image,busy,cancel,generate}:{image:string;busy:boolean;cance
   return <form className="ed-inline" onSubmit={event=>{event.preventDefault();generate({use_current:use,instruction});}}>
     <fieldset disabled={busy}>
       {image && <label className="ed-check"><input type="checkbox" checked={use} onChange={event=>setUse(event.target.checked)}/>{t("keep")}</label>}
-      <Instructions value={instruction} change={setInstruction} label={use?t("imageChange"):t("imageRequest")}/>
+      <Instructions image value={instruction} change={setInstruction} label={use?t("imageChange"):t("imageRequest")}/>
       <div className="ed-buttons">
         <button type="button" className="ed-quiet" onClick={cancel}>{t("cancel")}</button>
         <button className="ed-action" disabled={use && !instruction.trim()}><Icon name="spark"/>{use?t("editImage"):t("newImage")}</button>
@@ -99,7 +101,7 @@ export default function Preview({doc,busy,step,choice,editing,edit,save,start,ch
     </figure>;
   }
   if (step==="social") return <section className="ed-social-step">
-    <h1>{t("shareQuestion")}</h1>
+    <div className="ed-pair"><h1>{t("shareQuestion")}</h1><Help topic="linkedin"/></div>
     <p>{doc.canShare?t("shareHint"):t("shareLocked")}</p>
     {doc.canShare && <div className="ed-options">
       <button className="ed-sub" disabled={locked} aria-pressed={choice===true} onClick={()=>choose(true)}>{t("yes")}</button>
@@ -117,14 +119,16 @@ export default function Preview({doc,busy,step,choice,editing,edit,save,start,ch
       {doc.image && <img src={doc.image} alt=""/>}<div><small>{t("articleOnly")}</small><strong>{doc.title}</strong></div>
     </div>}
     <div className="ed-bottom">
+      <Help topic="publish"/>
       <button className="ed-action" disabled={locked || (doc.canShare && (choice===null || (choice && !doc.social)))}
         onClick={publish}><Icon name="check"/>{choice && doc.canShare?t("publishBoth"):t("publish")}</button>
     </div>
   </section>;
   return <div className="ed-preview">
     <div className="ed-state"><span>{doc.status==="publish"?t("published"):t("draft")}</span>
+      <Help topic="article"/>
       {doc.dirty && <small>{t("private")}</small>}
-      {doc.status==="publish" && <button className="ed-quiet" disabled={locked} onClick={withdraw}>{t("withdraw")}</button>}
+      {doc.status==="publish" && <div className="ed-pair"><button className="ed-quiet" disabled={locked} onClick={withdraw}>{t("withdraw")}</button><Help topic="withdraw"/></div>}
     </div>
     {doc.stale && <p className="ed-error" role="status">{t("outdated")}</p>}
     <article lang="en-US" className="ed-story">
@@ -135,6 +139,6 @@ export default function Preview({doc,busy,step,choice,editing,edit,save,start,ch
       {doc.parts.map(part=>part.kind==="image"?picture(part.key,part.url??"",part.alt,[part.text,part.credit].filter(Boolean).join(" · "),part.layout)
         :text(part.key,part.text,block(part)))}
     </article>
-    <div className="ed-bottom"><button className="ed-action" disabled={locked} onClick={next}>{t("next")}<Icon name="arrow"/></button></div>
+    <div className="ed-bottom"><Help topic="linkedin"/><button className="ed-action" disabled={locked} onClick={next}>{t("next")}<Icon name="arrow"/></button></div>
   </div>;
 }

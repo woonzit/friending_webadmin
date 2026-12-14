@@ -4,6 +4,7 @@ import {useEffect,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
 import type {Library as Data,Selection,StoryRow} from "@/lib/editorWire";
 import {post,type Input} from "./client";
+import {Help} from "./Help";
 import {Icon} from "./Controls";
 
 type Props={features:boolean;busy:boolean;open:(id:number)=>void;select:(input:Input)=>Promise<Selection|null>};
@@ -55,10 +56,10 @@ export default function Library({features,busy,open,select}:Props) {
     </small>
   </span>;
   return <section className="ed-library">
-    {features && <p className="ed-help">{t("slotsHint")}</p>}
+    {features && <div className="ed-help ed-pair"><p>{t("slotsHint")}</p><Help topic="featured"/></div>}
     <div className="ed-filters">
-      <div className="ed-filter-tabs">{filters.map(([key,label])=><button type="button" key={key} aria-pressed={key===query.status}
-        disabled={busy} onClick={()=>setQuery({...query,status:key,page:1})}>{label}</button>)}</div>
+      <div className="ed-pair"><div className="ed-filter-tabs">{filters.map(([key,label])=><button type="button" key={key} aria-pressed={key===query.status}
+        disabled={busy} onClick={()=>setQuery({...query,status:key,page:1})}>{label}</button>)}</div>{!features && <Help topic="library"/>}</div>
       <label className="ed-search"><Icon name="search"/><input type="search" maxLength={200} disabled={busy} aria-label={t("search")} placeholder={t("search")}
         value={search} onChange={event=>setSearch(event.target.value)}/></label>
     </div>
@@ -66,7 +67,10 @@ export default function Library({features,busy,open,select}:Props) {
     : !data ? <p className="ed-empty" role="status">{t("loading")}</p> : <div aria-busy={loading}>
       {features && <div className="ed-select-head">
         <span role="status">{saving?t("saving"):saved?t("saved"):t("automatic")}</span>
-        {(["home","news"] as const).map(key=><strong key={key}>{key==="home"?t("home"):t("room")}<b>{data[key].length}/4</b></strong>)}
+        {(["home","news"] as const).map(key=><div className="ed-placement" key={key}>
+          <strong>{key==="home"?t("home"):t("room")}</strong>
+          <div className="ed-pair"><b>{data[key].length}/4</b><Help topic={key}/></div>
+        </div>)}
       </div>}
       {data.items.length===0 && <p className="ed-empty">{t("empty")}</p>}
       {data.items.map(row=>{

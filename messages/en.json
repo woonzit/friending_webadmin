@@ -8754,7 +8754,7 @@
     "prev": "Previous",
     "share": "LinkedIn",
     "shareQuestion": "Create a LinkedIn post too?",
-    "shareHint": "Review the text, image and hashtags before sending it to the Friending Inc page.",
+    "shareHint": "Review the text, image, and hashtags before your post is queued for the Friending Inc page.",
     "shareLocked": "LinkedIn sharing is unavailable or already handled for this article. You can still publish the article.",
     "yes": "Yes, prepare a post",
     "no": "No, just the article",
@@ -8786,7 +8786,183 @@
     "provider": "The selected AI service is unavailable. Ask the administrator to check the model or quota.",
     "generateIssue": "Generation did not finish. You can retry without losing your saved work.",
     "unknown": "A previous request has no confirmed result. Continue to check it without creating a duplicate.",
-    "storage": "Allow tab storage in your browser to save safely."
+    "storage": "Allow tab storage in your browser to save safely.",
+    "guide": {
+      "help": "Help",
+      "open": "Help · {topic}",
+      "all": "All topics",
+      "close": "Close help",
+      "done": "Got it",
+      "heading": "What would you like to do?",
+      "sections": {
+        "basics": "Getting started",
+        "writing": "Creating an article",
+        "editing": "Editing",
+        "publishing": "Publishing",
+        "featuring": "Featured stories"
+      },
+      "placements": "Where the story appears",
+      "pages": {
+        "home": "Homepage",
+        "news": "Newsroom"
+      },
+      "visit": "Open {page} in a new tab",
+      "slots": "One large story at the top and three smaller ones underneath, shown on a desktop screen.",
+      "examples": {
+        "source": "Choose the tab that matches your link or transcript.",
+        "article": "The pencil on the right lets you change this headline.",
+        "text": "Here’s a paragraph being edited. Save is below the text.",
+        "photo": "In this example, the writer wants to change only the background.",
+        "tags": "Hashtags have their own pencil.",
+        "home": "Example from “From the newsroom” on the homepage.",
+        "news": "Example from “All stories” in the Newsroom."
+      },
+      "start": {
+        "title": "How do I publish my first article?",
+        "first": "Select <b>New article</b>. Paste a link to a web article or YouTube video, or paste a transcript.",
+        "second": "Keep the suggested settings for your first try. Select <b>Generate article</b>. Your draft should be ready to review in a few minutes.",
+        "third": "Use the pencils to make changes, then select <b>Continue</b>. To publish on the website alone, choose <b>No, just the article</b>, then <b>Publish article</b>.",
+        "tip": "Feel free to experiment with the draft. Readers only see the published version."
+      },
+      "login": {
+        "title": "How do I sign in?",
+        "first": "Enter the email address that was given editor access and select <b>Send code</b>.",
+        "second": "Open the latest email from Friending. Enter the six digits and select <b>Sign in</b>. The code expires in ten minutes.",
+        "third": "If the email hasn’t arrived, check your spam folder and the address you entered. After one minute you can select <b>Resend code</b>.",
+        "tip": "If you still don’t receive a code, ask the Friending administrator to check your access. Keep your code private."
+      },
+      "library": {
+        "title": "Where can I find my article?",
+        "first": "Open <b>Articles</b> to see News stories. Type a few words from the title into the search box.",
+        "second": "Choose <b>Drafts</b> for stories that aren’t public or <b>Published</b> for stories readers can already see.",
+        "third": "Select the article to keep editing. If it’s missing, clear the search box and select <b>All</b>.",
+        "tip": "You can feature published podcasts under Featured stories. Editing is available for News articles only."
+      },
+      "problems": {
+        "title": "What if I get stuck?",
+        "first": "Read the message on screen. If you see <b>Continue safely</b>, select it to check the previous request without starting a second one.",
+        "second": "If you see <b>Try again</b>, check your connection and source, then retry. For a video, you can also paste the transcript under Podcast.",
+        "third": "If someone else changed the article, copy any unsaved writing before reopening the article from the list.",
+        "tip": "If the issue keeps coming back, tell the Friending administrator which step you were on and what the message said."
+      },
+      "source": {
+        "title": "What can I turn into an article?",
+        "first": "For a <b>Web article</b>, open the original story and paste its link.",
+        "second": "For <b>YouTube</b>, paste the video link. The editor uses the words spoken in the video.",
+        "third": "For a <b>Podcast</b>, paste the full text of the conversation. All three options produce a News article in American English."
+      },
+      "url": {
+        "title": "Which link should I paste?",
+        "first": "Open the article. Check that the entire story is available without signing in or paying.",
+        "second": "Copy the link from the browser’s address bar. On the <b>Web article</b> tab, paste it into <b>Article URL</b>.",
+        "third": "The editor writes a new headline and story. Check names, dates, and numbers against the original before publishing.",
+        "tip": "If the link doesn’t work, make sure it opens the story itself. A homepage or a list of search results won’t work."
+      },
+      "youtube": {
+        "title": "How do I use a YouTube video?",
+        "first": "Open the public video on YouTube. Under the video, choose <b>Share</b>, then <b>Copy</b>.",
+        "second": "Paste the link on the <b>YouTube</b> tab. The editor looks for captions first and writes an article from what was said.",
+        "third": "If the video can’t be processed, open its transcript if one is available. Copy the full text and paste it under <b>Podcast</b>."
+      },
+      "podcast": {
+        "title": "Where do I paste a transcript?",
+        "first": "A transcript is the written version of a conversation. Select and copy the full text.",
+        "second": "Paste the text into the large box on the <b>Podcast</b> tab. An audio file or a link to the show alone won’t work.",
+        "third": "Use <b>Writing instructions</b> to point out a topic worth highlighting. You’ll find the result under Articles."
+      },
+      "length": {
+        "title": "How long should my article be?",
+        "first": "If you’re unsure, keep the suggested range of <b>500</b> to <b>2,000</b> characters.",
+        "second": "Try <b>500–900</b> characters for a brief update or <b>1,500–2,500</b> for a more detailed story.",
+        "third": "Enter the shortest length on the left and the longest on the right. Use whole numbers between 100 and 20,000.",
+        "tip": "Letters, punctuation, and spaces count. The headline and introduction are separate from this limit."
+      },
+      "instructions": {
+        "title": "What should I type or dictate?",
+        "first": "Say who the article is for, what matters most, and how it should sound. You can leave this box empty.",
+        "second": "To speak instead, select <b>Dictate</b> and allow microphone access. Say what you want, choose <b>Stop dictation</b>, and check the words that appeared.",
+        "third": "Before starting an article, use <b>EN</b> or <b>HU</b> at the top right to choose your dictation language. The article will be in American English.",
+        "tip": "For example, “Write in a friendly tone for people who just moved to a new city. Highlight two ways to meet people from the conversation.”"
+      },
+      "count": {
+        "title": "How many images should I choose?",
+        "first": "The first image is the <b>cover</b>. It appears below the headline and in the article preview.",
+        "second": "The suggested <b>2</b> gives you a cover and one more image in the story. Choose <b>1</b> for a cover alone.",
+        "third": "Choose <b>0</b> for text only. You can request up to 4 images. Use the pencil to change images later."
+      },
+      "generate": {
+        "title": "What happens when I generate an article?",
+        "first": "Select <b>Generate article</b> once. The editor reads the source, writes the story, and then creates the images you requested.",
+        "second": "This can take a few minutes. You can reload the same tab to check progress.",
+        "third": "The preview opens when it’s ready. Review the writing and images. The article is still a <b>draft</b>."
+      },
+      "article": {
+        "title": "How do I make changes to an article?",
+        "first": "Read through the preview. Select the <b>pencil</b> beside the headline, introduction, or paragraph you want to change. On an image, look in the upper right corner.",
+        "second": "Work on one section at a time. <b>Save</b> keeps your edit. <b>Cancel</b> discards the change you’re working on.",
+        "third": "Check the facts and images, then select <b>Continue</b> at the bottom. You’ll decide whether to publish on the next screen.",
+        "tip": "If the story is already online, readers will see the previous version until you publish your changes."
+      },
+      "text": {
+        "title": "How do I save my writing?",
+        "first": "Edit the open section. If you see <b>B</b> and <b>I</b>, select a word and use B for bold or I for italics.",
+        "second": "Select <b>Save</b>. You’ll see the change in the preview and can move to another paragraph.",
+        "third": "If you change your mind, select <b>Cancel</b> before saving. Your earlier saved edits will stay in place.",
+        "tip": "Readers will see your saved changes only after you publish the article."
+      },
+      "photo": {
+        "title": "How do I edit or replace an image?",
+        "first": "Choose the pencil on the image. If you like the basic scene, leave <b>Edit the current image</b> checked.",
+        "second": "Type or dictate what to keep and what to change. Try “Keep the two friends and make the light warmer.” Select <b>Edit image</b>.",
+        "third": "For a fresh image, uncheck the box. Describe the new scene and select <b>Generate new image</b>. If there’s no cover yet, go straight to describing it.",
+        "tip": "The new image is saved in your preview automatically. Check the details before publishing."
+      },
+      "withdraw": {
+        "title": "How do I take an article offline?",
+        "first": "Open the story under <b>Published</b> and choose <b>Unpublish</b>.",
+        "second": "After you confirm, the article disappears from the website and both featured sections. The text and images stay in <b>Drafts</b>.",
+        "third": "To put it back online, open the draft, review it, and publish it again. Select its featured checkboxes again if needed.",
+        "tip": "Any existing LinkedIn post stays on LinkedIn. To fix a typo, you can simply edit the story and publish the update."
+      },
+      "linkedin": {
+        "title": "Do I need a LinkedIn post?",
+        "first": "It’s up to you. Choose <b>No, just the article</b> to publish only on the Friending website.",
+        "second": "Choose <b>Yes, prepare a post</b> for a preview. Use the pencils to change the post’s text, image, and hashtags separately.",
+        "third": "You can switch back to <b>No, just the article</b> before publishing. If sharing is unavailable, you can still publish on the website.",
+        "tip": "The preview is private. Publishing queues an approved post for the Friending Inc page. Delivery requires an active LinkedIn connection."
+      },
+      "tags": {
+        "title": "What are hashtags for?",
+        "first": "A hashtag is a topic label that starts with #. It helps readers find related posts on LinkedIn.",
+        "second": "Choose the pencil beside the hashtags. Type a few that fit the story, such as <b>#Friendship #Community</b>.",
+        "third": "Separate tags with spaces. Use only letters, numbers, and underscores within a tag. You can add up to 10. Select <b>Save</b> when you’re done."
+      },
+      "publish": {
+        "title": "When will readers see my article?",
+        "first": "Check the headline, names, dates, and images. Use <b>Article</b> at the top left to go back if you need to make changes.",
+        "second": "Select <b>Publish article</b> to make the story public. If you also requested a post, choose <b>Publish article and queue LinkedIn post</b>.",
+        "third": "Wait for confirmation and use <b>View article</b> to check the live result. To give it a featured spot, open Featured stories.",
+        "tip": "A queued post is still waiting to appear on LinkedIn. Readers can already see your article on the website."
+      },
+      "featured": {
+        "title": "How do I feature a story?",
+        "first": "Open <b>Featured stories</b>. Find a published News article or podcast. Check <b>Homepage</b>, <b>Newsroom</b>, or both in its row.",
+        "second": "The change saves immediately. <b>2/4</b> means you have two spots left on that page. At 4/4, uncheck a story in the same column to free up a spot.",
+        "third": "If you select several stories, they take turns in the large spot. Switch between the two examples below to see where they appear."
+      },
+      "home": {
+        "title": "Where does a homepage pick appear?",
+        "first": "Check <b>Homepage</b> beside a story. Wait until you see <b>Saved</b>.",
+        "second": "Scroll down the Friending homepage to <b>From the newsroom</b>. One large story appears above three smaller ones.",
+        "third": "Choose up to 4 News articles or podcasts. Multiple picks take turns in the lead spot. Recent stories fill any remaining spaces."
+      },
+      "news": {
+        "title": "Where does a Newsroom pick appear?",
+        "first": "Check <b>Newsroom</b> beside a story. Wait until you see <b>Saved</b>.",
+        "second": "At the top of <b>All stories</b> on the Newsroom page, one large story appears above three smaller ones. Multiple picks take turns in the lead spot.",
+        "third": "The Newsroom has its own 4 spots. Your homepage picks stay as they are. Check both columns to feature the same story on both pages."
+      }
+    }
   },
   "admins": {
     "editor": {

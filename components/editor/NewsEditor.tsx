@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
 import type {Article,Job,Selection} from "@/lib/editorWire";
 import {DeskError,post,recall,remember,type Input,type Task} from "./client";
+import {EditorHelp, Help} from "./Help";
 import {Icon} from "./Controls";
 import Library from "./Library";
 import SourceForm from "./SourceForm";
@@ -41,7 +42,7 @@ function Login({unavailable}:{unavailable:boolean}) {
   if (unavailable) return <div className="ed-login"><p role="alert">{t("loadError")}</p>
     <button className="ed-action" onClick={()=>window.location.reload()}>{t("retry")}</button></div>;
   return <form className="ed-login" onSubmit={e=>{e.preventDefault();void submit(sent);}}>
-    <img src="/logo.svg" alt="" width="58" height="58"/>
+    <div className="ed-pair"><img src="/logo.svg" alt="" width="58" height="58"/><Help topic="login"/></div>
     <h1>{sent?t("checkMail"):t("signIn")}</h1>
     <p>{sent?t("codeHint",{email}):t("signHint")}</p>
     {sent?<label>{t("code")}<input autoFocus required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
@@ -191,11 +192,12 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   }
   const progress=job?.goal && job.written?t("illustrating",{done:job.count,total:job.goal}):
     job?.resolved?t("writing"):job?.goal?t("reading"):t("working");
-  return <div className="ed">
+  return <div className="ed"><EditorHelp>
     <header className="ed-top"><div>
       <div className="ed-brand"><img src="/logo.svg" alt="" width="35" height="35"/><strong>Friending</strong><span>Newsroom</span></div>
       <div className="ed-account">
         <small>{email}</small>
+        <Help topic="index" label/>
         <button type="button" className="ed-quiet" disabled={blocked} onClick={()=>{
           document.cookie="NEXT_LOCALE="+(locale==="hu"?"en":"hu")+"; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
           window.location.reload();
@@ -209,16 +211,16 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
           <button type="button" aria-pressed={!features} disabled={blocked} onClick={()=>navigate("list")}><Icon name="article"/>{t("articles")}</button>
           <button type="button" aria-pressed={features} disabled={blocked} onClick={()=>navigate("features")}><Icon name="star"/>{t("featured")}</button>
         </nav>
-        <button className="ed-action" disabled={blocked} onClick={()=>navigate("source")}><Icon name="plus"/>{t("new")}</button>
+        <div className="ed-pair ed-new"><button className="ed-action" disabled={blocked} onClick={()=>navigate("source")}><Icon name="plus"/>{t("new")}</button><Help topic="start"/></div>
       </div>:<div className="ed-steps">
         <button className="ed-quiet" disabled={blocked} onClick={()=>navigate(screen==="social"?"article":"list")}><Icon name="back"/>{screen==="social"?t("article"):t("articles")}</button>
         <ol>{[t("source"),t("article"),t("share")].map((label,i)=><li key={i} aria-current={i===(source?0:screen==="article"?1:2)?"step":undefined}>{label}</li>)}</ol>
       </div>}
       {result && <div className="ed-success" role="status"><Icon name="check"/><span>{result.shared?t("queued"):t("live")}</span>
-        {result.article.url && <a href={result.article.url} target="_blank" rel="noreferrer">{t("view")} ↗</a>}</div>}
+        {result.article.url && <a href={result.article.url} target="_blank" rel="noreferrer">{t("view")} ↗</a>}<Help topic="featured"/></div>}
       {notice && <div className="ed-toast" role="status"><Icon name="check"/>{notice}</div>}
       {(pending||error) && <div className="ed-alert" role="alert">
-        <span>{pending?t("unknown"):error}</span>
+        <span>{pending?t("unknown"):error}</span><Help topic="problems"/>
         {pending && <button className="ed-sub" disabled={busy} onClick={()=>void run(async()=>{
           await execute(pending);
           if (pending.command==="feature") window.location.reload();
@@ -227,7 +229,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
         {!pending && <button className="ed-quiet" onClick={()=>{setError("");setFailed(null);}} aria-label={t("close")}>×</button>}
       </div>}
       {job && <div className="ed-cover"><div role="status"><span className="ed-spinner"/><strong>{progress}</strong>
-        <small>{t("background")}</small></div></div>}
+        <small>{t("background")}</small><Help topic="generate"/></div></div>}
       <fieldset className="ed-workspace" disabled={!!pending||busy}>
         {library && <Library key={screen} features={features} busy={busy} open={id=>void run(async()=>{
           await read(id);choose(null);navigate("article");
@@ -243,5 +245,5 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
           withdraw={()=>{if (window.confirm(t("withdrawConfirm"))) void write("withdraw",identity);}}/>}
       </fieldset>
     </main>}
-  </div>;
+  </EditorHelp></div>;
 }

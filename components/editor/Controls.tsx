@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
+import {Help} from "./Help";
 
 const shapes={
   edit:"M15 5l4 4M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z",
@@ -31,7 +32,7 @@ type Recognition = {
 };
 type SpeechWindow = Window & {SpeechRecognition?:new()=>Recognition;webkitSpeechRecognition?:new()=>Recognition};
 
-export function Instructions({value,change,label}:{value:string;change:(v:string)=>void;label:string}) {
+export function Instructions({value,change,label,image=false}:{value:string;change:(v:string)=>void;label:string;image?:boolean}) {
   const t=useTranslations("editor");
   const locale=useLocale();
   const speech=useRef<Recognition|null>(null);
@@ -64,7 +65,7 @@ export function Instructions({value,change,label}:{value:string;change:(v:string
     } catch {speech.current=null;setListening(false);setWarning(true);}
   }
   return <div className="ed-note">
-    <div><label htmlFor="editor-note">{label}</label>
+    <div><div className="ed-pair"><label htmlFor="editor-note">{label}</label><Help topic={image?"photo":"instructions"}/></div>
       <button type="button" className="ed-quiet" aria-pressed={listening} onClick={dictate}><Icon name="mic"/>{listening?t("stop"):t("dictate")}</button>
     </div>
     <textarea id="editor-note" rows={3} value={value} maxLength={2500} onChange={event=>change(event.target.value)} placeholder={t("optional")}/>

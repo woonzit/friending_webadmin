@@ -8754,7 +8754,7 @@
     "prev": "Előző",
     "share": "LinkedIn",
     "shareQuestion": "Készítsünk LinkedIn-bejegyzést is?",
-    "shareHint": "Közzététel előtt a szöveget, a képet és a hashtageket is átnézheted. A bejegyzés a Friending Inc oldalára kerül.",
+    "shareHint": "A Friending Inc LinkedIn-oldalára szánt szöveget, képet és hashtageket közzététel előtt átnézheted. A jóváhagyott bejegyzés küldési sorba kerül.",
     "shareLocked": "Ennél a cikknél a LinkedIn-megosztás már megtörtént, folyamatban van, vagy nem érhető el. A cikket közzéteheted.",
     "yes": "Igen, kérek bejegyzést",
     "no": "Csak a cikket",
@@ -8786,7 +8786,183 @@
     "provider": "A kiválasztott AI-szolgáltatás nem érhető el. Az adminisztrátor ellenőrizheti a modellt és a keretet.",
     "generateIssue": "Nem sikerült befejezni a generálást. Újrapróbálhatod, a mentett munkád megmarad.",
     "unknown": "Az előző kérés eredménye még nem biztos. Folytatáskor ugyanazt a kérést ellenőrizzük, így nem készül másolat.",
-    "storage": "A biztonságos mentéshez engedélyezd a böngészőben a munkamenet-tárolást."
+    "storage": "A biztonságos mentéshez engedélyezd a böngészőben a munkamenet-tárolást.",
+    "guide": {
+      "help": "Súgó",
+      "open": "Súgó · {topic}",
+      "all": "Összes téma",
+      "close": "Súgó bezárása",
+      "done": "Értem",
+      "heading": "Miben segíthetünk?",
+      "sections": {
+        "basics": "Első lépések",
+        "writing": "Új cikk",
+        "editing": "Szerkesztés",
+        "publishing": "Közzététel",
+        "featuring": "Kiemelések"
+      },
+      "placements": "A kiemelés helye",
+      "pages": {
+        "home": "Főoldal",
+        "news": "Newsroom"
+      },
+      "visit": "{page} megnyitása új lapon",
+      "slots": "Felül egy nagy cikk, alatta három kisebb. A képen a számítógépes elrendezés látható.",
+      "examples": {
+        "source": "A link vagy átirat típusához illő fület válaszd.",
+        "article": "A cím jobb szélén lévő ceruzával írhatod át a címet.",
+        "text": "Egy bekezdés szerkesztése. A Mentés gombot a szöveg alatt találod.",
+        "photo": "Ebben a példában csak a hátteret szeretnénk megváltoztatni.",
+        "tags": "A hashtagek mellett is van ceruza.",
+        "home": "Példa a főoldal „From the newsroom” részéből.",
+        "news": "Példa a Newsroom „All stories” füléről."
+      },
+      "start": {
+        "title": "Hogyan írom meg az első cikkemet?",
+        "first": "Kattints az <b>Új cikk</b> gombra. Illeszd be egy webcikk vagy YouTube-videó linkjét, vagy másold be egy beszélgetés átiratát.",
+        "second": "Elsőre nyugodtan hagyd meg a beállításokat. Kattints a <b>Cikk készítése</b> gombra. Néhány perc múlva átnézheted a piszkozatot.",
+        "third": "Javíts a ceruzákkal, majd kattints a <b>Tovább</b> gombra. Ha csak a weboldalra írsz, válaszd a <b>Csak a cikket</b>, majd a <b>Cikk közzététele</b> gombot.",
+        "tip": "A piszkozatot nyugodtan átírhatod. Az olvasók csak a közzétett változatot látják."
+      },
+      "login": {
+        "title": "Hogyan lépek be?",
+        "first": "Írd be azt az e-mail-címet, amelyre szerkesztői hozzáférést kaptál, majd kattints a <b>Kód küldése</b> gombra.",
+        "second": "Nézd meg a legfrissebb Friending-levelet. Írd be a hat számjegyet, majd válaszd a <b>Belépés</b> gombot. A kód tíz percig érvényes.",
+        "third": "Ha nem érkezik levél, nézd meg a levélszemét mappát, és ellenőrizd a címedet. Egy perc után kattints az <b>Új kód</b> gombra.",
+        "tip": "Ha továbbra sem jön kód, kérd meg a Friending adminisztrátorát, hogy ellenőrizze a hozzáférésedet. A kódodat tartsd meg magadnak."
+      },
+      "library": {
+        "title": "Hol találom meg a cikkemet?",
+        "first": "A <b>Cikkek</b> között a híreket látod. Írj be néhány szót a címből a keresőbe.",
+        "second": "A <b>Piszkozatok</b> között a még nem nyilvános, a <b>Megjelent</b> fülön az olvasók számára is elérhető cikkeket találod.",
+        "third": "Kattints a cikkre, és folytasd a szerkesztést. Ha nem találod, töröld a keresést, és válaszd a <b>Mind</b> fület.",
+        "tip": "A már megjelent podcastokat a Kiemelések között tudod kiválasztani. Itt csak híreket szerkeszthetsz."
+      },
+      "problems": {
+        "title": "Mit tegyek, ha elakadtam?",
+        "first": "Olvasd el a megjelenő üzenetet. Ha a <b>Folytatás</b> gombot látod, kattints rá. Így ellenőrizheted, mi történt az előző kéréseddel.",
+        "second": "Ha az <b>Újra</b> gomb látszik, ellenőrizd a kapcsolatot és a megadott forrást, majd próbáld meg újra. Videónál az átiratot is bemásolhatod a Podcast fülön.",
+        "third": "Ha közben valaki más is módosította a cikket, másold ki a még el nem mentett szöveget, majd nyisd meg újra a cikket a listából.",
+        "tip": "Ha többször sem sikerül, jelezd a Friending adminisztrátorának, melyik lépésnél milyen üzenetet kaptál."
+      },
+      "source": {
+        "title": "Miből készíthetek cikket?",
+        "first": "<b>Webcikk</b> esetén nyisd meg az eredeti cikket, és másold be a linkjét.",
+        "second": "<b>YouTube</b> esetén a videó linkje elég. A szerkesztő a videóban elhangzottakból dolgozik.",
+        "third": "A <b>Podcast</b> fülre másold be a beszélgetés teljes szövegét. Mindhárom lehetőségből amerikai angol nyelvű hír készül."
+      },
+      "url": {
+        "title": "Milyen linket másoljak be?",
+        "first": "Nyisd meg a cikket, és ellenőrizd, hogy bejelentkezés és előfizetés nélkül is elolvasható-e a teljes szöveg.",
+        "second": "Másold ki a böngésző címsorából a linket. A <b>Webcikk</b> fülön illeszd be <b>A cikk linkje</b> mezőbe.",
+        "third": "A szerkesztő új címet és szöveget készít. A közzététel előtt vesd össze a neveket, dátumokat és számokat az eredetivel.",
+        "tip": "Ha nem sikerül beolvasni, ellenőrizd, hogy magát a cikket nyitottad-e meg. A híroldal főoldala vagy a találati lista nem elég."
+      },
+      "youtube": {
+        "title": "Hogyan lesz videóból cikk?",
+        "first": "Nyisd meg a nyilvános videót a YouTube-on. A videó alatt válaszd a <b>Megosztás</b>, majd a <b>Másolás</b> lehetőséget.",
+        "second": "Illeszd be a linket a <b>YouTube</b> fülön. A szerkesztő először a feliratot keresi meg, majd az elhangzottakból készít cikket.",
+        "third": "Ha nem sikerül feldolgozni, nyisd meg a videó átiratát, ha elérhető. Másold be a teljes szöveget a <b>Podcast</b> fülre."
+      },
+      "podcast": {
+        "title": "Hová másoljam az átiratot?",
+        "first": "Az átirat a beszélgetés írott változata. Jelöld ki és másold ki az egész szöveget.",
+        "second": "A <b>Podcast</b> fül nagy mezőjébe illeszd be a szöveget. A hangfájl vagy a műsor linkje önmagában nem elég.",
+        "third": "Az <b>Írási útmutató</b> mezőben megadhatod, melyik témát emelje ki a cikk. A végeredményt a Cikkek között találod."
+      },
+      "length": {
+        "title": "Milyen hosszú legyen a cikk?",
+        "first": "Ha bizonytalan vagy, hagyd meg az <b>500</b> és <b>2000</b> közötti tartományt.",
+        "second": "Rövid hírhez kipróbálhatod az <b>500–900</b>, részletesebb cikkhez az <b>1500–2500</b> karaktert.",
+        "third": "A bal oldali mezőbe a legkisebb, a jobb oldaliba a legnagyobb hosszt írd. 100 és 20 000 közötti egész számokat használj.",
+        "tip": "A betűk, az írásjelek és a szóközök is számítanak. A cím és a bevezető külön készül."
+      },
+      "instructions": {
+        "title": "Mit írjak vagy diktáljak?",
+        "first": "Írd le, kinek szól a cikk, mi legyen benne a legfontosabb, és milyen hangnemben készüljön. Ezt a mezőt üresen is hagyhatod.",
+        "second": "A <b>Diktálás</b> gombbal beszélhetsz is. Engedélyezd a mikrofont, mondd el a kérésed, majd állítsd le a diktálást. Olvasd át, amit a gép leírt.",
+        "third": "A jobb felső <b>EN</b> vagy <b>HU</b> gombbal még a cikk elkezdése előtt válaszd ki, milyen nyelven diktálsz. A cikk amerikai angolul készül.",
+        "tip": "Például „Írj barátságosan azoknak, akik új városba költöztek. Emelj ki a beszélgetésből két ötletet, amely segít ismerkedni.”"
+      },
+      "count": {
+        "title": "Hány képet kérjek?",
+        "first": "Az első kép a <b>borító</b>. Ezt látod a cím alatt és a cikk előnézetében.",
+        "second": "A javasolt <b>2</b> egy borítót és egy további képet jelent a szövegben. Az <b>1</b> csak borítót kér.",
+        "third": "Ha most csak szöveget szeretnél, válaszd a <b>0</b> értéket. Legfeljebb 4 képet kérhetsz. Később a ceruzával módosíthatod a képeket."
+      },
+      "generate": {
+        "title": "Mi történik a cikk készítésekor?",
+        "first": "A <b>Cikk készítése</b> gombbal elindítod a munkát. A szerkesztő elolvassa a forrást, megírja a szöveget, majd elkészíti a kért képeket.",
+        "second": "Ez néhány percet is igénybe vehet. Elég egyszer kattintani. Ugyanezt a lapot újratöltve is követheted a folyamatot.",
+        "third": "Amint kész, megnyílik az előnézet. Ellenőrizd a szöveget és a képeket. A cikk ekkor még <b>piszkozat</b>."
+      },
+      "article": {
+        "title": "Hogyan javíthatok a cikken?",
+        "first": "Olvasd végig a cikket. Kattints a cím, a bevezető vagy a javítandó bekezdés melletti <b>ceruzára</b>. A képeken a jobb felső sarokban találod.",
+        "second": "Egy részt szerkeszthetsz egyszerre. A <b>Mentés</b> megőrzi a javítást, a <b>Mégse</b> elveti az éppen beírt változtatást.",
+        "third": "Ellenőrizd a tényeket és a képeket. Ha elégedett vagy, kattints alul a <b>Tovább</b> gombra. A következő oldalon még dönthetsz a közzétételről.",
+        "tip": "Ha már megjelent cikket javítasz, a korábbi változat marad az oldalon, amíg újra közzé nem teszed."
+      },
+      "text": {
+        "title": "Hogyan mentsem el a szöveget?",
+        "first": "Írd át a megnyitott részt. Ha látsz <b>B</b> és <b>I</b> gombot, jelölj ki egy szót, majd kattints a B-re a félkövér, az I-re a dőlt betűkhöz.",
+        "second": "Kattints a <b>Mentés</b> gombra. Az előnézetben látod az eredményt, és már nyithatod is a következő bekezdést.",
+        "third": "Ha meggondoltad magad, mentés előtt válaszd a <b>Mégse</b> gombot. A korábban mentett részek megmaradnak.",
+        "tip": "A mentett javításokat az olvasók csak akkor látják, ha a végén közzéteszed a cikket."
+      },
+      "photo": {
+        "title": "Hogyan módosítsak vagy cseréljek képet?",
+        "first": "Kattints a képen lévő ceruzára. Ha tetszik az alapötlet, hagyd bepipálva <b>A meglévő képet módosítom</b> lehetőséget.",
+        "second": "Írd le vagy diktáld be, mi maradjon és mi változzon. Például „Maradjon a két barát, de legyen melegebb a fény.” Kattints a <b>Kép módosítása</b> gombra.",
+        "third": "Teljesen más képhez vedd ki a pipát. Írd le az új jelenetet, majd válaszd az <b>Új kép készítése</b> gombot. Ha még nincs borítód, rögtön leírhatod, mit ábrázoljon.",
+        "tip": "Az elkészült kép automatikusan bekerül az előnézetbe. Közzététel előtt nézd meg alaposan a részleteket."
+      },
+      "withdraw": {
+        "title": "Hogyan vehetek le egy cikket az oldalról?",
+        "first": "Nyisd meg a <b>Megjelent</b> cikkek között, és válaszd a <b>Visszavonás</b> gombot.",
+        "second": "Jóváhagyás után a cikk lekerül a weboldalról és mindkét oldal kiemelései közül. A szöveg és a képek megmaradnak a <b>Piszkozatok</b> között.",
+        "third": "Újbóli megjelenéshez nyisd meg a piszkozatot, nézd át, majd tedd közzé. Ha ki is szeretnéd emelni, jelöld be újra.",
+        "tip": "A már megjelent LinkedIn-bejegyzés a LinkedInen marad. Ha csak egy elírást javítanál, elég átírni a szöveget és újra közzétenni a cikket."
+      },
+      "linkedin": {
+        "title": "Szükségem van LinkedIn-bejegyzésre?",
+        "first": "Te döntesz. Ha csak a Friending weboldalán szeretnél megjelenni, válaszd a <b>Csak a cikket</b> lehetőséget.",
+        "second": "Az <b>Igen, kérek bejegyzést</b> gombbal előnézetet kapsz. A ceruzákkal külön módosíthatod a bejegyzés szövegét, képét és a # jellel kezdődő címkéket.",
+        "third": "Közzététel előtt még válthatsz a <b>Csak a cikket</b> lehetőségre. Ha a megosztás nem választható, a cikket akkor is közzéteheted.",
+        "tip": "Az előnézetet még senki sem látja a LinkedInen. A jóváhagyott bejegyzés a közzétételkor küldési sorba kerül. A küldéshez a Friending Inc LinkedIn-kapcsolatának aktívnak kell lennie."
+      },
+      "tags": {
+        "title": "Mire jók a hashtagek?",
+        "first": "A hashtag egy # jellel kezdődő témacímke. Segít az olvasóknak megtalálni a hasonló témájú LinkedIn-bejegyzéseket.",
+        "second": "Kattints a címkék melletti ceruzára. Írj be néhány, a cikkhez illő címkét, például <b>#Friendship #Community</b>.",
+        "third": "A címkéket szóközzel válaszd el. Egy címkén belül betűt, számot és aláhúzást használhatsz. Legfeljebb 10 címkét adhatsz meg. Végül kattints a <b>Mentés</b> gombra."
+      },
+      "publish": {
+        "title": "Mikor látják mások a cikket?",
+        "first": "Közzététel előtt nézd át a címet, a neveket, a dátumokat és a képeket. Ha javítanál valamit, a bal felső <b>Cikk</b> gombbal visszaléphetsz.",
+        "second": "A <b>Cikk közzététele</b> gombbal a cikk azonnal olvasható lesz. Ha kértél bejegyzést is, válaszd a <b>Cikk közzététele és LinkedIn-bejegyzés sorba állítása</b> gombot.",
+        "third": "Várd meg a visszajelzést, majd a <b>Cikk megnyitása</b> gombbal nézd meg az eredményt. Kiemelni a Kiemelések fülön tudod.",
+        "tip": "A küldésre váró LinkedIn-bejegyzés még nem jelent meg. A weboldalon a cikk ettől már olvasható."
+      },
+      "featured": {
+        "title": "Hogyan emelhetek ki egy cikket?",
+        "first": "Nyisd meg a <b>Kiemelések</b> fület. Keress meg egy megjelent hírt vagy podcastot. A sorában pipáld ki a <b>Főoldal</b> vagy a <b>Newsroom</b> oszlopot. Mindkettőt is választhatod.",
+        "second": "A pipa azonnal mentődik. A <b>2/4</b> azt jelenti, hogy ezen az oldalon még két szabad helyed van. Ha betelt mind a négy, előbb vegyél ki egy pipát ugyanabban az oszlopban.",
+        "third": "Ha többet választasz, a kijelölt cikkek felváltva kerülnek a nagy helyre. Alább a két gombbal megnézheted, hol látszanak az egyes oldalakon."
+      },
+      "home": {
+        "title": "Hol látszik a főoldali kiemelés?",
+        "first": "Tegyél pipát a cikk sorában a <b>Főoldal</b> oszlopba. Várd meg a <b>Mentve</b> feliratot.",
+        "second": "A Friending főoldalán görgess le a <b>From the newsroom</b> részhez. A nagy cikk alatt három kisebb hely van.",
+        "third": "Legfeljebb 4 hírt vagy podcastot választhatsz. Ha többet is bejelölsz, azok felváltva kerülnek a nagy helyre. Az üres helyeket friss cikkek töltik ki."
+      },
+      "news": {
+        "title": "Hol látszik a Newsroom kiemelése?",
+        "first": "Tegyél pipát a cikk sorában a <b>Newsroom</b> oszlopba. Várd meg a <b>Mentve</b> feliratot.",
+        "second": "A Newsroom oldal <b>All stories</b> fülének tetején egy nagy és három kisebb helyet látsz. Több kijelölt cikk felváltva kerül a nagy helyre.",
+        "third": "Itt is 4 helyed van. A főoldal választásaitól függetlenül jelölhetsz. Ha mindkét oldalon szeretnéd látni ugyanazt a cikket, mindkét oszlopban pipáld ki."
+      }
+    }
   },
   "admins": {
     "editor": {
