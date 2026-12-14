@@ -4,6 +4,8 @@ The editor uses the Webadmin Next.js process at a separate HTTPS origin, `editor
 
 ## Access and publishing
 
+- Friending Newsroom may show only Friending and AttendeeMatch. Keep all other publications out of its website picker, help, previews and public placements.
+- After a section is saved, a red banner above the article explains that changes are private. Either **Continue** button opens the same publication step. Only the final confirmation publishes the changes.
 - An active owner opens **Admin users** at `/admins` on the main console. In the News editor panel, grant or revoke access by email and select an available image model. The list comes from the configured Newsroom providers. Model changes apply to new jobs and retries.
 - An editor grant covers both friending.com and attendeematch.com. Each editor needs an explicit grant. Core stores the grants in `newsroom_editors` independently of administrator roles, checks access on each request and invalidates outstanding codes and sessions when access is revoked. Login uses a single-use six-digit email code valid for ten minutes. Sessions expire after twelve hours.
 - The article list covers News. Each pencil opens one field. Saving records a private working copy. Choose the site before generation. The editor keeps existing articles on their original site. Publish applies saved changes to WordPress or the AttendeeMatch news database after a version check. Unpublish moves a published story to drafts and releases its featured slots.

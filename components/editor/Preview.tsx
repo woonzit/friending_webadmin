@@ -127,13 +127,20 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
         onClick={publish}><Icon name="check"/><span>{choice && doc.canShare?t("publishBoth"):t("publish")}<span className="ed-publish-site">{domain}</span></span></button>
     </div>
   </section>;
+  const continueButton=<button type="button" className="ed-action" disabled={locked} onClick={next}>
+    {t("next")}<Icon name="arrow"/>
+  </button>;
   return <div className="ed-preview">
     <ArticleDestination value={destination}/>
     <div className="ed-state"><span>{doc.status==="publish"?t("published"):t("draft")}</span>
       <Help topic="article"/>
-      {doc.dirty && <small>{t("private")}</small>}
       {doc.status==="publish" && <div className="ed-pair"><button className="ed-quiet" disabled={locked} onClick={withdraw}>{t("withdraw")}</button><Help topic="withdraw"/></div>}
+      {!doc.dirty && continueButton}
     </div>
+    {doc.dirty && <div className="ed-unpublished">
+      <div role="status"><strong>{t("private")}</strong><p>{t("publishHint",{next:t("next")})}</p></div>
+      {continueButton}
+    </div>}
     {doc.stale && <p className="ed-error" role="status">{t("outdated")}</p>}
     <article lang="en-US" className="ed-story">
       {text("title",doc.title,<h1>{doc.title}</h1>,t("editTitle"))}
@@ -143,6 +150,6 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
       {doc.parts.map(part=>part.kind==="image"?picture(part.key,part.url??"",part.alt,[part.text,part.credit].filter(Boolean).join(" · "),part.layout)
         :text(part.key,part.text,block(part)))}
     </article>
-    <div className="ed-bottom"><Help topic="linkedin"/><button className="ed-action" disabled={locked} onClick={next}>{t("next")}<Icon name="arrow"/></button></div>
+    <div className="ed-bottom"><Help topic="linkedin"/>{continueButton}</div>
   </div>;
 }

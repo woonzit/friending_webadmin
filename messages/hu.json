@@ -8749,7 +8749,9 @@
     "by": "Szerző · {name}",
     "bold": "Félkövér",
     "italic": "Dőlt",
-    "private": "A mentett módosításaid csak a közzététel után látszanak másoknak.",
+    "private": "A mentett módosításaidat még csak te látod.",
+    "publishHint": "A közzétételhez kattints a „{next}” gombra, majd a következő oldalon hagyd jóvá a cikket.",
+    "draftSaved": "Piszkozat mentve. A módosításaid még nem nyilvánosak.",
     "save": "Mentés",
     "saved": "Mentve",
     "saving": "Mentés…",
@@ -8904,7 +8906,7 @@
         "title": "Hogyan javíthatok a cikken?",
         "first": "Olvasd végig a cikket. Kattints a cím, a bevezető vagy a javítandó bekezdés melletti <b>ceruzára</b>. A képeken a jobb felső sarokban találod.",
         "second": "Egy részt szerkeszthetsz egyszerre. A <b>Mentés</b> megőrzi a javítást, a <b>Mégse</b> elveti az éppen beírt változtatást.",
-        "third": "Ellenőrizd a tényeket és a képeket. Ha elégedett vagy, kattints alul a <b>Tovább</b> gombra. A következő oldalon még dönthetsz a közzétételről.",
+        "third": "Ellenőrizd a tényeket és a képeket. Kattints a cikk felett vagy alatt a <b>Tovább</b> gombra. A következő oldalon dönthetsz a közzétételről.",
         "tip": "Ha már megjelent cikket javítasz, a korábbi változat marad az oldalon, amíg újra közzé nem teszed."
       },
       "text": {

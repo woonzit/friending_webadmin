@@ -8749,7 +8749,9 @@
     "by": "By {name}",
     "bold": "Bold",
     "italic": "Italic",
-    "private": "Changes saved privately until you publish.",
+    "private": "Only you can see your saved changes.",
+    "publishHint": "Select “{next}” and confirm publication on the next screen to make your changes live.",
+    "draftSaved": "Draft saved. Your changes aren’t live yet.",
     "save": "Save",
     "saved": "Saved",
     "saving": "Saving…",
@@ -8904,7 +8906,7 @@
         "title": "How do I make changes to an article?",
         "first": "Read through the preview. Select the <b>pencil</b> beside the headline, introduction, or paragraph you want to change. On an image, look in the upper right corner.",
         "second": "Work on one section at a time. <b>Save</b> keeps your edit. <b>Cancel</b> discards the change you’re working on.",
-        "third": "Check the facts and images, then select <b>Continue</b> at the bottom. You’ll decide whether to publish on the next screen.",
+        "third": "Check the facts and images, then select <b>Continue</b> above or below the article. You’ll decide whether to publish on the next screen.",
         "tip": "If the story is already online, readers will see the previous version until you publish your changes."
       },
       "text": {

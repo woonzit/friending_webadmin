@@ -193,7 +193,7 @@ export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;ema
     } else {
       const social=String(input.key).startsWith("social");
       if (social) choose(true);
-      setScreen(social?"social":"article");edit("");setNotice(t("saved"));
+      setScreen(social?"social":"article");edit("");setNotice(social?t("saved"):t("draftSaved"));
     }
     return response;
   }
