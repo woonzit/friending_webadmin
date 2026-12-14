@@ -2,7 +2,8 @@
 
 import {useEffect,useRef,useState, type ReactNode} from "react";
 import {useTranslations} from "next-intl";
-import type {Article,Part} from "@/lib/editorWire";
+import {ArticleDestination} from "./Destination";
+import {destinationDomains,type Article,type Part,type Destination} from "@/lib/editorWire";
 import {Help} from "./Help";
 import {Icon,Instructions} from "./Controls";
 import type {Input} from "./client";
@@ -68,13 +69,14 @@ function EditImage({image,busy,cancel,generate}:{image:string;busy:boolean;cance
 }
 
 type Props={
-  doc:Article;busy:boolean;step:"article"|"social";choice:boolean|null;
+  destination:Destination;doc:Article;busy:boolean;step:"article"|"social";choice:boolean|null;
   editing:string;edit:(key:string)=>void;save:(input:Input)=>void;start:(input:Input)=>void;
   choose:(share:boolean)=>void;publish:()=>void;next:()=>void;withdraw:()=>void;
 };
 
-export default function Preview({doc,busy,step,choice,editing,edit,save,start,choose,publish,next,withdraw}:Props) {
+export default function Preview({destination,doc,busy,step,choice,editing,edit,save,start,choose,publish,next,withdraw}:Props) {
   const t=useTranslations("editor");
+  const domain=destinationDomains[destination];
   const locked=busy||!!editing;
   const cancel=()=>edit("");
   useEffect(()=>{
@@ -102,6 +104,7 @@ export default function Preview({doc,busy,step,choice,editing,edit,save,start,ch
   }
   if (step==="social") return <section className="ed-social-step">
     <div className="ed-pair"><h1>{t("shareQuestion")}</h1><Help topic="linkedin"/></div>
+    <ArticleDestination value={destination}/>
     <p>{doc.canShare?t("shareHint"):t("shareLocked")}</p>
     {doc.canShare && <div className="ed-options">
       <button className="ed-sub" disabled={locked} aria-pressed={choice===true} onClick={()=>choose(true)}>{t("yes")}</button>
@@ -113,7 +116,7 @@ export default function Preview({doc,busy,step,choice,editing,edit,save,start,ch
       {text("social.text",doc.social.text,<p>{doc.social.text}</p>)}
       {text("social.tags",doc.social.tags.join(" "),<p className="ed-tags">{doc.social.tags.join(" ") || t("addTags")}</p>,t("editTags"))}
       {picture("social.image",doc.social.image)}
-      <footer><strong>{doc.title.slice(0,200)}</strong><small>friending.com</small></footer>
+      <footer><strong>{doc.title.slice(0,200)}</strong><small>{domain}</small></footer>
     </article>}
     {(choice===false||!doc.canShare) && <div className="ed-review">
       {doc.image && <img src={doc.image} alt=""/>}<div><small>{t("articleOnly")}</small><strong>{doc.title}</strong></div>
@@ -121,10 +124,11 @@ export default function Preview({doc,busy,step,choice,editing,edit,save,start,ch
     <div className="ed-bottom">
       <Help topic="publish"/>
       <button className="ed-action" disabled={locked || (doc.canShare && (choice===null || (choice && !doc.social)))}
-        onClick={publish}><Icon name="check"/>{choice && doc.canShare?t("publishBoth"):t("publish")}</button>
+        onClick={publish}><Icon name="check"/><span>{choice && doc.canShare?t("publishBoth"):t("publish")}<span className="ed-publish-site">{domain}</span></span></button>
     </div>
   </section>;
   return <div className="ed-preview">
+    <ArticleDestination value={destination}/>
     <div className="ed-state"><span>{doc.status==="publish"?t("published"):t("draft")}</span>
       <Help topic="article"/>
       {doc.dirty && <small>{t("private")}</small>}

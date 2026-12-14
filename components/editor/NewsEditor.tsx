@@ -2,8 +2,9 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
-import type {Article,Job,Selection} from "@/lib/editorWire";
-import {DeskError,post,recall,remember,type Input,type Task} from "./client";
+import {destinationDomains,destinationFields,type Destination,type LinkedInRemoval,type Article,type Job,type Selection} from "@/lib/editorWire";
+import {DeskError,post,recall,recallDestination,recallSource,remember,rememberDestination,rememberSource,taskDestination,type SourceDraft,type Input,type Task} from "./client";
+import {DestinationPicker} from "./Destination";
 import {EditorHelp, Help} from "./Help";
 import {Icon} from "./Controls";
 import Library from "./Library";
@@ -63,7 +64,14 @@ type Result=Selection & {id:number;queued?:boolean};
 const top=()=>window.scrollTo({top:0});
 export default function NewsEditor({email,unavailable}:{email:string;unavailable:boolean}) {
   const t=useTranslations("editor"),locale=useLocale();
+  const [destination,setDestination]=useState<Destination>("friending");
+  const [restored,setRestored]=useState(false);
+  const domain=destinationDomains[destination];
   const [screen,setScreen]=useState<Screen>("list");
+  const [sourceDraft,setSourceDraft]=useState<SourceDraft|null>(null);
+  const [listRevision,refreshList]=useState(0);
+  const [draftsOpened,showDrafts]=useState(0);
+  const [removed,setRemoved]=useState<LinkedInRemoval>();
   const [article,setArticle]=useState<Article>();
   const [editing,edit]=useState("");
   const [choice,choose]=useState<boolean|null>(null);
@@ -77,6 +85,12 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   const recovery=useRef(false);
   const mounted=useRef(true);
   const blocked=busy||!!pending||!!editing;
+  function changeDestination(site:Destination) {
+    if (blocked || active.current || site===destination) return;
+    try {rememberDestination(email,site);}
+    catch {setError(t("storage"));return;}
+    setDestination(site);setRemoved(undefined);showDrafts(0);setResult(undefined);setError("");setNotice("");setFailed(null);
+  }
   function describe(code:string) {
     switch (code) {
       case "newsroom-changed":case "newsroom-not-found":case "newsroom-published-required":return t("conflict");
@@ -88,19 +102,23 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       case "newsroom-share-unavailable":return t("shareLocked");
       case "newsroom-provider-quota":case "newsroom-provider-unavailable":return t("provider");
       case "newsroom-provider-failed":case "newsroom-copy-format":case "newsroom-image-invalid":return t("generateIssue");
-      case "newsroom-feature-limit":return t("slotsHint");
+      case "newsroom-feature-limit":return destination==="attendeematch"?t("attendeeSlotsHint"):t("slotsHint");
       case "newsroom-invalid":return t("invalid");
       case "newsroom-storage":return t("storage");
       default:return t("loadError");
     }
   }
   function navigate(next:Screen) {
-    setScreen(next);edit("");setError("");setNotice("");setFailed(null);setResult(undefined);
+    if (screen==="source" && next==="list") {
+      try {rememberSource(email,null);} catch {setError(t("storage"));return;}
+      setSourceDraft(null);
+    }
+    setScreen(next);edit("");setRemoved(undefined);showDrafts(0);setError("");setNotice("");setFailed(null);setResult(undefined);
     if (next==="list"||next==="features"||next==="source") {setArticle(undefined);choose(null);}
     top();
   }
-  async function read(id:number) {
-    const doc=await post<Article>("read",{id});
+  async function read(id:number,site:Destination) {
+    const doc=await post<Article>("read",{id,...destinationFields(site)});
     setArticle(doc);
     return doc;
   }
@@ -115,6 +133,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       try {stored=recall(email);} catch {}
       if (stored && err.uncertain) setPending(stored);
       else if (stored) {remember(email,null);setPending(null);}
+      if (stored?.command==="trash" || stored?.command==="restore") refreshList(n=>n+1);
       setError(describe(err.code));
       return null;
     } finally {active.current=false;setBusy(false);setJob(undefined);}
@@ -123,9 +142,13 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     remember(email,task);
     setPending(null);
     const {command,input}=task;
+    // Keep every continuation tied to its originating request, including the first
+    // poll on a reloaded tab before React has rendered the restored selection.
+    const site=taskDestination(task);
+    const target=destinationFields(site);
     if (command==="start") {
       const response=await post<{id:string}>(command,input);
-      return execute({...task,command:"job",input:{id:response.id}});
+      return execute({...task,command:"job",input:{...target,id:response.id}});
     }
     if (command==="job") {
       while (mounted.current) {
@@ -135,14 +158,24 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
           remember(email,null);setFailed(task);setError(describe(progress.error));return null;
         }
         if (progress.state==="accepted") {
-          await read(progress.article);
+          await read(progress.article,site);
+          if (!task.article) {rememberSource(email,null);setSourceDraft(null);}
           remember(email,null);navigate("article");return null;
         }
         if (progress.state==="ready") {
-          return execute({command:"save",input:{id:task.article,version:task.version,key:task.key,job:progress.id,request_id:crypto.randomUUID()}});
+          return execute({command:"save",input:{...target,id:task.article,version:task.version,key:task.key,job:progress.id,request_id:crypto.randomUUID()}});
         }
         await new Promise(resolve=>setTimeout(resolve,2400));
       }
+      return null;
+    }
+    if (command==="trash" || command==="restore") {
+      const outcome=await post<{linkedin?:LinkedInRemoval}>(command,input);
+      remember(email,null);setResult(undefined);setRemoved(outcome.linkedin);
+      if (command==="restore") {
+        setNotice(t("restored",{domain:destinationDomains[site]}));
+        showDrafts(n=>n+1);
+      } else refreshList(n=>n+1);
       return null;
     }
     const response=await post<Result>(command,input);
@@ -150,12 +183,12 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       remember(email,null);
       return response;
     }
-    const current=await read(response.id);
+    const current=await read(response.id,site);
     remember(email,null);
     if (command==="publish") {
       navigate("list");setResult({article:current,shared:response.queued===true});
     } else if (command==="withdraw") {
-      navigate("article");setNotice(t("withdrawn"));
+      navigate("article");setNotice(t("withdrawn",{domain:destinationDomains[site]}));
     } else {
       const social=String(input.key).startsWith("social");
       if (social) choose(true);
@@ -165,7 +198,8 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   }
   function write(command:Task["command"],input:Input,previous?:Task) {
     const key=input.action==="linkedin"?"social":input.key as string|undefined;
-    return run(()=>execute({command,input:{...input,request_id:crypto.randomUUID()},key:previous?.key??key,
+    const site=previous?taskDestination(previous):destination;
+    return run(()=>execute({command,input:{...input,...destinationFields(site),request_id:crypto.randomUUID()},key:previous?.key??key,
       article:previous?.article??article?.id,version:previous?.version??article?.version}));
   }
   useEffect(()=>{
@@ -174,9 +208,17 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       recovery.current=true;
       try {
         const saved=recall(email);
+        const site=recallDestination(email,saved);
+        setDestination(site);
+        if (saved) rememberDestination(email,site);
+        const draft=recallSource(email);
+        if (draft && (!saved || saved.input.action==="create" || (saved.command==="job" && !saved.article))) {
+          setSourceDraft(draft);setScreen("source");
+        }
         if (saved?.command==="job") void run(()=>execute(saved));
         else if (saved) setPending(saved);
       } catch {setError(t("storage"));}
+      finally {setRestored(true);}
     }
     return ()=>{mounted.current=false;};
   },[]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -188,11 +230,11 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   const identity=article?{id:article.id,version:article.version}:{};
   const source=screen==="source",features=screen==="features",library=screen==="list"||features;
   async function logout() {
-    await run(async()=>{await post("logout");remember(email,null);window.location.reload();});
+    await run(async()=>{await post("logout");remember(email,null);rememberDestination(email,null);rememberSource(email,null);window.location.reload();});
   }
   const progress=job?.goal && job.written?t("illustrating",{done:job.count,total:job.goal}):
     job?.resolved?t("writing"):job?.goal?t("reading"):t("working");
-  return <div className="ed"><EditorHelp>
+  return <div className="ed"><EditorHelp destination={destination}>
     <header className="ed-top"><div>
       <div className="ed-brand"><img src="/logo.svg" alt="" width="35" height="35"/><strong>Friending</strong><span>Newsroom</span></div>
       <div className="ed-account">
@@ -205,7 +247,8 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
         {email && <button className="ed-quiet" aria-label={t("logout")} title={t("logout")} disabled={busy||!!editing} onClick={()=>void logout()}><Icon name="logout"/></button>}
       </div>
     </div></header>
-    {!email?<Login unavailable={unavailable}/>:<main>
+    {!email?<Login unavailable={unavailable}/>:!restored?<main role="status">{t("loading")}</main>:<main>
+      {library && <DestinationPicker value={destination} change={changeDestination} disabled={blocked}/>}
       {library?<div className="ed-title">
         <nav>
           <button type="button" aria-pressed={!features} disabled={blocked} onClick={()=>navigate("list")}><Icon name="article"/>{t("articles")}</button>
@@ -216,8 +259,13 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
         <button className="ed-quiet" disabled={blocked} onClick={()=>navigate(screen==="social"?"article":"list")}><Icon name="back"/>{screen==="social"?t("article"):t("articles")}</button>
         <ol>{[t("source"),t("article"),t("share")].map((label,i)=><li key={i} aria-current={i===(source?0:screen==="article"?1:2)?"step":undefined}>{label}</li>)}</ol>
       </div>}
-      {result && <div className="ed-success" role="status"><Icon name="check"/><span>{result.shared?t("queued"):t("live")}</span>
+      {result && <div className="ed-success" role="status"><Icon name="check"/><span>{result.shared?t("queued",{domain}):t("live",{domain})}</span>
         {result.article.url && <a href={result.article.url} target="_blank" rel="noreferrer">{t("view")} ↗</a>}<Help topic="featured"/></div>}
+      {removed && <div className="ed-removal" role="status" data-state={removed}>
+        <div><strong>{t("trashed",{domain})}</strong><p>{t("removal."+removed)}</p></div>
+        <Help topic="trash"/>
+        <button type="button" className="ed-quiet" onClick={()=>setRemoved(undefined)} aria-label={t("close")}>×</button>
+      </div>}
       {notice && <div className="ed-toast" role="status"><Icon name="check"/>{notice}</div>}
       {(pending||error) && <div className="ed-alert" role="alert">
         <span>{pending?t("unknown"):error}</span><Help topic="problems"/>
@@ -231,18 +279,19 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       {job && <div className="ed-cover"><div role="status"><span className="ed-spinner"/><strong>{progress}</strong>
         <small>{t("background")}</small><Help topic="generate"/></div></div>}
       <fieldset className="ed-workspace" disabled={!!pending||busy}>
-        {library && <Library key={screen} features={features} busy={busy} open={id=>void run(async()=>{
-          await read(id);choose(null);navigate("article");
+        {library && <Library key={destination+screen+draftsOpened} drafts={draftsOpened>0} destination={destination} features={features} busy={busy}
+          revision={listRevision} move={(action,input)=>void write(action,input)} open={id=>void run(async()=>{
+          await read(id,destination);choose(null);navigate("article");
         })} select={input=>write("feature",input)}/>}
-        {source && <SourceForm busy={busy} create={input=>void write("start",input)}/>}
-        {article && (screen==="article"||screen==="social") && <Preview doc={article} busy={busy} step={screen} choice={choice} editing={editing} edit={edit}
+        {source && <SourceForm email={email} initial={sourceDraft} destination={destination} change={changeDestination} busy={busy} create={input=>void write("start",input)}/>}
+        {article && (screen==="article"||screen==="social") && <Preview destination={destination} doc={article} busy={busy} step={screen} choice={choice} editing={editing} edit={edit}
           save={input=>void write("save",{...identity,...input})} start={input=>void write("start",{...identity,...input})}
           next={()=>navigate("social")} choose={yes=>{
             if (yes && !article.social) void write("start",{action:"linkedin",...identity});
             else choose(yes);
           }}
           publish={()=>void write("publish",{...identity,share:article.canShare && choice===true})}
-          withdraw={()=>{if (window.confirm(t("withdrawConfirm"))) void write("withdraw",identity);}}/>}
+          withdraw={()=>{if (window.confirm(t("withdrawConfirm",{domain}))) void write("withdraw",identity);}}/>}
       </fieldset>
     </main>}
   </EditorHelp></div>;

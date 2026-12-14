@@ -1,11 +1,25 @@
 export const editorHost = "editor.friending.com";
 export const editorCookie = "__Host-friending-news";
+export const destinations = ["friending", "attendeematch"] as const;
+export type Destination = typeof destinations[number];
+export const destinationDomains: Record<Destination, string> = {
+  friending: "friending.com", attendeematch: "attendeematch.com",
+};
+export function destinationFields(destination:Destination):{destination?:"attendeematch"} {
+  // Preserve the original wire format, including receipts for outstanding Friending jobs.
+  return destination === "attendeematch" ? {destination} : {};
+}
+export function featureLimit(destination:Destination) { return destination === "attendeematch" ? 1 : 4; }
+const targeted = new Set(["list","features","feature","read","start","job","save","publish","withdraw","trash","restore"]);
 export const providers = ["openai", "google", "freepik"] as const;
 export type Provider = typeof providers[number];
 export type Settings = {revision:number; model:Provider; editors:string[]};
 export type Models = {models:Partial<Record<Provider,string>>};
 export type Selection = {home:number[]; news:number[]};
-export type StoryRow = {id:number; title:string; image:string; url:string; status:"draft"|"pending"|"publish"; section:"news"|"podcasts"; date:string};
+export const linkedinRemovalStates = ["none","cancelled","pending","review","deleted","blocked"] as const;
+export type LinkedInRemoval = typeof linkedinRemovalStates[number];
+const removalState=(value:unknown):value is LinkedInRemoval=>linkedinRemovalStates.some(state=>state===value);
+export type StoryRow = {id:number; title:string; image:string; url:string; status:"draft"|"pending"|"publish"|"trash"; version?:string; linkedin?:LinkedInRemoval; section:"news"|"podcasts"; date:string};
 export type Library = Selection & {pages:number; items:StoryRow[]};
 export type Part = {key:string; kind:"heading"|"paragraph"|"list"|"quote"|"image"; text:string; url?:string; credit?:string; alt?:string; layout?:"wide"|"left"|"right"};
 export type Article = Pick<StoryRow,"id"|"title"|"status"|"image"|"url"> & {
@@ -29,7 +43,7 @@ const uuid = (v:unknown) => str(v,36) && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-
 const hash = (v:unknown) => str(v,64) && /^[a-f0-9]{64}$/.test(v);
 const item = (v:Fields) => number(v.id,1) && hash(v.version);
 const email = (v:unknown) => str(v,190) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const pinIds = (v:unknown) => Array.isArray(v) && v.length<=4 && v.every(i=>number(i,1)) && new Set(v).size===v.length;
+const pinIds = (v:unknown,destination:Destination) => Array.isArray(v) && v.length<=featureLimit(destination) && v.every(i=>number(i,1)) && new Set(v).size===v.length;
 const model = (v:unknown) => providers.some(p=>p===v);
 const partKey = (v:unknown) => str(v,512) && /^(?:title|intro|cover|block:\d{1,3}|legacy:(?:body)?(?:\/(?:\d+|elements))+|social(?:\.text|\.tags|\.image)?)$/.test(v);
 
@@ -52,22 +66,25 @@ function source(v:Fields) {
   } catch { return false; }
 }
 
-export function editorInput(cmd:unknown, v:unknown): v is Fields {
-  if (!object(v)) return false;
+export function editorInput(cmd:unknown, value:unknown): value is Fields {
+  if (typeof cmd!=="string" || !object(value)) return false;
+  const {destination="friending",...v} = value;
+  if (Object.hasOwn(value,"destination") && (!targeted.has(cmd) || value.destination===undefined)) return false;
+  if (destination!=="friending" && destination!=="attendeematch") return false;
   switch (cmd) {
     case "request": return keys(v,"email lang") && email(v.email) && (v.lang==="en" || v.lang==="hu");
     case "verify": return keys(v,"email code") && email(v.email) && str(v.code,6) && /^\d{6}$/.test(v.code);
     case "me": case "logout": return keys(v,"");
     case "list": case "features": return keys(v,"page search status") && number(v.page,1,100000) && str(v.search,200)
-      && (v.status==="" || (cmd==="features" ? v.status==="featured" : v.status==="draft" || v.status==="publish"));
+      && (v.status==="" || (cmd==="features" ? v.status==="featured" : v.status==="draft" || v.status==="publish" || v.status==="trash"));
     case "read": return keys(v,"id") && number(v.id,1);
     case "job": return keys(v,"id") && uuid(v.id);
   }
   if (!uuid(v.request_id)) return false;
   switch (cmd) {
-    case "feature": return keys(v,"request_id id placement previous checked") && number(v.id,1) && pinIds(v.previous)
+    case "feature": return keys(v,"request_id id placement previous checked") && number(v.id,1) && pinIds(v.previous,destination)
       && flag(v.checked) && (v.placement==="home" || v.placement==="news");
-    case "withdraw": return keys(v,"request_id id version") && item(v);
+    case "trash": case "restore": case "withdraw": return keys(v,"request_id id version") && item(v);
     case "publish": return keys(v,"request_id id version share") && flag(v.share) && item(v);
     case "save": return item(v) && partKey(v.key) && ((keys(v,"request_id id version key text") && str(v.text))
       || (keys(v,"request_id id version key job") && uuid(v.job)));
@@ -83,32 +100,43 @@ export function editorInput(cmd:unknown, v:unknown): v is Fields {
   }
 }
 
-function publicUrl(value:unknown, image=false) {
+function publicUrl(value:unknown, destination:Destination, image=false) {
   if (value==="") return true;
   if (!str(value,3000)) return false;
   try {
     const url = new URL(value);
-    return url.protocol==="https:" && !url.username && !url.password && !url.port &&
-      (image ? ["friending.com","www.friending.com","img.friending.co"].includes(url.hostname)
-        : ["friending.com","www.friending.com"].includes(url.hostname));
+    if (url.protocol!=="https:" || url.username || url.password || url.port) return false;
+    if (destination==="attendeematch") {
+      if (!image) return /^https:\/\/attendeematch\.com\/news\/[a-z0-9-]+$/.test(value) && value===url.href;
+      return (url.hostname==="attendeematch.com" && url.pathname.startsWith("/images/"))
+        || (url.hostname==="friending.com" && url.pathname.startsWith("/wp-content/uploads/"));
+    }
+    return image ? ["friending.com","www.friending.com","img.friending.co"].includes(url.hostname)
+      : ["friending.com","www.friending.com"].includes(url.hostname);
   } catch { return false; }
 }
 const status = (v:unknown) => v==="draft" || v==="pending" || v==="publish";
-const base = (v:Fields) => number(v.id,1) && str(v.title,1000) && publicUrl(v.image,true) && publicUrl(v.url) && status(v.status);
-function part(v:unknown) {
+const base = (v:Fields,destination:Destination,trash=false) => number(v.id,1) && str(v.title,1000) && publicUrl(v.image,destination,true)
+  && publicUrl(v.url,destination) && (trash ? v.status==="trash" && v.url==="" : status(v.status))
+  && (destination!=="attendeematch" || (v.status==="publish" ? v.url!=="" : v.url===""));
+function part(v:unknown,destination:Destination) {
   if (!object(v) || !partKey(v.key) || !str(v.text,40000)) return false;
-  if (v.kind==="image") return keys(v,"key kind text url alt credit layout") && publicUrl(v.url,true)
+  if (v.kind==="image") return keys(v,"key kind text url alt credit layout") && publicUrl(v.url,destination,true)
     && str(v.alt) && str(v.credit) && (v.layout==="wide" || v.layout==="left" || v.layout==="right");
   return keys(v,"key kind text") && ["paragraph","heading","list","quote"].some(k=>k===v.kind);
 }
-function social(v:unknown) {
-  return v===null || (object(v) && keys(v,"text image tags description") && str(v.text,4800) && publicUrl(v.image,true)
+function social(v:unknown,destination:Destination) {
+  return v===null || (object(v) && keys(v,"text image tags description") && str(v.text,4800) && publicUrl(v.image,destination,true)
     && str(v.description,500) && Array.isArray(v.tags) && v.tags.length<=10 && v.tags.every(tag=>str(tag,90)));
 }
 
 /** Only verified, command-specific objects cross the server boundary. */
-export function editorResult(cmd:string, v:unknown): v is Fields {
-  if (!object(v)) return false;
+export function editorResult(cmd:string, value:unknown, expected:unknown="friending", filter?:unknown): value is Fields {
+  if (!object(value)) return false;
+  const {destination="friending",...v} = value;
+  // A native request must never accept an unmarked result from an older bridge.
+  if ((destination!=="friending" && destination!=="attendeematch") || destination!==expected || (Object.hasOwn(value,"destination") &&
+      (destination!=="attendeematch" || !targeted.has(cmd)))) return false;
   switch (cmd) {
     case "request": return keys(v,"requested") && v.requested===true;
     case "verify": return keys(v,"email session") && hash(v.session) && email(v.email);
@@ -117,22 +145,27 @@ export function editorResult(cmd:string, v:unknown): v is Fields {
     case "settings": return keys(v,"revision model editors") && number(v.revision) && model(v.model) && Array.isArray(v.editors)
       && v.editors.every(email) && new Set(v.editors).size===v.editors.length;
     case "models": return keys(v,"models") && object(v.models) && Object.entries(v.models).every(([k,s])=>model(k) && str(s,100) && /^[\w./-]+$/.test(s));
-    case "list": case "features": return keys(v,"items pages home news") && number(v.pages) && pinIds(v.home) && pinIds(v.news)
-      && Array.isArray(v.items) && v.items.length<=20 && v.items.every(row=>object(row) && keys(row,"id title image url date status section")
-        && base(row) && (row.section==="news" || (cmd==="features" && row.section==="podcasts"))
+    case "list": case "features": return keys(v,"items pages home news") && number(v.pages) && pinIds(v.home,destination) && pinIds(v.news,destination)
+      && Array.isArray(v.items) && v.items.length<=20 && v.items.every(row=>object(row)
+        && (filter==="trash"
+          ? cmd==="list" && keys(row,"id title image url date status section version linkedin") && hash(row.version) && removalState(row.linkedin)
+          : keys(row,"id title image url date status section")
+            || (cmd==="list" && keys(row,"id title image url date status section version") && hash(row.version)))
+        && base(row,destination,cmd==="list" && filter==="trash") && (row.section==="news" || (destination==="friending" && cmd==="features" && row.section==="podcasts"))
         && (cmd!=="features" || row.status==="publish") && str(row.date,60) && Number.isFinite(Date.parse(row.date)))
       && new Set(v.items.map(row=>row.id)).size===v.items.length;
-    case "read": return keys(v,"id version dirty stale title intro byline status url image alt credit parts social canShare") && base(v) && hash(v.version)
+    case "read": return keys(v,"id version dirty stale title intro byline status url image alt credit parts social canShare") && base(v,destination) && hash(v.version)
       && flag(v.dirty) && flag(v.stale) && str(v.intro) && str(v.byline) && str(v.alt) && str(v.credit)
-      && Array.isArray(v.parts) && v.parts.every(part) && new Set(v.parts.map(p=>p.key)).size===v.parts.length && flag(v.canShare) && social(v.social);
-    case "feature": return keys(v,"id home news") && number(v.id,1) && pinIds(v.home) && pinIds(v.news);
+      && Array.isArray(v.parts) && v.parts.every(p=>part(p,destination)) && new Set(v.parts.map(p=>p.key)).size===v.parts.length && flag(v.canShare) && social(v.social,destination);
+    case "feature": return keys(v,"id home news") && number(v.id,1) && pinIds(v.home,destination) && pinIds(v.news,destination);
     case "save": return keys(v,"id") && number(v.id,1);
     case "publish": return keys(v,"id status queued") && number(v.id,1) && v.status==="publish" && flag(v.queued);
-    case "withdraw": return keys(v,"id status") && number(v.id,1) && v.status==="draft";
+    case "trash": return keys(v,"id status linkedin") && number(v.id,1) && v.status==="trash" && removalState(v.linkedin);
+    case "restore": case "withdraw": return keys(v,"id status") && number(v.id,1) && v.status==="draft";
     case "start": return keys(v,"id") && uuid(v.id);
     case "job": return keys(v,"id state error article count goal written resolved image") && uuid(v.id)
       && ["queued","working","ready","accepted","failed"].some(k=>k===v.state) && str(v.error,90) && number(v.article)
-      && number(v.count,0,4) && number(v.goal,0,4) && flag(v.written) && flag(v.resolved) && publicUrl(v.image,true);
+      && number(v.count,0,4) && number(v.goal,0,4) && flag(v.written) && flag(v.resolved) && publicUrl(v.image,destination,true);
     default: return false;
   }
 }

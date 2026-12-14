@@ -15434,3 +15434,71 @@ html:has(.ed-guide[open]) { overflow: hidden; }
   .ed .ed-buttons { gap: 6px; }
   .ed .ed-buttons button.ed-action { padding-inline: 12px; }
 }
+
+/* The destination is chosen before generation. Once the draft exists its site stays visible. */
+.ed-destination, .ed-target, .ed-destinations, .ed-item, .ed-removal { display: flex; align-items: center; }
+.ed-destination { flex-wrap: wrap; gap: 8px 18px; margin-bottom: 22px; }
+.ed-destination > .ed-pair, .ed-target { color: #c1cdd6; font-size: 16px; font-weight: 600; }
+.ed-form .ed-destination { display: grid; margin: 20px 0 0; gap: 5px; }
+.ed-destinations { gap: 6px; border: 1px solid var(--ed-line); padding: 4px; background: #0a1015; border-radius: 15px; }
+.ed .ed-destinations button {
+  flex: 1; min-height: 42px; padding: 8px 17px; color: var(--ed-muted); font-size: 16px;
+  border-radius: 11px; border: 1px solid transparent;
+}
+.ed .ed-destinations button[aria-pressed=true] { border-color: #3e7978; color: var(--ed-accent); background: var(--ed-soft); }
+.ed .ed-destinations button[aria-pressed=false]:enabled:hover { background: #18262f; color: white; }
+.ed-destinations button > span {
+  flex: none; display: grid; place-items: center; width: 16px; height: 16px;
+  border: 1px solid #627783; border-radius: 50%;
+}
+.ed-destinations button[aria-pressed=true] > span { border: none; background: var(--ed-accent); color: #0c3034; }
+.ed-destinations svg { width: 13px; height: 13px; stroke-width: 3; }
+.ed .ed-target { gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }
+.ed-target strong { color: var(--ed-accent); }
+.ed-social-step .ed-target { margin-top: 16px; }
+.ed .ed-publish-site { display: block; font-size: 15px; margin-top: 3px; font-weight: 600; }
+.ed .ed-item { border-top: 1px solid var(--ed-line); padding-right: 20px; }
+.ed .ed-item .ed-row { flex: 1; border: 0; padding-right: 18px; }
+.ed .ed-item:last-child { overflow: hidden; border-radius: 0 0 18px 18px; }
+.ed .ed-item .ed-row:focus-visible { outline-offset: -3px; }
+.ed .ed-trash, .ed .ed-restore { min-height: 44px; min-width: 44px; border-radius: 12px; }
+.ed .ed-trash { color: #c6999a; }
+.ed .ed-trash:enabled:hover { color: #ffd3d0; background: #472728; }
+.ed .ed-restore { border: 1px solid #3e7978; padding: 8px 12px; font-size: 15px; color: var(--ed-accent); }
+.ed .ed-restore:enabled:hover { background: var(--ed-soft); }
+.ed .ed-trash-hint { color: var(--ed-muted); font-size: 16px; padding: 0 26px 18px; }
+.ed .ed-removal { padding: 14px 18px; margin: 0 0 20px; border-radius: 14px; gap: 6px; background: #192d34; }
+.ed-removal > div { flex: 1; }
+.ed .ed-removal-status, .ed .ed-removal p { font-size: 15px; color: #c3d6e0; }
+.ed .ed-removal p { margin-top: 3px; }
+.ed .ed-removal-status:is([data-state=blocked],[data-state=review]), .ed .ed-removal:is([data-state=blocked],[data-state=review]) p { color: #ffce90; }
+.ed .ed-removal-status[data-state=deleted] { color: var(--ed-accent); }
+.ed .ed-removal .ed-quiet { font-size: 24px; }
+.ed .ed-toast { max-width: calc(100vw - 24px); width: max-content; }
+.ed .ed-filter-tabs { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .ed .ed-filter-tabs button { padding-inline: 9px; }
+}
+@media (max-width: 720px) {
+  .ed .ed-destination { display: grid; margin-bottom: 18px; gap: 2px; }
+  .ed .ed-destinations button { padding-inline: 6px; }
+  .ed .ed-item { padding-right: 7px; }
+  .ed .ed-item .ed-row { padding-right: 6px; gap: 10px; }
+  .ed .ed-item:has(.ed-restore) :is(.ed-placeholder,img) { display: none; }
+  .ed .ed-restore { padding: 8px; }
+  .ed .ed-trash-hint { padding: 0 14px 14px; }
+  .ed .ed-removal { padding: 12px; align-items: flex-start; }
+  .ed .ed-removal .ed-quiet { padding-inline: 5px; }
+}
+@media (max-width: 430px) {
+  .ed .ed-destinations { gap: 2px; }
+  .ed .ed-destinations button { font-size: 15px; padding-inline: 2px; gap: 5px; }
+  .ed .ed-destinations button:first-child { flex: .8; }
+  .ed .ed-filter-tabs button { padding-inline: 6px; }
+  .ed .ed-restore { flex-direction: column; font-size: 14px; gap: 3px; }
+  .ed .ed-item .ed-row { gap: 8px; }
+}
+@media (max-width: 365px) {
+  .ed .ed-destinations button { font-size: 14px; }
+  .ed .ed-item :is(.ed-placeholder,img) { display: none; }
+}

@@ -8679,13 +8679,13 @@
   },
   "editor": {
     "signIn": "Belépés a szerkesztőségbe",
-    "signHint": "A Friending híreinek szerkesztéséhez engedélyezett e-mail-címedet add meg.",
+    "signHint": "Add meg a szerkesztéshez engedélyezett e-mail-címedet.",
     "email": "E-mail-cím",
     "emailPlaceholder": "nev@pelda.hu",
     "send": "Kód küldése",
     "code": "Hatjegyű kód",
     "checkMail": "Nézd meg a leveleidet",
-    "codeHint": "Ha a(z) {email} címhez van hozzáférés, hamarosan megérkezik a kód. Tíz percig használhatod.",
+    "codeHint": "Ha a(z) {email} címhez van hozzáférés, hamarosan megkapod az editor.friending.com belépőkódját. Tíz percig használhatod.",
     "enter": "Belépés",
     "resend": "Új kód",
     "badCode": "A kód hibás vagy lejárt. Nézd meg a legutóbbi levelet.",
@@ -8764,12 +8764,12 @@
     "tagHint": "Legfeljebb 10 hashtaget adj meg szóközzel elválasztva. Betűt, számot és aláhúzást használhatsz.",
     "publish": "Cikk közzététele",
     "publishBoth": "Cikk közzététele és LinkedIn-bejegyzés sorba állítása",
-    "live": "A cikk megjelent.",
-    "queued": "A cikk megjelent. A LinkedIn-bejegyzés küldésre vár.",
+    "live": "A cikk megjelent a {domain} oldalon.",
+    "queued": "A cikk megjelent a {domain} oldalon. A LinkedIn-bejegyzés küldésre vár.",
     "view": "Cikk megnyitása",
     "withdraw": "Visszavonás",
-    "withdrawConfirm": "Visszateszed a cikket a piszkozatok közé? Le fog kerülni a weboldalról és a kiemelésekből. A már elküldött LinkedIn-bejegyzések megmaradnak.",
-    "withdrawn": "A cikk visszakerült a piszkozatok közé.",
+    "withdrawConfirm": "Visszateszed a cikket a piszkozatok közé? Le fog kerülni a {domain} oldalról és a kiemelésekből. A már elküldött LinkedIn-bejegyzés megmarad.",
+    "withdrawn": "A cikk visszakerült a {domain} piszkozatai közé.",
     "logout": "Kilépés",
     "close": "Bezárás",
     "loading": "Betöltés…",
@@ -8819,7 +8819,7 @@
       },
       "start": {
         "title": "Hogyan írom meg az első cikkemet?",
-        "first": "Kattints az <b>Új cikk</b> gombra. Illeszd be egy webcikk vagy YouTube-videó linkjét, vagy másold be egy beszélgetés átiratát.",
+        "first": "Kattints az <b>Új cikk</b> gombra, majd válaszd ki a weboldalt. Illeszd be egy cikk vagy videó linkjét, vagy másold be a beszélgetés átiratát.",
         "second": "Elsőre nyugodtan hagyd meg a beállításokat. Kattints a <b>Cikk készítése</b> gombra. Néhány perc múlva átnézheted a piszkozatot.",
         "third": "Javíts a ceruzákkal, majd kattints a <b>Tovább</b> gombra. Ha csak a weboldalra írsz, válaszd a <b>Csak a cikket</b>, majd a <b>Cikk közzététele</b> gombot.",
         "tip": "A piszkozatot nyugodtan átírhatod. Az olvasók csak a közzétett változatot látják."
@@ -8827,15 +8827,15 @@
       "login": {
         "title": "Hogyan lépek be?",
         "first": "Írd be azt az e-mail-címet, amelyre szerkesztői hozzáférést kaptál, majd kattints a <b>Kód küldése</b> gombra.",
-        "second": "Nézd meg a legfrissebb Friending-levelet. Írd be a hat számjegyet, majd válaszd a <b>Belépés</b> gombot. A kód tíz percig érvényes.",
+        "second": "Nyisd meg az editor.friending.com belépési kódját tartalmazó legfrissebb levelet. Írd be a hat számjegyet, majd válaszd a <b>Belépés</b> gombot. A kód tíz percig érvényes.",
         "third": "Ha nem érkezik levél, nézd meg a levélszemét mappát, és ellenőrizd a címedet. Egy perc után kattints az <b>Új kód</b> gombra.",
         "tip": "Ha továbbra sem jön kód, kérd meg a Friending adminisztrátorát, hogy ellenőrizze a hozzáférésedet. A kódodat tartsd meg magadnak."
       },
       "library": {
         "title": "Hol találom meg a cikkemet?",
-        "first": "A <b>Cikkek</b> között a híreket látod. Írj be néhány szót a címből a keresőbe.",
+        "first": "Válaszd a <b>friending.com</b> oldalt, majd a <b>Cikkek</b> fület. Írj be néhány szót a címből a keresőbe.",
         "second": "A <b>Piszkozatok</b> között a még nem nyilvános, a <b>Megjelent</b> fülön az olvasók számára is elérhető cikkeket találod.",
-        "third": "Kattints a cikkre, és folytasd a szerkesztést. Ha nem találod, töröld a keresést, és válaszd a <b>Mind</b> fület.",
+        "third": "A szerkesztéshez kattints a címre. A törölt cikkeket a <b>Kuka</b> fülön találod.",
         "tip": "A már megjelent podcastokat a Kiemelések között tudod kiválasztani. Itt csak híreket szerkeszthetsz."
       },
       "problems": {
@@ -8926,10 +8926,10 @@
       },
       "linkedin": {
         "title": "Szükségem van LinkedIn-bejegyzésre?",
-        "first": "Te döntesz. Ha csak a Friending weboldalán szeretnél megjelenni, válaszd a <b>Csak a cikket</b> lehetőséget.",
+        "first": "Te döntesz. A <b>Csak a cikket</b> lehetőséggel csak a kiválasztott weboldalon jelenik meg a hír.",
         "second": "Az <b>Igen, kérek bejegyzést</b> gombbal előnézetet kapsz. A ceruzákkal külön módosíthatod a bejegyzés szövegét, képét és a # jellel kezdődő címkéket.",
         "third": "Közzététel előtt még válthatsz a <b>Csak a cikket</b> lehetőségre. Ha a megosztás nem választható, a cikket akkor is közzéteheted.",
-        "tip": "Az előnézetet még senki sem látja a LinkedInen. A jóváhagyott bejegyzés a közzétételkor küldési sorba kerül. A küldéshez a Friending Inc LinkedIn-kapcsolatának aktívnak kell lennie."
+        "tip": "Mindkét weboldal a Friending Inc LinkedIn-oldalát használja. A megosztott link mindig a kiválasztott weboldalon megjelent cikkhez vezet. A küldéshez aktív LinkedIn-kapcsolat kell."
       },
       "tags": {
         "title": "Mire jók a hashtagek?",
@@ -8961,13 +8961,83 @@
         "first": "Tegyél pipát a cikk sorában a <b>Newsroom</b> oszlopba. Várd meg a <b>Mentve</b> feliratot.",
         "second": "A Newsroom oldal <b>All stories</b> fülének tetején egy nagy és három kisebb helyet látsz. Több kijelölt cikk felváltva kerül a nagy helyre.",
         "third": "Itt is 4 helyed van. A főoldal választásaitól függetlenül jelölhetsz. Ha mindkét oldalon szeretnéd látni ugyanazt a cikket, mindkét oszlopban pipáld ki."
+      },
+      "destination": {
+        "title": "Hogyan válasszak weboldalt?",
+        "first": "A <b>Weboldal</b> mellett kattints a <b>friending.com</b> vagy az <b>attendeematch.com</b> gombra. A pipa mutatja, melyik oldal cikkeit és kiemeléseit látod.",
+        "second": "Az <b>Új cikk</b> ablakban még válthatsz oldalt. A cikk készítése előtt ellenőrizd a pipát. A piszkozat a kijelölt oldalhoz tartozik.",
+        "third": "A közzététel gombon újra láthatod a webcímet. A cikk csak azon az oldalon jelenik meg. A LinkedIn-bejegyzés mindkét esetben a Friending Inc oldalára kerülhet.",
+        "tip": "A már elkészült cikk weboldala rögzített. Ha másik oldal cikkeit keresed, lépj vissza a Cikkekhez, és ott válts."
+      },
+      "trash": {
+        "title": "Hogyan törölhetek vagy állíthatok vissza egy cikket?",
+        "first": "A <b>Cikkek</b> listáján kattints a cím sorában lévő kuka ikonra. Ellenőrizd a címet és a weboldalt, majd hagyd jóvá a törlést. A cikk a kiemelésekből is eltűnik.",
+        "second": "A rendszer leállítja a várakozó LinkedIn-megosztást, vagy kéri a kapcsolódó bejegyzés törlését. A <b>Kuka</b> fülön látod az állapotot. Ha a törlés elakadt vagy bizonytalan, szólj az adminisztrátornak.",
+        "third": "A Kukában a <b>Visszaállítás</b> gombbal a cikk visszakerül a Piszkozatok közé. A LinkedIn-bejegyzés nem áll vissza.",
+        "tip": "Ha a LinkedIn-bejegyzést megtartanád, nyisd meg a megjelent cikket, és válaszd a Visszavonás gombot."
+      },
+      "attendee": {
+        "pages": {
+          "home": "Főoldal",
+          "news": "Hírek"
+        },
+        "slots": "Az AttendeeMatch egy kiemelt hírt mutat ezen a helyen.",
+        "examples": {
+          "home": "Példa az attendeematch.com főoldalának hírei közül.",
+          "news": "Példa a Hírek oldal tetejéről."
+        },
+        "library": {
+          "title": "Hol találom meg a cikkemet?",
+          "first": "Válaszd az <b>attendeematch.com</b> oldalt és a <b>Cikkek</b> fület. A keresőbe írd be a cím néhány szavát.",
+          "second": "A <b>Piszkozatok</b> között a még nem nyilvános, a <b>Megjelent</b> fülön az olvasók számára is elérhető cikkeket találod.",
+          "third": "A szerkesztéshez kattints a címre. A törölt cikkeket a <b>Kuka</b> fülön találod.",
+          "tip": "Ha itt nem találod a cikkedet, ellenőrizd a friending.com listáját is."
+        },
+        "featured": {
+          "title": "Hogyan emelhetek ki egy AttendeeMatch-cikket?",
+          "first": "Nyisd meg a <b>Kiemelések</b> fület. Pipáld ki a kívánt hír mellett a <b>Főoldal</b> vagy a <b>Hírek</b> oszlopot. Mindkettőt is választhatod.",
+          "second": "Mindkét helyen egy-egy cikk emelhető ki. Ha <b>1/1</b> látszik, előbb vedd ki a régi pipát ugyanabban az oszlopban.",
+          "third": "A változtatások azonnal mentődnek. Ha nincs pipa, a legújabb hír jelenik meg az adott helyen."
+        },
+        "home": {
+          "title": "Hol van a kiemelés az AttendeeMatch főoldalán?",
+          "first": "A <b>Kiemelések</b> fülön pipáld ki a hír mellett a <b>Főoldal</b> oszlopot.",
+          "second": "A főoldalon görgess az <b>AttendeeMatch news</b> részhez. Itt egy kiemelt cikket látsz.",
+          "third": "Ha másik hírt szeretnél, vedd ki a régi pipát, majd pipáld ki az új cikket."
+        },
+        "news": {
+          "title": "Hol látszik a kiemelés az AttendeeMatch Hírek oldalán?",
+          "first": "A <b>Kiemelések</b> fülön pipáld ki a hír mellett a <b>Hírek</b> oszlopot.",
+          "second": "A kiválasztott cikk az <b>AttendeeMatch news</b> oldal tetején jelenik meg.",
+          "third": "Ez az egy hely független a főoldaltól. Ha mindkét helyre ugyanazt a cikket szeretnéd, mindkét oszlopban jelöld meg."
+        }
       }
+    },
+    "website": "Weboldal",
+    "destination": "Hol jelenjen meg a cikk?",
+    "attendeeNews": "Hírek",
+    "attendeeSlotsHint": "A főoldalon és a Hírek élén egy-egy cikket emelhetsz ki. A pipák azonnal mentődnek. Ha egy hely foglalt, előbb vedd ki a pipát az adott oszlopból.",
+    "trash": "Kuka",
+    "moveToTrash": "Áthelyezés a kukába",
+    "restore": "Visszaállítás",
+    "trashConfirm": "Kukába teszed ezt a cikket a {domain} oldalon?\n\n„{title}”\n\nA cikk lekerül az oldalról és a kiemelésekből. A rendszer leállítja a várakozó megosztást, vagy kéri a kapcsolódó LinkedIn-bejegyzés törlését is. A cikket piszkozatként visszaállíthatod, a LinkedIn-bejegyzést nem.",
+    "restoreConfirm": "Visszaállítod piszkozatként a {domain} oldalon?\n\n„{title}”\n\nA cikk nem jelenik meg automatikusan. A LinkedIn-bejegyzés törlését ez nem vonja vissza.",
+    "trashHint": "A kukából piszkozatként állíthatod vissza a cikkeket. A kapcsolódó LinkedIn-bejegyzés nem áll vissza.",
+    "restored": "A cikk ismét a {domain} piszkozatai között van.",
+    "trashed": "A cikk a {domain} kukájába került.",
+    "removal": {
+      "none": "Nincs a cikkhez kapcsolt bejegyzés. Ha külön is megosztottad, azt a LinkedInen tudod törölni.",
+      "cancelled": "A várakozó LinkedIn-megosztást leállítottuk.",
+      "pending": "A LinkedIn-bejegyzés törlésre vár. A Kukában ellenőrizheted az állapotát.",
+      "review": "A LinkedIn-bejegyzés állapota bizonytalan. Kérd meg az adminisztrátort, hogy ellenőrizze.",
+      "deleted": "A LinkedIn-bejegyzést töröltük.",
+      "blocked": "A LinkedIn-bejegyzést egyelőre nem sikerült törölni. Kérd meg az adminisztrátort, hogy ellenőrizze a LinkedIn-hozzáférést."
     }
   },
   "admins": {
     "editor": {
       "title": "Egyszerűsített hírszerkesztő",
-      "hint": "Itt adhatsz hozzáférést a Friending híreihez és a kiemelésekhez. Ettől még senki nem kap teljes adminjogot.",
+      "hint": "A szerkesztők a friending.com és az attendeematch.com oldalán is írhatnak, közzétehetnek, kiemelhetnek és törölhetnek cikkeket. Ettől még nem kapnak teljes adminjogot.",
       "email": "Szerkesztő e-mail-címe",
       "grant": "Szerkesztő hozzáadása",
       "remove": "Hozzáférés visszavonása",

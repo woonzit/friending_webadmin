@@ -8679,13 +8679,13 @@
   },
   "editor": {
     "signIn": "Sign in to the newsroom",
-    "signHint": "Enter the email address you use to edit Friending News.",
+    "signHint": "Enter the email address you use to edit articles.",
     "email": "Email address",
     "emailPlaceholder": "you@example.com",
     "send": "Send code",
     "code": "Six-digit code",
     "checkMail": "Check your email",
-    "codeHint": "If {email} has access, a code will arrive shortly. It expires in 10 minutes.",
+    "codeHint": "If {email} has access, you’ll receive a sign-in code for editor.friending.com. It expires in 10 minutes.",
     "enter": "Sign in",
     "resend": "Resend code",
     "badCode": "The code is incorrect or has expired. Check your most recent email.",
@@ -8764,12 +8764,12 @@
     "tagHint": "Separate up to 10 hashtags with spaces. Use only letters, numbers and underscores.",
     "publish": "Publish article",
     "publishBoth": "Publish article and queue LinkedIn post",
-    "live": "Article published.",
-    "queued": "Article published. Your LinkedIn post is queued for delivery.",
+    "live": "Your article is live on {domain}.",
+    "queued": "Your article is live on {domain}. Your LinkedIn post is queued for delivery.",
     "view": "View article",
     "withdraw": "Unpublish",
-    "withdrawConfirm": "Move this article back to drafts? It will disappear from the site and featured slots. Existing LinkedIn posts will stay online.",
-    "withdrawn": "Article moved to drafts.",
+    "withdrawConfirm": "Move this article back to drafts? It will disappear from {domain} and its featured spots. Existing LinkedIn posts will stay online.",
+    "withdrawn": "Article moved to drafts on {domain}.",
     "logout": "Sign out",
     "close": "Close",
     "loading": "Loading…",
@@ -8819,7 +8819,7 @@
       },
       "start": {
         "title": "How do I publish my first article?",
-        "first": "Select <b>New article</b>. Paste a link to a web article or YouTube video, or paste a transcript.",
+        "first": "Select <b>New article</b>, then choose the website. Paste a web article link, a YouTube link, or a transcript.",
         "second": "Keep the suggested settings for your first try. Select <b>Generate article</b>. Your draft should be ready to review in a few minutes.",
         "third": "Use the pencils to make changes, then select <b>Continue</b>. To publish on the website alone, choose <b>No, just the article</b>, then <b>Publish article</b>.",
         "tip": "Feel free to experiment with the draft. Readers only see the published version."
@@ -8827,15 +8827,15 @@
       "login": {
         "title": "How do I sign in?",
         "first": "Enter the email address that was given editor access and select <b>Send code</b>.",
-        "second": "Open the latest email from Friending. Enter the six digits and select <b>Sign in</b>. The code expires in ten minutes.",
+        "second": "Open the latest sign-in email for editor.friending.com. Enter the six digits and select <b>Sign in</b>. The code expires in ten minutes.",
         "third": "If the email hasn’t arrived, check your spam folder and the address you entered. After one minute you can select <b>Resend code</b>.",
         "tip": "If you still don’t receive a code, ask the Friending administrator to check your access. Keep your code private."
       },
       "library": {
         "title": "Where can I find my article?",
-        "first": "Open <b>Articles</b> to see News stories. Type a few words from the title into the search box.",
+        "first": "Choose <b>friending.com</b>, then <b>Articles</b>. Type a few words from the title into the search box.",
         "second": "Choose <b>Drafts</b> for stories that aren’t public or <b>Published</b> for stories readers can already see.",
-        "third": "Select the article to keep editing. If it’s missing, clear the search box and select <b>All</b>.",
+        "third": "Select a title to keep editing. Look in <b>Trash</b> for articles you’ve removed.",
         "tip": "You can feature published podcasts under Featured stories. Editing is available for News articles only."
       },
       "problems": {
@@ -8926,10 +8926,10 @@
       },
       "linkedin": {
         "title": "Do I need a LinkedIn post?",
-        "first": "It’s up to you. Choose <b>No, just the article</b> to publish only on the Friending website.",
+        "first": "It’s up to you. Choose <b>No, just the article</b> to publish only on the selected website.",
         "second": "Choose <b>Yes, prepare a post</b> for a preview. Use the pencils to change the post’s text, image, and hashtags separately.",
         "third": "You can switch back to <b>No, just the article</b> before publishing. If sharing is unavailable, you can still publish on the website.",
-        "tip": "The preview is private. Publishing queues an approved post for the Friending Inc page. Delivery requires an active LinkedIn connection."
+        "tip": "Both websites share the Friending Inc LinkedIn page. The post links to the article on the selected website. Delivery requires an active LinkedIn connection."
       },
       "tags": {
         "title": "What are hashtags for?",
@@ -8961,13 +8961,83 @@
         "first": "Check <b>Newsroom</b> beside a story. Wait until you see <b>Saved</b>.",
         "second": "At the top of <b>All stories</b> on the Newsroom page, one large story appears above three smaller ones. Multiple picks take turns in the lead spot.",
         "third": "The Newsroom has its own 4 spots. Your homepage picks stay as they are. Check both columns to feature the same story on both pages."
+      },
+      "destination": {
+        "title": "How do I choose a website?",
+        "first": "Next to <b>Website</b>, choose <b>friending.com</b> or <b>attendeematch.com</b>. The checkmark shows which site’s articles and featured stories you’re viewing.",
+        "second": "You can switch websites under <b>New article</b>. Check your choice before generating the article. The draft belongs to that website.",
+        "third": "Check the website address again on the publish button. The article goes live on that site alone. Both sites can share posts on the Friending Inc LinkedIn page.",
+        "tip": "An existing article stays with its original website. To work on stories from another site, go back to Articles and switch there."
+      },
+      "trash": {
+        "title": "How do I delete or restore a story?",
+        "first": "Under <b>Articles</b>, choose the trash icon in the article’s row. Check the title and website before confirming. The story is removed from featured spots too.",
+        "second": "This cancels a queued LinkedIn post or requests deletion of the linked post. Look under <b>Trash</b> for its status. Ask your administrator to check if it’s blocked or uncertain.",
+        "third": "Choose <b>Restore</b> in Trash to move the article back to Drafts. Restoring the article won’t restore the LinkedIn post.",
+        "tip": "To keep the LinkedIn post online, open the published article and select Unpublish instead."
+      },
+      "attendee": {
+        "pages": {
+          "home": "Homepage",
+          "news": "News"
+        },
+        "slots": "A single featured story on AttendeeMatch.",
+        "examples": {
+          "home": "Example from the AttendeeMatch homepage.",
+          "news": "Example from the top of the News page."
+        },
+        "library": {
+          "title": "Where can I find my article?",
+          "first": "Choose <b>attendeematch.com</b>, then <b>Articles</b>. Type a few words from the title into the search box.",
+          "second": "Choose <b>Drafts</b> for stories that aren’t public or <b>Published</b> for stories readers can already see.",
+          "third": "Select a title to keep editing. Look in <b>Trash</b> for articles you’ve removed.",
+          "tip": "If the article is missing here, check the friending.com list as well."
+        },
+        "featured": {
+          "title": "How do I feature an AttendeeMatch story?",
+          "first": "Open <b>Featured stories</b>. Check <b>Homepage</b>, <b>News</b>, or both beside a published story.",
+          "second": "Each page has one featured spot. At <b>1/1</b>, uncheck the current pick in that column before selecting a replacement.",
+          "third": "Your picks save immediately. If you leave a spot empty, the latest news article appears there."
+        },
+        "home": {
+          "title": "Where is the featured story on the AttendeeMatch homepage?",
+          "first": "Under <b>Featured stories</b>, check <b>Homepage</b> beside a story.",
+          "second": "Scroll to <b>AttendeeMatch news</b> on the homepage. You’ll see one featured story.",
+          "third": "To change the pick, uncheck the current story and check the new one."
+        },
+        "news": {
+          "title": "Where does the featured story appear on AttendeeMatch News?",
+          "first": "Under <b>Featured stories</b>, check <b>News</b> beside a story.",
+          "second": "Your pick appears at the top of <b>AttendeeMatch news</b>.",
+          "third": "This spot is independent of the homepage. Check both columns to feature one article in both places."
+        }
       }
+    },
+    "website": "Website",
+    "destination": "Where should this article appear?",
+    "attendeeNews": "News",
+    "attendeeSlotsHint": "Choose one lead story for the homepage and one for News. Changes save immediately. To replace a pick, first uncheck it in the same column.",
+    "trash": "Trash",
+    "moveToTrash": "Move to Trash",
+    "restore": "Restore",
+    "trashConfirm": "Move this article to Trash on {domain}?\n\n“{title}”\n\nThis removes the story from the site and featured spots. It also cancels a queued LinkedIn post or requests deletion of the linked post. You can restore the article as a draft. Restoring it won’t bring back the LinkedIn post.",
+    "restoreConfirm": "Restore this article as a draft on {domain}?\n\n“{title}”\n\nIt will stay private until you publish it. Restoring the article won’t undo deletion of the LinkedIn post.",
+    "trashHint": "Articles return as drafts. Restoring an article won’t bring back the linked LinkedIn post.",
+    "restored": "Your article is back in Drafts on {domain}.",
+    "trashed": "Article moved to Trash on {domain}.",
+    "removal": {
+      "none": "No linked post is on record. If you shared it separately, remove that post on LinkedIn.",
+      "cancelled": "The queued LinkedIn post was canceled.",
+      "pending": "LinkedIn deletion is pending. Check Trash for updates.",
+      "review": "The LinkedIn post’s status is uncertain. Ask your administrator to check.",
+      "deleted": "The LinkedIn post was deleted.",
+      "blocked": "The LinkedIn post couldn’t be deleted yet. Ask your administrator to check LinkedIn access."
     }
   },
   "admins": {
     "editor": {
       "title": "News editor",
-      "hint": "Grant access to Friending News and featured stories here. These addresses do not receive access to the full admin console.",
+      "hint": "Editors can write, publish, feature and delete articles on both friending.com and attendeematch.com. Editor access does not include the full admin console.",
       "email": "Editor email address",
       "grant": "Add editor",
       "remove": "Revoke access",

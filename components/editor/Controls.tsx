@@ -5,6 +5,8 @@ import {useLocale,useTranslations} from "next-intl";
 import {Help} from "./Help";
 
 const shapes={
+  trash:"M4 6h16M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6M14 10v6",
+  restore:"M4 9a9 9 0 1 1 0 6M4 4v5h5M12 8v4l3 2",
   edit:"M15 5l4 4M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z",
   plus:"M12 5v14M5 12h14",
   arrow:"M4 12h16m-6-6 6 6-6 6",

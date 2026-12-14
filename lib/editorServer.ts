@@ -12,10 +12,13 @@ export function refused(error:string, status:number) {
 }
 
 export async function editorCall(command:string, input:Fields, identity:{admin_email:string}|{editor_session:string}, signal?:AbortSignal) {
-  const {status,data} = await coreCall("newsroom_command", {command:"editor-"+command, input, ...identity},
+  // Older editor builds expect list rows without lifecycle metadata. Only this
+  // server opts the current browser contract into versioned Trash controls.
+  const fields = command === "list" ? {...input, lifecycle: true} : input;
+  const {status,data} = await coreCall("newsroom_command", {command:"editor-"+command, input:fields, ...identity},
     25000, {signal,strictResponse:true,uniqueJson:true});
   const parsed=webadminDataSuccessEnvelope(data);
-  if (status===200 && parsed && editorResult(command,parsed.data)) {
+  if (status===200 && parsed && editorResult(command,parsed.data,input.destination,input.status)) {
     const body = parsed.data;
     if (("id" in input && command!=="start" && body.id!==input.id)
       || (command==="verify" && body.email!==input.email) || (command==="publish" && body.queued!==input.share)) {

@@ -1,19 +1,26 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {useTranslations} from "next-intl";
 import {Help} from "./Help";
 import {Icon,Instructions} from "./Controls";
-import {editorInput} from "@/lib/editorWire";
-import type {Input} from "./client";
+import {DestinationPicker} from "./Destination";
+import {editorInput,type Destination} from "@/lib/editorWire";
+import {rememberSource,type SourceDraft,type Input} from "./client";
 
-export default function SourceForm({create,busy}:{create:(input:Input)=>void;busy:boolean}) {
+type Props={email:string;initial:SourceDraft|null;destination:Destination;change:(site:Destination)=>void;create:(input:Input)=>void;busy:boolean};
+export default function SourceForm({email,initial,destination,change,create,busy}:Props) {
   const t=useTranslations("editor");
-  const [type,setType]=useState<"url"|"youtube"|"podcast">("url");
-  const [sources,setSources]=useState({url:"",youtube:"",podcast:""});
-  const [min,setMin]=useState("500"),[max,setMax]=useState("2000");
-  const [photos,setPhotos]=useState(2);
-  const [instruction,setInstruction]=useState("");
+  const [type,setType]=useState<SourceDraft["type"]>(initial?.type??"url");
+  const [sources,setSources]=useState(initial?.sources??{url:"",youtube:"",podcast:""});
+  const [min,setMin]=useState(initial?.min??"500"),[max,setMax]=useState(initial?.max??"2000");
+  const [photos,setPhotos]=useState(initial?.photos??2);
+  const [instruction,setInstruction]=useState(initial?.instruction??"");
+  const [storageError,setStorageError]=useState(false);
+  useEffect(()=>{
+    try {rememberSource(email,{type,sources,min,max,photos,instruction});setStorageError(false);}
+    catch {setStorageError(true);}
+  },[email,type,sources,min,max,photos,instruction]);
   const input={action:"create",type,value:sources[type].trim(),min:Number(min),max:Number(max),photos,instruction};
   const valid=Number(min)>=100 && Number(max)>=Number(min) && Number(max)<=20000;
   const [invalid,setInvalid]=useState(false);
@@ -23,6 +30,7 @@ export default function SourceForm({create,busy}:{create:(input:Input)=>void;bus
     setInvalid(false);create(input);
   }}>
     <div className="ed-pair"><h1>{t("new")}</h1><Help topic="source"/></div>
+    <DestinationPicker value={destination} disabled={busy} change={change} creating/>
     <div className="ed-source-types">
       {(["url","youtube","podcast"] as const).map(key=><button key={key} type="button" aria-pressed={key===type}
         onClick={()=>{setType(key);setInvalid(false);}}><Icon name={key==="url"?"link":key==="youtube"?"video":"mic"}/>
@@ -44,6 +52,7 @@ export default function SourceForm({create,busy}:{create:(input:Input)=>void;bus
         <span className="ed-pair">{t("images")}<Help topic="count"/></span>
         <div>{[0,1,2,3,4].map(n=><button type="button" key={n} aria-pressed={n===photos} onClick={()=>setPhotos(n)}>{n}</button>)}</div>
       </div>
+      {storageError && <div role="alert" className="ed-error">{t("storage")}</div>}
       {invalid && <div role="alert" className="ed-error">{type==="youtube"?t("badVideo"):t("badSource")}</div>}
       <div className="ed-pair"><button type="submit" className="ed-action ed-wide" disabled={!valid}><Icon name="spark"/>{t("generate")}</button><Help topic="generate"/></div>
     </fieldset>

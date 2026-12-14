@@ -2,16 +2,23 @@
 
 import {createContext, useContext, useEffect, useId, useRef, useState, type ReactNode} from "react";
 import {useTranslations} from "next-intl";
+import type {Destination} from "@/lib/editorWire";
 import {helpSections, type HelpTopic} from "@/lib/editorHelp";
 import HelpExample from "./HelpExample";
 
 type Page = HelpTopic | "index";
+const HelpDestination = createContext<Destination>("friending");
+function topicKey(topic: HelpTopic, destination: Destination) {
+  return destination === "attendeematch" && ["library","home","featured","news"].includes(topic)
+    ? "attendee." + topic : topic;
+}
 const OpenHelp = createContext<(page: Page) => void>(() => {});
 
 export function Help({topic, label = false}: {topic: Page; label?: boolean}) {
   const t = useTranslations("editor.guide");
   const open = useContext(OpenHelp);
-  const title = topic === "index" ? t("help") : t("open", {topic: t(topic + ".title")});
+  const destination = useContext(HelpDestination);
+  const title = topic === "index" ? t("help") : t("open", {topic: t(topicKey(topic, destination) + ".title")});
   return <button type="button" className="ed-question" title={title} aria-label={title} aria-haspopup="dialog"
     data-help={topic} onClick={() => open(topic)}>
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -24,16 +31,17 @@ export function Help({topic, label = false}: {topic: Page; label?: boolean}) {
 
 // One native dialog lives outside the forms and disabled fieldsets. Opening it
 // leaves the current draft, input values and pending operations mounted.
-export function EditorHelp({children}: {children: ReactNode}) {
+export function EditorHelp({children, destination}: {children: ReactNode; destination: Destination}) {
   const [page, setPage] = useState<Page | null>(null);
-  return <OpenHelp.Provider value={setPage}>
+  return <HelpDestination.Provider value={destination}><OpenHelp.Provider value={setPage}>
     {children}
     {page && <Guide page={page} navigate={setPage} dismiss={() => setPage(null)}/>}
-  </OpenHelp.Provider>;
+  </OpenHelp.Provider></HelpDestination.Provider>;
 }
 
 function Guide({page, navigate, dismiss}: {page: Page; navigate: (page: Page) => void; dismiss: () => void}) {
   const t = useTranslations("editor.guide");
+  const destination = useContext(HelpDestination);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const id = useId();
@@ -54,12 +62,12 @@ function Guide({page, navigate, dismiss}: {page: Page; navigate: (page: Page) =>
       <button type="button" className="ed-guide-close" aria-label={t("close")} onClick={close}>×</button>
     </div>
     <div className="ed-guide-body" key={page}>
-      <h2 tabIndex={-1} ref={heading} id={id}>{page === "index" ? t("heading") : t(page + ".title")}</h2>
+      <h2 tabIndex={-1} ref={heading} id={id}>{page === "index" ? t("heading") : t(topicKey(page, destination) + ".title")}</h2>
       {page === "index" ? <div className="ed-guide-index">
         {Object.entries(helpSections).map(([group, topics]) => <section key={group}>
           <h3>{t("sections." + group)}</h3>
           {topics.map(topic => <button type="button" key={topic} onClick={() => navigate(topic)}>
-            {t(topic + ".title")}<span aria-hidden="true">›</span>
+            {t(topicKey(topic, destination) + ".title")}<span aria-hidden="true">›</span>
           </button>)}
         </section>)}
       </div> : <Topic topic={page}/>}
@@ -72,12 +80,14 @@ function Guide({page, navigate, dismiss}: {page: Page; navigate: (page: Page) =>
 
 function Topic({topic}: {topic: HelpTopic}) {
   const t = useTranslations("editor.guide");
-  const content = (part: string) => t.rich(topic + "." + part, {b: words => <strong>{words}</strong>});
+  const destination = useContext(HelpDestination);
+  const key = topicKey(topic, destination);
+  const content = (part: string) => t.rich(key + "." + part, {b: words => <strong>{words}</strong>});
   return <>
     <ol className="ed-guide-steps">
       {["first", "second", "third"].map(part => <li key={part}><div>{content(part)}</div></li>)}
     </ol>
-    {t.has(topic + ".tip") && <p className="ed-guide-tip">{content("tip")}</p>}
-    <HelpExample topic={topic}/>
+    {t.has(key + ".tip") && <p className="ed-guide-tip">{content("tip")}</p>}
+    <HelpExample topic={topic} destination={destination}/>
   </>;
 }
