@@ -46,6 +46,10 @@ are optional read-only references; never edit or deploy them as an incidental We
 
 ## Product boundary
 
+Friending Newsroom has exactly two publications, Friending and AttendeeMatch.
+Keep every other publication out of its navigation, website picker, help, previews,
+and public placements. A separate editor host must keep its own identity and copy.
+
 Webadmin is the authenticated operations console for:
 
 - overview and registered-user support;

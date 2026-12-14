@@ -233,6 +233,16 @@ export const CLIENT_MESSAGE_SCOPES = {
 
 export type ClientMessageScopeName = keyof typeof CLIENT_MESSAGE_SCOPES;
 
+// Never serialize the separate desk's instructions or sign-in address into
+// Friending Newsroom. Leave the shared locale catalogue intact for other hosts.
+export function friendingEditorMessages(messages: AbstractIntlMessages): AbstractIntlMessages {
+  const editor = messages.editor;
+  if (typeof editor !== "object" || typeof editor.guide !== "object") return {};
+  const {cityCodeHint, citySlotsHint, lead, promote, guide, ...common} = editor;
+  const {city, ...help} = guide;
+  return {editor: {...common, guide: help}};
+}
+
 /** Every message path the scope ships. */
 export function clientMessagePaths(scope: ClientMessageScopeName): string[] {
   const { messages, help = [] }: ClientMessageScope = CLIENT_MESSAGE_SCOPES[scope];
