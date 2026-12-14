@@ -14,6 +14,7 @@ type Props={
 
 export default function Library({destination,features,drafts,busy,revision,open,select,move}:Props) {
   const limit=featureLimit(destination);
+  const city=destination==="budapest";
   const attendee=destination==="attendeematch";
   const t=useTranslations("editor"),locale=useLocale();
   const [query,setQuery]=useState({page:1,status:drafts?"draft":"",search:""});
@@ -39,14 +40,15 @@ export default function Library({destination,features,drafts,busy,revision,open,
     }).catch(()=>{if (!controller.signal.aborted) setFailed(true);}).finally(()=>{if (!controller.signal.aborted) setLoading(false);});
     return ()=>controller.abort();
   },[query,features,refresh,destination,revision]);
-  async function toggle(id:number,placement:keyof Selection,checked:boolean) {
+  async function toggle(id:number,placement:keyof Selection,checked:boolean,lead=false) {
     if (!data || saving || busy) return;
     const previous=data[placement];
-    const next=checked?[...previous,id]:previous.filter(v=>v!==id);
+    const rest=previous.filter(v=>v!==id);
+    const next=lead?[id,...rest]:checked?[...previous,id]:rest;
     if (next.length>limit) return;
     setSaving(placement+id);setSaved(false);
     setData({...data,[placement]:next});
-    const result=await select({id,placement,checked,previous});
+    const result=await select({id,placement,checked,previous,...(lead?{lead:true}:{})});
     if (result) {
       setData(current=>current && {...current,home:result.home,news:result.news});setSaved(true);
     }
@@ -71,7 +73,7 @@ export default function Library({destination,features,drafts,busy,revision,open,
     {row.linkedin && <small className="ed-removal-status" data-state={row.linkedin}>{t("removal."+row.linkedin)}</small>}
   </span>;
   return <section className="ed-library">
-    {features && <div className="ed-help ed-pair"><p>{attendee?t("attendeeSlotsHint"):t("slotsHint")}</p><Help topic="featured"/></div>}
+    {features && <div className="ed-help ed-pair"><p>{city?t("citySlotsHint"):attendee?t("attendeeSlotsHint"):t("slotsHint")}</p><Help topic="featured"/></div>}
     <div className="ed-filters">
       <div className="ed-pair"><div className="ed-filter-tabs">{filters.map(([key,label])=><button type="button" key={key} aria-pressed={key===query.status}
         disabled={busy} onClick={()=>setQuery({...query,status:key,page:1})}>{label}</button>)}</div>{!features && <Help topic={query.status==="trash"?"trash":"library"}/>}</div>
@@ -83,7 +85,7 @@ export default function Library({destination,features,drafts,busy,revision,open,
       {features && <div className="ed-select-head">
         <span role="status">{saving?t("saving"):saved?t("saved"):t("automatic")}</span>
         {(["home","news"] as const).map(key=><div className="ed-placement" key={key}>
-          <strong>{key==="home"?t("home"):attendee?t("attendeeNews"):t("room")}</strong>
+          <strong>{key==="home"?t("home"):city||attendee?t("attendeeNews"):t("room")}</strong>
           <div className="ed-pair"><b>{data[key].length}/{limit}</b><Help topic={key}/></div>
         </div>)}
       </div>}
@@ -109,9 +111,18 @@ export default function Library({destination,features,drafts,busy,revision,open,
           <a className="ed-row" href={row.url} target="_blank" rel="noreferrer">{thumbnail}{title(row)}</a>
           {(["home","news"] as const).map(key=>{
             const checked=data[key].includes(row.id);
-            return <label key={key}><input type="checkbox" checked={checked} aria-label={(key==="home"?t("home"):attendee?t("attendeeNews"):t("room"))+" · "+row.title}
+            const page=key==="home"?t("home"):city||attendee?t("attendeeNews"):t("room");
+            const label=page+" · "+row.title;
+            const checkbox=<label key={key}><input type="checkbox" checked={checked} aria-label={label}
               disabled={!!saving || busy || loading || (!checked && data[key].length>=limit)}
               onChange={e=>void toggle(row.id,key,e.target.checked)}/></label>;
+            if (!city) return checkbox;
+            return <div key={key} className="ed-city-slot">{checkbox}
+              {checked && (data[key][0]===row.id
+                ? <strong>{t("lead")}</strong>
+                : <button type="button" disabled={!!saving||busy||loading} aria-label={t("promote")+" · "+label}
+                    onClick={()=>void toggle(row.id,key,true,true)}>{t("promote")}</button>)}
+            </div>;
           })}
         </div>;
       })}

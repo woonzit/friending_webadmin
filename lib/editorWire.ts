@@ -1,16 +1,29 @@
 export const editorHost = "editor.friending.com";
 export const editorCookie = "__Host-friending-news";
+export const budapestHost = "editor.budapest.app";
+export type EditorDesk = "friending" | "budapest";
+export function editorDesk(host:string|null):EditorDesk|null {
+  return host===editorHost ? "friending" : host===budapestHost ? "budapest" : null;
+}
+export function deskCookie(desk:EditorDesk) {
+  return desk==="budapest" ? "__Host-budapest-news" : editorCookie;
+}
+// Only the Friending desk offers a website switch.
 export const destinations = ["friending", "attendeematch"] as const;
-export type Destination = typeof destinations[number];
+export type Destination = typeof destinations[number] | "budapest";
 export const destinationDomains: Record<Destination, string> = {
-  friending: "friending.com", attendeematch: "attendeematch.com",
+  friending: "friending.com", attendeematch: "attendeematch.com", budapest: "budapest.app",
 };
-export function destinationFields(destination:Destination):{destination?:"attendeematch"} {
+export function destinationFields(destination:Destination):{destination?:"attendeematch"|"budapest"} {
   // Preserve the original wire format, including receipts for outstanding Friending jobs.
-  return destination === "attendeematch" ? {destination} : {};
+  return destination === "friending" ? {} : {destination};
 }
 export function featureLimit(destination:Destination) { return destination === "attendeematch" ? 1 : 4; }
 const targeted = new Set(["list","features","feature","read","start","job","save","publish","withdraw","trash","restore"]);
+export function deskAllows(desk:EditorDesk, command:string, input:Record<string,unknown>) {
+  if (!targeted.has(command)) return !Object.hasOwn(input,"destination");
+  return desk==="budapest" ? input.destination==="budapest" : input.destination!=="budapest";
+}
 export const providers = ["openai", "google", "freepik"] as const;
 export type Provider = typeof providers[number];
 export type Settings = {revision:number; model:Provider; editors:string[]};
@@ -70,7 +83,7 @@ export function editorInput(cmd:unknown, value:unknown): value is Fields {
   if (typeof cmd!=="string" || !object(value)) return false;
   const {destination="friending",...v} = value;
   if (Object.hasOwn(value,"destination") && (!targeted.has(cmd) || value.destination===undefined)) return false;
-  if (destination!=="friending" && destination!=="attendeematch") return false;
+  if (destination!=="friending" && destination!=="attendeematch" && destination!=="budapest") return false;
   switch (cmd) {
     case "request": return keys(v,"email lang") && email(v.email) && (v.lang==="en" || v.lang==="hu");
     case "verify": return keys(v,"email code") && email(v.email) && str(v.code,6) && /^\d{6}$/.test(v.code);
@@ -82,7 +95,10 @@ export function editorInput(cmd:unknown, value:unknown): value is Fields {
   }
   if (!uuid(v.request_id)) return false;
   switch (cmd) {
-    case "feature": return keys(v,"request_id id placement previous checked") && number(v.id,1) && pinIds(v.previous,destination)
+    case "feature": return (keys(v,"request_id id placement previous checked")
+      || (destination==="budapest" && keys(v,"request_id id placement previous checked lead") && v.lead===true
+        && v.checked===true && Array.isArray(v.previous) && v.previous.includes(v.id)))
+      && number(v.id,1) && pinIds(v.previous,destination)
       && flag(v.checked) && (v.placement==="home" || v.placement==="news");
     case "trash": case "restore": case "withdraw": return keys(v,"request_id id version") && item(v);
     case "publish": return keys(v,"request_id id version share") && flag(v.share) && item(v);
@@ -106,6 +122,10 @@ function publicUrl(value:unknown, destination:Destination, image=false) {
   try {
     const url = new URL(value);
     if (url.protocol!=="https:" || url.username || url.password || url.port) return false;
+    if (destination==="budapest") {
+      return image ? url.hostname==="friending.com" && url.pathname.startsWith("/wp-content/uploads/")
+        : /^https:\/\/budapest\.app\/news\/[a-z0-9-]{1,100}-[1-9]\d{0,18}$/.test(value) && value===url.href;
+    }
     if (destination==="attendeematch") {
       if (!image) return /^https:\/\/attendeematch\.com\/news\/[a-z0-9-]+$/.test(value) && value===url.href;
       return (url.hostname==="attendeematch.com" && url.pathname.startsWith("/images/"))
@@ -118,7 +138,7 @@ function publicUrl(value:unknown, destination:Destination, image=false) {
 const status = (v:unknown) => v==="draft" || v==="pending" || v==="publish";
 const base = (v:Fields,destination:Destination,trash=false) => number(v.id,1) && str(v.title,1000) && publicUrl(v.image,destination,true)
   && publicUrl(v.url,destination) && (trash ? v.status==="trash" && v.url==="" : status(v.status))
-  && (destination!=="attendeematch" || (v.status==="publish" ? v.url!=="" : v.url===""));
+  && (destination==="friending" || (v.status==="publish" ? v.url!=="" : v.url===""));
 function part(v:unknown,destination:Destination) {
   if (!object(v) || !partKey(v.key) || !str(v.text,40000)) return false;
   if (v.kind==="image") return keys(v,"key kind text url alt credit layout") && publicUrl(v.url,destination,true)
@@ -135,8 +155,8 @@ export function editorResult(cmd:string, value:unknown, expected:unknown="friend
   if (!object(value)) return false;
   const {destination="friending",...v} = value;
   // A native request must never accept an unmarked result from an older bridge.
-  if ((destination!=="friending" && destination!=="attendeematch") || destination!==expected || (Object.hasOwn(value,"destination") &&
-      (destination!=="attendeematch" || !targeted.has(cmd)))) return false;
+  if ((destination!=="friending" && destination!=="attendeematch" && destination!=="budapest") || destination!==expected || (Object.hasOwn(value,"destination") &&
+      (destination==="friending" || !targeted.has(cmd)))) return false;
   switch (cmd) {
     case "request": return keys(v,"requested") && v.requested===true;
     case "verify": return keys(v,"email session") && hash(v.session) && email(v.email);

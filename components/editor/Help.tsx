@@ -9,6 +9,7 @@ import HelpExample from "./HelpExample";
 type Page = HelpTopic | "index";
 const HelpDestination = createContext<Destination>("friending");
 function topicKey(topic: HelpTopic, destination: Destination) {
+  if (destination==="budapest" && ["start","login","library","destination","home","featured","news","linkedin"].includes(topic)) return "city."+topic;
   return destination === "attendeematch" && ["library","home","featured","news"].includes(topic)
     ? "attendee." + topic : topic;
 }

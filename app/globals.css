@@ -15502,3 +15502,11 @@ html:has(.ed-guide[open]) { overflow: hidden; }
   .ed .ed-destinations button { font-size: 14px; }
   .ed .ed-item :is(.ed-placeholder,img) { display: none; }
 }
+
+.ed-city-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; font-size: 13px; }
+.ed .ed-selection .ed-city-slot label { width: 100%; padding: 6px 0; min-height: 42px; }
+.ed-city-slot strong { color: var(--ed-accent); padding: 6px 0; }
+.ed .ed-city-slot button { color: var(--ed-accent); background: transparent; padding: 6px 2px; border: 0; text-decoration: underline; font-size: inherit; }
+@media (max-width: 720px) {
+  .ed .ed-city-slot button { width: 68px; min-height: 44px; text-wrap: balance; }
+}

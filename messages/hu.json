@@ -8678,6 +8678,10 @@
     "loadError": "A jégtörő katalógus betöltése nem sikerült."
   },
   "editor": {
+    "cityCodeHint": "Ha a(z) {email} címhez van hozzáférés, hamarosan megkapod az editor.budapest.app belépőkódját. Tíz percig használhatod.",
+    "citySlotsHint": "Oldalanként egy vezércikket és három kisebb hírt választhatsz. Az első kijelölt cikk lesz a vezércikk. A „Legyen első” gombbal válthatsz. A módosítások azonnal mentődnek.",
+    "lead": "Vezércikk",
+    "promote": "Legyen első",
     "signIn": "Belépés a szerkesztőségbe",
     "signHint": "Add meg a szerkesztéshez engedélyezett e-mail-címedet.",
     "email": "E-mail-cím",
@@ -8976,6 +8980,60 @@
         "third": "A Kukában a <b>Visszaállítás</b> gombbal a cikk visszakerül a Piszkozatok közé. A LinkedIn-bejegyzés nem áll vissza.",
         "tip": "Ha a LinkedIn-bejegyzést megtartanád, nyisd meg a megjelent cikket, és válaszd a Visszavonás gombot."
       },
+      "city": {
+        "start": {
+          "title": "Hogyan írom meg az első cikkemet?",
+          "first": "Kattints az <b>Új cikk</b> gombra, majd illeszd be a webcikk vagy a videó linkjét, esetleg egy beszélgetés átiratát.",
+          "second": "Elsőre nyugodtan hagyd meg a beállításokat. Kattints a <b>Cikk készítése</b> gombra. Néhány perc múlva átnézheted a piszkozatot.",
+          "third": "Javíts a ceruzákkal, majd kattints a <b>Tovább</b> gombra. Ha csak a weboldalra írsz, válaszd a <b>Csak a cikket</b>, majd a <b>Cikk közzététele</b> gombot.",
+          "tip": "A piszkozatot nyugodtan átírhatod. Az olvasók csak a közzétett változatot látják."
+        },
+        "login": {
+          "title": "Hogyan lépek be?",
+          "first": "Írd be azt az e-mail-címet, amelyre szerkesztői hozzáférést kaptál, majd kattints a <b>Kód küldése</b> gombra.",
+          "second": "Nyisd meg az editor.budapest.app belépési kódját tartalmazó legfrissebb levelet. Írd be a hat számjegyet, majd válaszd a <b>Belépés</b> gombot. A kód tíz percig érvényes.",
+          "third": "Ha nem érkezik levél, nézd meg a levélszemét mappát, és ellenőrizd a címedet. Egy perc után kattints az <b>Új kód</b> gombra.",
+          "tip": "Ha továbbra sem jön kód, kérd meg a Friending adminisztrátorát, hogy ellenőrizze a hozzáférésedet. A kódodat tartsd meg magadnak."
+        },
+        "library": {
+          "title": "Hol találom meg a cikkemet?",
+          "first": "A <b>Cikkek</b> fülön írd be a cím néhány szavát a keresőbe.",
+          "second": "A <b>Piszkozatok</b> között a még nem nyilvános, a <b>Megjelent</b> fülön az olvasók számára is elérhető cikkeket találod.",
+          "third": "A szerkesztéshez kattints a címre. A törölt cikkeket a <b>Kuka</b> fülön találod.",
+          "tip": "A már megjelent podcastokat a Kiemelések között tudod kiválasztani. Itt csak híreket szerkeszthetsz."
+        },
+        "linkedin": {
+          "title": "Szükségem van LinkedIn-bejegyzésre?",
+          "first": "Te döntesz. A <b>Csak a cikket</b> lehetőséggel csak a kiválasztott weboldalon jelenik meg a hír.",
+          "second": "Az <b>Igen, kérek bejegyzést</b> gombbal előnézetet kapsz. A ceruzákkal külön módosíthatod a bejegyzés szövegét, képét és a # jellel kezdődő címkéket.",
+          "third": "Közzététel előtt még válthatsz a <b>Csak a cikket</b> lehetőségre. Ha a megosztás nem választható, a cikket akkor is közzéteheted.",
+          "tip": "A jóváhagyott bejegyzés a Friending Inc LinkedIn-oldalán jelenik meg, és a budapest.app cikkére mutat."
+        },
+        "destination": {
+          "title": "Hol jelenik meg a cikk?",
+          "first": "Ez a szerkesztőség kizárólag a <b>budapest.app</b> híreit kezeli.",
+          "second": "Ellenőrizd a piszkozatot a közzététel előtt.",
+          "third": "A megjelent cikket a <b>Hírek</b> oldalon találod."
+        },
+        "featured": {
+          "title": "Hogyan emelek ki egy cikket?",
+          "first": "Nyisd meg a <b>Kiemelések</b> fület. Jelöld be a cikk mellett a <b>Főoldal</b> vagy a <b>Hírek</b> oszlopot.",
+          "second": "Az első kijelölt cikk lesz a vezércikk. Ha másikat szeretnél, kattints a <b>Legyen első</b> gombra.",
+          "third": "Oldalanként négy cikket választhatsz. A változtatások azonnal mentődnek."
+        },
+        "home": {
+          "title": "Hol látszanak a főoldali kiemelések?",
+          "first": "Jelöld be a <b>Főoldal</b> oszlopot.",
+          "second": "A főoldal alján egy nagy és három kisebb cikk fér el.",
+          "third": "Az üres helyekre a legfrissebb hírek kerülnek."
+        },
+        "news": {
+          "title": "Hol látszanak a Hírek oldal kiemelései?",
+          "first": "Jelöld be a <b>Hírek</b> oszlopot.",
+          "second": "A kiemelt cikkek a híroldal tetején jelennek meg.",
+          "third": "A főoldalra külön választhatsz cikkeket."
+        }
+      },
       "attendee": {
         "pages": {
           "home": "Főoldal",
@@ -9036,6 +9094,10 @@
   },
   "admins": {
     "editor": {
+      "cityTitle": "A budapest.app hírszerkesztője",
+      "cityHint": "Csak a saját szerkesztői hozzáférésedet és a budapesti hírek képmodelljét kezelheted itt.",
+      "cityConfirm": "Visszavonod a(z) {email} hozzáférését a budapest.app hírszerkesztőjéhez? Ezzel az összes budapesti szerkesztői munkamenet lezárul.",
+      "cityRestore": "Saját hozzáférés visszaállítása",
       "title": "Egyszerűsített hírszerkesztő",
       "hint": "A szerkesztők a friending.com és az attendeematch.com oldalán is írhatnak, közzétehetnek, kiemelhetnek és törölhetnek cikkeket. Ettől még nem kapnak teljes adminjogot.",
       "email": "Szerkesztő e-mail-címe",

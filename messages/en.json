@@ -8678,6 +8678,10 @@
     "loadError": "The Icebreaker catalog could not be loaded."
   },
   "editor": {
+    "cityCodeHint": "If {email} has access, you’ll receive a sign-in code for editor.budapest.app. It expires in 10 minutes.",
+    "citySlotsHint": "Pick one lead and three smaller stories per page. Your first pick leads. Use “Make lead” to change it. Changes save immediately.",
+    "lead": "Lead",
+    "promote": "Make lead",
     "signIn": "Sign in to the newsroom",
     "signHint": "Enter the email address you use to edit articles.",
     "email": "Email address",
@@ -8976,6 +8980,60 @@
         "third": "Choose <b>Restore</b> in Trash to move the article back to Drafts. Restoring the article won’t restore the LinkedIn post.",
         "tip": "To keep the LinkedIn post online, open the published article and select Unpublish instead."
       },
+      "city": {
+        "start": {
+          "title": "How do I publish my first article?",
+          "first": "Choose <b>New article</b>. Paste an article link, a YouTube link or a transcript.",
+          "second": "Keep the suggested settings for your first try. Select <b>Generate article</b>. Your draft should be ready to review in a few minutes.",
+          "third": "Use the pencils to make changes, then select <b>Continue</b>. To publish on the website alone, choose <b>No, just the article</b>, then <b>Publish article</b>.",
+          "tip": "Feel free to experiment with the draft. Readers only see the published version."
+        },
+        "login": {
+          "title": "How do I sign in?",
+          "first": "Enter the email address that was given editor access and select <b>Send code</b>.",
+          "second": "Open the latest sign-in email for editor.budapest.app. Enter the six digits and select <b>Sign in</b>. The code expires in ten minutes.",
+          "third": "If the email hasn’t arrived, check your spam folder and the address you entered. After one minute you can select <b>Resend code</b>.",
+          "tip": "If you still don’t receive a code, ask the Friending administrator to check your access. Keep your code private."
+        },
+        "library": {
+          "title": "Where can I find my article?",
+          "first": "Open <b>Articles</b> and search for a few words from the headline.",
+          "second": "Choose <b>Drafts</b> for stories that aren’t public or <b>Published</b> for stories readers can already see.",
+          "third": "Select a title to keep editing. Look in <b>Trash</b> for articles you’ve removed.",
+          "tip": "You can feature published podcasts under Featured stories. Editing is available for News articles only."
+        },
+        "linkedin": {
+          "title": "Do I need a LinkedIn post?",
+          "first": "It’s up to you. Choose <b>No, just the article</b> to publish only on the selected website.",
+          "second": "Choose <b>Yes, prepare a post</b> for a preview. Use the pencils to change the post’s text, image, and hashtags separately.",
+          "third": "You can switch back to <b>No, just the article</b> before publishing. If sharing is unavailable, you can still publish on the website.",
+          "tip": "The approved post appears on the Friending Inc LinkedIn page and links to the article on budapest.app."
+        },
+        "destination": {
+          "title": "Where will my article appear?",
+          "first": "This desk publishes only on <b>budapest.app</b>.",
+          "second": "Review the draft before publishing.",
+          "third": "Find published articles on the <b>News</b> page."
+        },
+        "featured": {
+          "title": "How do I feature a story?",
+          "first": "Open <b>Featured stories</b> and check <b>Homepage</b> or <b>News</b> beside a published story.",
+          "second": "The first selection leads. Choose <b>Make lead</b> on another pick to move it to the front.",
+          "third": "Choose up to four articles per page. Changes save immediately."
+        },
+        "home": {
+          "title": "Where are homepage picks shown?",
+          "first": "Check <b>Homepage</b> beside an article.",
+          "second": "Near the bottom of the homepage readers see one lead and up to three smaller stories.",
+          "third": "Recent stories fill any empty spots."
+        },
+        "news": {
+          "title": "Where are News picks shown?",
+          "first": "Check <b>News</b> beside an article.",
+          "second": "Your selections appear at the top of the News page.",
+          "third": "Homepage picks are independent."
+        }
+      },
       "attendee": {
         "pages": {
           "home": "Homepage",
@@ -9036,6 +9094,10 @@
   },
   "admins": {
     "editor": {
+      "cityTitle": "budapest.app news editor",
+      "cityHint": "Manage your own editor access and the image model for Budapest news here.",
+      "cityConfirm": "Revoke editor access for {email} on budapest.app and end all Budapest editor sessions?",
+      "cityRestore": "Restore my access",
       "title": "News editor",
       "hint": "Editors can write, publish, feature and delete articles on both friending.com and attendeematch.com. Editor access does not include the full admin console.",
       "email": "Editor email address",

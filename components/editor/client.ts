@@ -29,6 +29,7 @@ export async function post<T>(command:string,input:Input={},signal?:AbortSignal)
 export type Task = {command:"save"|"publish"|"withdraw"|"trash"|"restore"|"start"|"feature"|"job";input:Input;key?:string;article?:number;version?:string};
 // A pending task is authoritative even if the preference is stale or absent.
 export function taskDestination(task:Task):Destination {
+  if (task.input.destination==="budapest") return "budapest";
   return task.input.destination==="attendeematch" ? "attendeematch" : "friending";
 }
 function destinationName(email:string) { return "news-editor-destination-"+email; }
