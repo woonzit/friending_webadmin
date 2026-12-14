@@ -5,7 +5,7 @@ import * as modules from "node:module";
 import React, {createElement} from "react";
 import {create, type ReactTestInstance} from "react-test-renderer";
 import {NextIntlClientProvider} from "next-intl";
-import {friendingEditorMessages} from "../lib/clientMessageScopes.ts";
+import {clientMessagePaths,pickClientMessages} from "../lib/clientMessageScopes.ts";
 import {destinations, type Article} from "../lib/editorWire.ts";
 
 // Next normally supplies the static image modules used by the help dialog.
@@ -29,13 +29,13 @@ const noop=()=>{};
 for (const locale of ["en","hu"]) {
   const catalogue=JSON.parse(readFileSync(new URL("../messages/"+locale+".json",import.meta.url),"utf8"));
   const t=catalogue.editor;
-  const messages=friendingEditorMessages({editor:t});
+  const messages=pickClientMessages(catalogue,clientMessagePaths("editor"));
   const render=(child:React.ReactElement)=>create(createElement(NextIntlClientProvider,{locale,messages,timeZone:"UTC"},child));
 
   test(locale+" Friending Newsroom shows only the two approved websites",()=>{
     assert.deepEqual(destinations,["friending","attendeematch"]);
     assert.doesNotMatch(JSON.stringify(messages),/budapest/i);
-    assert.ok(!t.guide.city && !t.cityCodeHint,"the catalogue contains only this newsroom");
+    assert.deepEqual(messages.editor,t,"the full editor catalogue belongs to just the two websites");
     for (const creating of [true,false]) {
       const tree=render(createElement(DestinationPicker,{value:"friending",disabled:false,change:noop,creating}));
       try {
