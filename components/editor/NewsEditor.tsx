@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
-import {destinationDomains,destinationFields,type EditorDesk,type Destination,type LinkedInRemoval,type Article,type Job,type Selection} from "@/lib/editorWire";
+import {destinationDomains,destinationFields,type Destination,type LinkedInRemoval,type Article,type Job,type Selection} from "@/lib/editorWire";
 import {DeskError,post,recall,recallDestination,recallSource,remember,rememberDestination,rememberSource,taskDestination,type SourceDraft,type Input,type Task} from "./client";
 import {DestinationPicker} from "./Destination";
 import {EditorHelp, Help} from "./Help";
@@ -11,7 +11,7 @@ import Library from "./Library";
 import SourceForm from "./SourceForm";
 import Preview from "./Preview";
 
-function Login({unavailable,city}:{unavailable:boolean;city:boolean}) {
+function Login({unavailable}:{unavailable:boolean}) {
   const t=useTranslations("editor"),locale=useLocale();
   const [email,setEmail]=useState(""),[code,setCode]=useState("");
   const [sent,setSent]=useState(false),[busy,setBusy]=useState(false);
@@ -43,9 +43,9 @@ function Login({unavailable,city}:{unavailable:boolean;city:boolean}) {
   if (unavailable) return <div className="ed-login"><p role="alert">{t("loadError")}</p>
     <button className="ed-action" onClick={()=>window.location.reload()}>{t("retry")}</button></div>;
   return <form className="ed-login" onSubmit={e=>{e.preventDefault();void submit(sent);}}>
-    <div className="ed-pair"><img src={city?"/budapest-icon.svg":"/logo.svg"} alt="" width="58" height="58"/><Help topic="login"/></div>
+    <div className="ed-pair"><img src="/logo.svg" alt="" width="58" height="58"/><Help topic="login"/></div>
     <h1>{sent?t("checkMail"):t("signIn")}</h1>
-    <p>{sent?t(city?"cityCodeHint":"codeHint",{email}):t("signHint")}</p>
+    <p>{sent?t("codeHint",{email}):t("signHint")}</p>
     {sent?<label>{t("code")}<input autoFocus required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
       className="ed-code" value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,""))}/></label>
     :<label>{t("email")}<input autoFocus type="email" placeholder={t("emailPlaceholder")} autoComplete="email" required maxLength={190}
@@ -62,10 +62,9 @@ function Login({unavailable,city}:{unavailable:boolean;city:boolean}) {
 type Screen="list"|"features"|"source"|"article"|"social";
 type Result=Selection & {id:number;queued?:boolean};
 const top=()=>window.scrollTo({top:0});
-export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;email:string;unavailable:boolean}) {
-  const city=desk==="budapest";
+export default function NewsEditor({email,unavailable}:{email:string;unavailable:boolean}) {
   const t=useTranslations("editor"),locale=useLocale();
-  const [destination,setDestination]=useState<Destination>(desk);
+  const [destination,setDestination]=useState<Destination>("friending");
   const [restored,setRestored]=useState(false);
   const domain=destinationDomains[destination];
   const [screen,setScreen]=useState<Screen>("list");
@@ -87,7 +86,7 @@ export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;ema
   const mounted=useRef(true);
   const blocked=busy||!!pending||!!editing;
   function changeDestination(site:Destination) {
-    if (city || site==="budapest" || blocked || active.current || site===destination) return;
+    if (blocked || active.current || site===destination) return;
     try {rememberDestination(email,site);}
     catch {setError(t("storage"));return;}
     setDestination(site);setRemoved(undefined);showDrafts(0);setResult(undefined);setError("");setNotice("");setFailed(null);
@@ -103,7 +102,7 @@ export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;ema
       case "newsroom-share-unavailable":return t("shareLocked");
       case "newsroom-provider-quota":case "newsroom-provider-unavailable":return t("provider");
       case "newsroom-provider-failed":case "newsroom-copy-format":case "newsroom-image-invalid":return t("generateIssue");
-      case "newsroom-feature-limit":return city?t("citySlotsHint"):destination==="attendeematch"?t("attendeeSlotsHint"):t("slotsHint");
+      case "newsroom-feature-limit":return destination==="attendeematch"?t("attendeeSlotsHint"):t("slotsHint");
       case "newsroom-invalid":return t("invalid");
       case "newsroom-storage":return t("storage");
       default:return t("loadError");
@@ -209,8 +208,7 @@ export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;ema
       recovery.current=true;
       try {
         const saved=recall(email);
-        if (saved && (taskDestination(saved)==="budapest")!==city) throw new DeskError("newsroom-storage");
-        const site=city?"budapest":recallDestination(email,saved);
+        const site=recallDestination(email,saved);
         setDestination(site);
         if (saved) rememberDestination(email,site);
         const draft=recallSource(email);
@@ -238,7 +236,7 @@ export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;ema
     job?.resolved?t("writing"):job?.goal?t("reading"):t("working");
   return <div className="ed"><EditorHelp destination={destination}>
     <header className="ed-top"><div>
-      <div className="ed-brand"><img src={city?"/budapest-icon.svg":"/logo.svg"} alt="" width="35" height="35"/><strong>{city?"budapest.app":"Friending"}</strong><span>Newsroom</span></div>
+      <div className="ed-brand"><img src="/logo.svg" alt="" width="35" height="35"/><strong>Friending</strong><span>Newsroom</span></div>
       <div className="ed-account">
         <small>{email}</small>
         <Help topic="index" label/>
@@ -249,7 +247,7 @@ export default function NewsEditor({desk,email,unavailable}:{desk:EditorDesk;ema
         {email && <button className="ed-quiet" aria-label={t("logout")} title={t("logout")} disabled={busy||!!editing} onClick={()=>void logout()}><Icon name="logout"/></button>}
       </div>
     </div></header>
-    {!email?<Login city={city} unavailable={unavailable}/>:!restored?<main role="status">{t("loading")}</main>:<main>
+    {!email?<Login unavailable={unavailable}/>:!restored?<main role="status">{t("loading")}</main>:<main>
       {library && <DestinationPicker value={destination} change={changeDestination} disabled={blocked}/>}
       {library?<div className="ed-title">
         <nav>

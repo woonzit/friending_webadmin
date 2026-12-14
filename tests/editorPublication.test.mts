@@ -35,7 +35,7 @@ for (const locale of ["en","hu"]) {
   test(locale+" Friending Newsroom shows only the two approved websites",()=>{
     assert.deepEqual(destinations,["friending","attendeematch"]);
     assert.doesNotMatch(JSON.stringify(messages),/budapest/i);
-    assert.ok(t.guide.city && t.cityCodeHint,"the shared catalogue must remain unchanged");
+    assert.ok(!t.guide.city && !t.cityCodeHint,"the catalogue contains only this newsroom");
     for (const creating of [true,false]) {
       const tree=render(createElement(DestinationPicker,{value:"friending",disabled:false,change:noop,creating}));
       try {

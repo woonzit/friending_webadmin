@@ -233,8 +233,7 @@ export const CLIENT_MESSAGE_SCOPES = {
 
 export type ClientMessageScopeName = keyof typeof CLIENT_MESSAGE_SCOPES;
 
-// Never serialize the separate desk's instructions or sign-in address into
-// Friending Newsroom. Leave the shared locale catalogue intact for other hosts.
+// Exclude obsolete city fields even when a cached locale bundle still contains them.
 export function friendingEditorMessages(messages: AbstractIntlMessages): AbstractIntlMessages {
   const editor = messages.editor;
   if (typeof editor !== "object" || typeof editor.guide !== "object") return {};
