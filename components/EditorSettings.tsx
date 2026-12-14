@@ -3,17 +3,10 @@
 import {useEffect, useState} from "react";
 import {useTranslations} from "next-intl";
 import {adminCall} from "@/lib/adminClient";
-import {editorHost,budapestHost,type EditorDesk,editorResult,providers,type Models,type Settings} from "@/lib/editorWire";
+import {editorHost,editorResult,providers,type Models,type Settings} from "@/lib/editorWire";
 
-export default function EditorSettings({actor}:{actor:string}) {
-  return <><DeskSettings desk="friending"/><DeskSettings desk="budapest" actor={actor}/></>;
-}
-
-function DeskSettings({desk,actor=""}:{desk:EditorDesk;actor?:string}) {
-  const city=desk==="budapest";
-  const host=city?budapestHost:editorHost;
+export default function EditorSettings() {
   const t=useTranslations("admins.editor");
-  const [hidden,setHidden]=useState(city);
   const [settings,setSettings]=useState<Settings>();
   const [models,setModels]=useState<Models["models"]>();
   const [email,setEmail]=useState("");
@@ -24,11 +17,9 @@ function DeskSettings({desk,actor=""}:{desk:EditorDesk;actor?:string}) {
     setBusy(true);
     setError(false);
     setMessage("");
-    const access=await adminCall("editor-settings",{action:"read",desk});
-    if (city) setHidden(access?.error==="newsroom-forbidden");
+    const [access,available]=await Promise.all(["read","models"].map(action=>adminCall("editor-settings",{action})));
     if (access?.success && editorResult("settings",access.data)) setSettings(access.data as Settings);
     else { setSettings(undefined); setError(true); setMessage(t("error")); }
-    const available=access?.success ? await adminCall("editor-settings",{action:"models",desk}) : null;
     setModels(available?.success && editorResult("models",available.data) ? (available.data as Models).models : undefined);
     setBusy(false);
   }
@@ -37,7 +28,7 @@ function DeskSettings({desk,actor=""}:{desk:EditorDesk;actor?:string}) {
     if (!settings || busy) return;
     setBusy(true);
     setMessage("");
-    const response=await adminCall("editor-settings",{...input,desk,revision:settings.revision});
+    const response=await adminCall("editor-settings",{...input,revision:settings.revision});
     if (response?.success && editorResult("settings",response.data)) {
       setSettings(response.data as Settings);
       setError(false);
@@ -50,24 +41,21 @@ function DeskSettings({desk,actor=""}:{desk:EditorDesk;actor?:string}) {
     }
     setBusy(false);
   }
-  if (hidden) return null;
   return <section className="panel editor-settings">
-    <div className="panel-header"><h2>{t(city?"cityTitle":"title")}</h2><a href={"https://"+host} target="_blank" rel="noreferrer">{host} ↗</a></div>
+    <div className="panel-header"><h2>{t("title")}</h2><a href={"https://"+editorHost} target="_blank" rel="noreferrer">{editorHost} ↗</a></div>
     <div className="panel-body">
-      <p>{t(city?"cityHint":"hint")}</p>
+      <p>{t("hint")}</p>
       {settings && <>
-        {city ? (settings.editors.length===0 && <button className="button button-primary" type="button" disabled={busy}
-          onClick={()=>void change({action:"grant",email:actor})}>{t("cityRestore")}</button>) :
         <form className="admin-add-form" onSubmit={event=>{event.preventDefault();void change({action:"grant",email:email.trim().toLowerCase()});}}>
           <label className="field"><span className="sr-only">{t("email")}</span>
             <input type="email" placeholder={t("email")} maxLength={190} required value={email} onChange={event=>setEmail(event.target.value)} />
           </label>
           <button className="button button-primary" disabled={busy || !email.trim()}>{t("grant")}</button>
-        </form>}
+        </form>
         <div>{settings.editors.length===0 && <p>{t("empty")}</p>}
           {settings.editors.map(address=><div className="editor-user" key={address}><span>{address}</span>
             <button type="button" className="button button-danger button-small" disabled={busy} onClick={()=>{
-              if (window.confirm(t(city?"cityConfirm":"confirm",{email:address}))) void change({action:"revoke",email:address});
+              if (window.confirm(t("confirm",{email:address}))) void change({action:"revoke",email:address});
             }}>{t("remove")}</button></div>)}
         </div>
         {models ? <label className="field"><span>{t("model")}</span>

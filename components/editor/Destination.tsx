@@ -9,7 +9,6 @@ type Props={value:Destination; change:(value:Destination)=>void; disabled:boolea
 
 export function DestinationPicker({value,change,disabled,creating}:Props) {
   const t=useTranslations("editor");
-  if (value==="budapest") return <ArticleDestination value={value}/>;
   const label=creating?t("destination"):t("website");
   return <div className="ed-destination">
     <div className="ed-pair">{label}<Help topic="destination"/></div>

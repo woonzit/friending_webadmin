@@ -34,11 +34,6 @@ export default function HelpExample({topic, destination}: {topic: HelpTopic; des
   const lang = useLocale() === "hu" ? "hu" : "en";
   const [current, select] = useState<keyof typeof placements>(topic === "news" ? "news" : "home");
   if (topic === "home" || topic === "news" || topic === "featured") {
-    if (destination==="budapest") return <div className="ed-guide-example">
-      {(["home","news"] as const).map(page=><a key={page} target="_blank" rel="noopener noreferrer"
-        href={page==="home"?"https://budapest.app/#news":"https://budapest.app/news"}>
-        {t("visit",{page:t("attendee.pages."+page)})} ↗</a>)}
-    </div>;
     const attendee = destination === "attendeematch";
     const image = (attendee ? attendeePlacements : placements)[current];
     const link = (attendee ? attendeePlacementLinks : placementLinks)[current];
