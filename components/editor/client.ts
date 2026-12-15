@@ -1,5 +1,5 @@
 import {ADMIN_REQUEST_HEADER,ADMIN_REQUEST_HEADER_VALUE} from "@/lib/requestGuard";
-import {editorInput,editorReply,object,type Destination} from "@/lib/editorWire";
+import {editorInput,editorReply,generationIssue,object,type Destination} from "@/lib/editorWire";
 
 export type Input=Record<string,unknown>;
 export class DeskError extends Error {
@@ -19,7 +19,7 @@ export async function post<T>(command:string,input:Input={},signal?:AbortSignal)
     }
     const error=typeof result?.error==="string" ? result.error : "newsroom-unavailable";
     if (error==="newsroom-signed-out") window.location.reload();
-    throw new DeskError(error,(response.status>=500 && error!=="newsroom-provider-unavailable") || response.ok);
+    throw new DeskError(error,(response.status>=500 && !generationIssue(error)) || response.ok);
   } catch (error) {
     if (error instanceof DeskError) throw error;
     throw new DeskError("newsroom-unavailable",true);

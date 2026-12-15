@@ -8788,7 +8788,7 @@
     "offer": {
       "exact": "A törzsszöveg {length} karakteres lett. A kért hossz {min} karakter.",
       "range": "A törzsszöveg {length} karakteres lett. A kért tartomány {min}–{max} karakter.",
-      "missing": "A kért {total} képből {count} készült el. Mentheted a piszkozatot így is, vagy újra kérheted a hiányzó képeket.",
+      "missing": "A kért {total} képből {count} készült el. A piszkozat így is menthető. Újrapróbáláskor a szöveg megmarad, és csak a hiányzó képeket kérjük újra.",
       "withImages": "Ha elfogadod a szöveget, elindul a kért {total} kép készítése. Kérheted a szöveg átdolgozását is.",
       "textOnly": "Megtarthatod ezt a szöveget szerkeszthető piszkozatként, vagy kérheted az átdolgozását.",
       "accept": "Elfogadom így",
@@ -8801,7 +8801,11 @@
       "unavailable": "Nem sikerült betölteni a döntésre váró cikkeket.",
       "refresh": "Ismételt betöltés"
     },
-    "provider": "A kiválasztott AI-szolgáltatás nem érhető el. Az adminisztrátor ellenőrizheti a modellt és a keretet.",
+    "generation": {
+      "billing": "A szolgáltató számlázási hibát jelzett. Mielőtt újra próbálkozol, kérd meg az adminisztrátort, hogy ellenőrizze a fiókot.",
+      "quota": "A szolgáltatás elérte a kérési korlátot. Próbáld később, vagy kérd meg az adminisztrátort, hogy ellenőrizze a keretet.",
+      "unavailable": "A szolgáltatás nem érhető el. Mielőtt újra próbálkozol, kérd meg az adminisztrátort, hogy ellenőrizze a hozzáférést."
+    },
     "generateIssue": "Nem sikerült befejezni a generálást. Újrapróbálhatod, a mentett munkád megmarad.",
     "unknown": "Az előző kérés eredménye még nem biztos. Folytatáskor ugyanazt a kérést ellenőrizzük, így nem készül másolat.",
     "storage": "A biztonságos mentéshez engedélyezd a böngészőben a munkamenet-tárolást.",
@@ -8861,7 +8865,7 @@
         "first": "Olvasd el a megjelenő üzenetet. Ha a <b>Folytatás</b> gombot látod, kattints rá. Így ellenőrizheted, mi történt az előző kéréseddel.",
         "second": "Ha az <b>Újra</b> gomb látszik, ellenőrizd a kapcsolatot és a megadott forrást, majd próbáld meg újra. Videónál az átiratot is bemásolhatod a Podcast fülön.",
         "third": "Ha közben valaki más is módosította a cikket, másold ki a még el nem mentett szöveget, majd nyisd meg újra a cikket a listából.",
-        "tip": "Ha többször sem sikerül, jelezd a Friending adminisztrátorának, melyik lépésnél milyen üzenetet kaptál."
+        "tip": "Számlázási hiba esetén kérd meg az adminisztrátort a fiók ellenőrzésére. A kész szöveget és képeket addig is elmentheted piszkozatként."
       },
       "source": {
         "title": "Miből készíthetek cikket?",

@@ -134,6 +134,17 @@ function social(v:unknown,destination:Destination) {
     && str(v.description,500) && Array.isArray(v.tags) && v.tags.length<=10 && v.tags.every(tag=>str(tag,90)));
 }
 
+// These closed failure codes describe the last provider attempt. A usable
+// draft may still be available after that attempt failed.
+export function generationIssue(code:string) {
+  switch (code) {
+    case "newsroom-provider-billing": return "billing";
+    case "newsroom-provider-quota": return "quota";
+    case "newsroom-provider-unavailable": return "unavailable";
+    default: return null;
+  }
+}
+
 function jobResult(v:Fields,destination:Destination) {
   const hasOffer = Object.hasOwn(v,"offer");
   if (!keys(v,"id state error article count goal written resolved image"+(hasOffer?" offer":"")) || !uuid(v.id)
@@ -144,8 +155,9 @@ function jobResult(v:Fields,destination:Destination) {
   if (v.state!=="failed" || v.article!==0 || !v.resolved || v.image!=="" || !object(o) || !keys(o,"kind length min max title token")
     || !number(o.min,100,20000) || !number(o.max,o.min,20000) || !number(o.length,1,2_000_198)
     || !str(o.title,1000) || !o.title.trim() || [...o.title].length>500 || !hash(o.token)) return false;
-  if (o.kind==="length") return v.error==="newsroom-length-missed" && !v.written && v.count===0 && (o.length<o.min || o.length>o.max);
-  return o.kind==="images" && v.error==="newsroom-image-failed" && v.written===true && v.count<v.goal;
+  const providerFailure = generationIssue(v.error)!==null;
+  if (o.kind==="length") return (providerFailure || v.error==="newsroom-length-missed") && !v.written && v.count===0 && (o.length<o.min || o.length>o.max);
+  return o.kind==="images" && (providerFailure || v.error==="newsroom-image-failed") && v.written===true && v.count<v.goal;
 }
 
 /** Only verified, command-specific objects cross the server boundary. */

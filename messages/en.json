@@ -8788,7 +8788,7 @@
     "offer": {
       "exact": "The body is {length} characters long. You requested {min}.",
       "range": "The body is {length} characters long. You requested {min}–{max}.",
-      "missing": "{count} of {total} images ready. Save the draft now or retry the missing images.",
+      "missing": "{count} of {total} images ready. You can save the draft now. Retrying requests only the missing images and keeps the text.",
       "withImages": "Accept this text to start generating the requested images ({total}). You can also ask for a revision.",
       "textOnly": "Keep this text as an editable draft or ask for a revision.",
       "accept": "Accept this length",
@@ -8801,7 +8801,11 @@
       "unavailable": "Couldn’t load articles awaiting your decision.",
       "refresh": "Check again"
     },
-    "provider": "The selected AI service is unavailable. Ask the administrator to check the model or quota.",
+    "generation": {
+      "billing": "The service reported a billing problem. Ask the administrator to check the account before retrying.",
+      "quota": "The service has reached its request limit. Try again later or ask the administrator to check the quota.",
+      "unavailable": "The service is unavailable. Ask the administrator to check access before retrying."
+    },
     "generateIssue": "Generation did not finish. You can retry without losing your saved work.",
     "unknown": "A previous request has no confirmed result. Continue to check it without creating a duplicate.",
     "storage": "Allow tab storage in your browser to save safely.",
@@ -8861,7 +8865,7 @@
         "first": "Read the message on screen. If you see <b>Continue safely</b>, select it to check the previous request without starting a second one.",
         "second": "If you see <b>Try again</b>, check your connection and source, then retry. For a video, you can also paste the transcript under Podcast.",
         "third": "If someone else changed the article, copy any unsaved writing before reopening the article from the list.",
-        "tip": "If the issue keeps coming back, tell the Friending administrator which step you were on and what the message said."
+        "tip": "For a billing problem, ask the administrator to check the account before retrying. You can save the available text and images as a draft."
       },
       "source": {
         "title": "What can I turn into an article?",

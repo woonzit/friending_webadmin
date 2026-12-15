@@ -2,7 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
-import {destinationDomains,destinationFields,type Destination,type LinkedInRemoval,type Article,type Job,type OfferedJob,type Selection} from "@/lib/editorWire";
+import {destinationDomains,destinationFields,generationIssue,type Destination,type LinkedInRemoval,type Article,type Job,type OfferedJob,type Selection} from "@/lib/editorWire";
 import {DeskError,post,recall,recallDestination,recallSource,remember,rememberDestination,rememberSource,taskDestination,type SourceDraft,type Input,type Task} from "./client";
 import {DestinationPicker} from "./Destination";
 import {EditorHelp, Help} from "./Help";
@@ -94,6 +94,8 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     setDestination(site);setRemoved(undefined);showDrafts(0);setResult(undefined);setError("");setNotice("");setFailed(null);
   }
   function describe(code:string) {
+    const issue=generationIssue(code);
+    if (issue) return t("generation."+issue);
     switch (code) {
       case "newsroom-changed":case "newsroom-not-found":case "newsroom-published-required":return t("conflict");
       case "newsroom-youtube-invalid":return t("badVideo");
@@ -102,7 +104,6 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       case "newsroom-length-missed":case "newsroom-length-invalid":return t("rangeError");
       case "newsroom-tags-invalid":return t("tagHint");
       case "newsroom-share-unavailable":return t("shareLocked");
-      case "newsroom-provider-quota":case "newsroom-provider-unavailable":return t("provider");
       case "newsroom-image-failed":case "newsroom-provider-failed":case "newsroom-copy-format":case "newsroom-image-invalid":return t("generateIssue");
       case "newsroom-feature-limit":return destination==="attendeematch"?t("attendeeSlotsHint"):t("slotsHint");
       case "newsroom-invalid":return t("invalid");

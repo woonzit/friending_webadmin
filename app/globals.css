@@ -15258,6 +15258,7 @@ fieldset.dates-external-fields {
 .ed-offer { margin-bottom: 20px; padding: 18px 20px; border-radius: 14px; border: 1px solid #33585a; background: #102629; overflow-wrap: anywhere; }
 .ed-offer strong { display: block; margin-bottom: 6px; font-size: 19px; }
 .ed-offer p+p { color: #c3d6e0; font-size: 15px; margin-top: 4px; }
+.ed-offer p.ed-offer-reason { color: #ffce90; margin-top: 8px; }
 .ed-offer-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
 .ed-offers { margin-bottom: 18px; font-size: 16px; }
 .ed-offers summary { color: var(--ed-accent); font-weight: 600; cursor: pointer; padding: 8px 0; }

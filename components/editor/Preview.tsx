@@ -3,6 +3,7 @@
 import {useEffect,useRef,useState, type ReactNode} from "react";
 import {useTranslations} from "next-intl";
 import {ArticleDestination} from "./Destination";
+import {publicationText} from "./publicationText";
 import {destinationDomains,type Article,type Part,type Destination} from "@/lib/editorWire";
 import {Help} from "./Help";
 import {Icon,Instructions} from "./Controls";
@@ -78,6 +79,8 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
   const t=useTranslations("editor");
   const domain=destinationDomains[destination];
   const locked=busy||!!editing;
+  const title=publicationText(doc.title),intro=publicationText(doc.intro),byline=publicationText(doc.byline,true);
+  const postText=publicationText(doc.social?.text);
   const cancel=()=>edit("");
   useEffect(()=>{
     if (!editing) return;
@@ -96,7 +99,7 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
   }
   function picture(key:string,url:string,alt="",caption="",layout="wide") {
     return <figure key={key} className={"ed-figure ed-"+layout}>
-      {url ? <img src={url} alt={alt}/> : <div className="ed-add-image"><Icon name="picture"/>{t("addCover")}</div>}
+      {url ? <img src={url} alt={publicationText(alt)}/> : <div className="ed-add-image"><Icon name="picture"/>{t("addCover")}</div>}
       {caption && <figcaption>{caption}</figcaption>}
       {editing===key?<EditImage image={url} busy={busy} cancel={cancel} generate={input=>start({action:"image",key,...input})}/>
         :pencil(key,url?t("editImage"):t("addCover"))}
@@ -113,13 +116,13 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
     {choice && doc.social && <article className="ed-social">
       <header><img src="/logo.svg" width="46" height="46" alt=""/><div><strong>Friending Inc</strong><small>{t("preview")}</small></div>
         <b aria-label="LinkedIn">in</b></header>
-      {text("social.text",doc.social.text,<p>{doc.social.text}</p>)}
+      {text("social.text",postText,<p>{postText}</p>)}
       {text("social.tags",doc.social.tags.join(" "),<p className="ed-tags">{doc.social.tags.join(" ") || t("addTags")}</p>,t("editTags"))}
       {picture("social.image",doc.social.image)}
-      <footer><strong>{doc.title.slice(0,200)}</strong><small>{domain}</small></footer>
+      <footer><strong>{title.slice(0,200)}</strong><small>{domain}</small></footer>
     </article>}
     {(choice===false||!doc.canShare) && <div className="ed-review">
-      {doc.image && <img src={doc.image} alt=""/>}<div><small>{t("articleOnly")}</small><strong>{doc.title}</strong></div>
+      {doc.image && <img src={doc.image} alt=""/>}<div><small>{t("articleOnly")}</small><strong>{title}</strong></div>
     </div>}
     <div className="ed-bottom">
       <Help topic="publish"/>
@@ -143,12 +146,17 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
     </div>}
     {doc.stale && <p className="ed-error" role="status">{t("outdated")}</p>}
     <article lang="en-US" className="ed-story">
-      {text("title",doc.title,<h1>{doc.title}</h1>,t("editTitle"))}
-      {picture("cover",doc.image,doc.alt,doc.credit)}
-      {doc.byline && <small>{t("by",{name:doc.byline})}</small>}
-      {doc.intro && text("intro",doc.intro,<p className="ed-intro">{doc.intro}</p>,t("editIntro"))}
-      {doc.parts.map(part=>part.kind==="image"?picture(part.key,part.url??"",part.alt,[part.text,part.credit].filter(Boolean).join(" · "),part.layout)
-        :text(part.key,part.text,block(part)))}
+      {text("title",title,<h1>{title||t("untitled")}</h1>,t("editTitle"))}
+      {picture("cover",doc.image,doc.alt,publicationText(doc.credit,true))}
+      {byline && <small>{t("by",{name:byline})}</small>}
+      {intro && text("intro",intro,<p className="ed-intro">{intro}</p>,t("editIntro"))}
+      {doc.parts.map(part=>{
+        const body=publicationText(part.text);
+        if (part.kind==="image") return picture(part.key,part.url??"",part.alt,
+          [body,publicationText(part.credit,true)].filter(Boolean).join(" · "),part.layout);
+        if (!body && part.text.trim()) return null;
+        return text(part.key,body,block({...part,text:body}));
+      })}
     </article>
     <div className="ed-bottom"><Help topic="linkedin"/>{continueButton}</div>
   </div>;

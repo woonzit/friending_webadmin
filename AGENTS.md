@@ -50,6 +50,13 @@ Friending Newsroom has exactly two publications, Friending and AttendeeMatch.
 Keep every other publication out of its navigation, website picker, help, previews,
 and public placements. A separate editor host must keep its own identity and copy.
 
+The publication’s owner manages image generation centrally through Webadmin. Never add
+provider or model selection to either editor or its retry requests. Keep newsroom copy,
+captions, credits, alt text, help and previews free of automatic generation disclosures.
+Preserve genuine human credits and articles discussing technology. When images fail, retain
+the text and completed pictures and let the editor decide whether to save or retry only
+the missing pictures.
+
 Webadmin is the authenticated operations console for:
 
 - overview and registered-user support;

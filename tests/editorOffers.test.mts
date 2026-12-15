@@ -87,3 +87,31 @@ for (const locale of ["en","hu"]) test(locale+" shows actual and requested lengt
     } finally {tree.unmount();}
   }
 });
+
+test("billing, quota and access failures keep the usable draft and never let editors set a provider",()=>{
+  for (const error of ["newsroom-provider-billing","newsroom-provider-quota","newsroom-provider-unavailable"]) {
+    for (const base of [shorter,partial]) {
+      const job={...base,error};
+      assert.ok(editorReply("job",job,poll));
+      assert.ok(editorReply("job",{items:[job]},recovery));
+      assert.equal(editorReply("job",{...job,offer:{...job.offer,provider:"custom"}},poll),false);
+    }
+  }
+  assert.equal(editorReply("job",{...partial,error:"raw provider details"},poll),false);
+  for (const action of ["accept","retry"]) for (const key of ["provider","image_provider","model"]) {
+    assert.equal(editorInput("start",{request_id:randomUUID(),action,job:id,token,[key]:"other"}),false);
+  }
+});
+
+for (const locale of ["en","hu"]) test(locale+" explains image billing issues without changing or restarting generation",()=>{
+  const {editor}=JSON.parse(readFileSync(new URL("../messages/"+locale+".json",import.meta.url),"utf8"));
+  const job={...partial,error:"newsroom-provider-billing"};
+  const tree=create(createElement(NextIntlClientProvider,{locale,messages:{editor},timeZone:"UTC"},
+    createElement(DraftChoice,{job,disabled:false,decide:()=>assert.fail("no automatic attempt")})));
+  try {
+    assert.ok(text(tree.root).includes(editor.generation.billing));
+    assert.deepEqual(tree.root.findAllByType("button").map(text),[editor.offer.keepSome,editor.offer.retryImages]);
+    assert.equal(tree.root.findAllByType("select").length,0);
+    assert.doesNotMatch(JSON.stringify(editor),/ai[- ]generated|AI-generált|AI-szolgáltatás/i);
+  } finally {tree.unmount();}
+});
