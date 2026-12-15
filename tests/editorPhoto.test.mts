@@ -6,7 +6,8 @@ import {editorReply,editorInput,destinationFields,destinations} from "../lib/edi
 import {checkEditorPhoto} from "../lib/editorPhotoCheck.ts";
 import {photoWireLimit,photoInputLimit} from "../lib/editorPhoto.ts";
 import {recall,remember} from "../components/editor/client.ts";
-import {preparePhoto} from "../components/editor/preparePhoto.ts";
+import {openPhoto} from "../components/editor/preparePhoto.ts";
+import {original,cropFrame,drawCrop,exportSize} from "../components/editor/photoFrame.ts";
 
 async function photo(format:"png"|"webp"|"jpeg",width=100,height=100) {
   const bytes=await sharp({create:{width,height,channels:4,background:"#8ff7c580"}}).toFormat(format).toBuffer();
@@ -44,8 +45,8 @@ test("photo requests reject mixed modes, tampered files, non-picture slots and u
   assert.equal(await checkEditorPhoto("data:image/png;base64,"+Buffer.from("\x89PNG\r\n\x1a\n"+"X".repeat(64),"latin1").toString("base64")),false);
   assert.equal(await checkEditorPhoto(await photo("jpeg",63,80)),false);
   assert.equal(await checkEditorPhoto(await photo("webp",80,4097)),false);
-  await assert.rejects(preparePhoto(new File([new Uint8Array(photoInputLimit+1)],"large.png",{type:"image/png"})),/large/);
-  await assert.rejects(preparePhoto(new File(["<svg/>"],"fake.png",{type:"image/png"})),/invalid/);
+  await assert.rejects(openPhoto(new File([new Uint8Array(photoInputLimit+1)],"large.png",{type:"image/png"})),/large/);
+  await assert.rejects(openPhoto(new File(["<svg/>"],"fake.png",{type:"image/png"})),/invalid/);
 });
 
 test("an interrupted upload persists a read-only poll without bytes or instructions",async()=>{
@@ -66,4 +67,55 @@ test("an interrupted upload persists a read-only poll without bytes or instructi
       assert.equal(recall("another@example.invalid"),null);
     }
   } finally {Reflect.deleteProperty(globalThis,"sessionStorage");}
+});
+
+test("the browser accepts large camera originals but never widens the server upload boundary",async()=>{
+  assert.equal(photoInputLimit,20*1024*1024);
+  assert.equal(photoWireLimit,500*1024);
+  const old=Object.getOwnPropertyDescriptor(globalThis,"createImageBitmap");
+  let decodes=0;
+  Object.assign(globalThis,{createImageBitmap:async()=>{decodes++;return {width:6000,height:4000,close(){}};}});
+  try {
+    for (const format of ["png","jpeg","webp"] as const) {
+      const file=Buffer.from((await photo(format,512,512)).split(",")[1],"base64");
+      const source=await openPhoto(new File([new Uint8Array(file)],"test",{type:"image/"+format}));
+      assert.equal(source.image.width,6000);
+      assert.equal(source.image.height,4000);
+    }
+    const header=Buffer.from((await photo("png")).split(",")[1],"base64");
+    header.writeUInt32BE(8064,16);
+    header.writeUInt32BE(6048,20);
+    const file=new File([new Uint8Array(header),new Uint8Array(16*1024*1024-header.length)],"camera.png",{type:"image/png"});
+    assert.equal((await openPhoto(file)).file.size,16*1024*1024);
+    header.writeUInt32BE(12000,16);
+    await assert.rejects(openPhoto(new File([new Uint8Array(header)],"large.png",{type:"image/png"})),/dimensions/);
+    assert.equal(decodes,4);
+  } finally {
+    if (old) Object.defineProperty(globalThis,"createImageBitmap",old);
+    else Reflect.deleteProperty(globalThis,"createImageBitmap");
+  }
+});
+
+test("photo framing preserves the full oriented original, never upscales and follows the selected ratio",()=>{
+  const source={width:8064,height:6048};
+  assert.deepEqual(exportSize(source,original),{width:2560,height:1920});
+  assert.deepEqual(exportSize(source,{...original,rotation:90}),{width:1920,height:2560});
+  assert.deepEqual(exportSize(source,{...original,aspect:"wide"}),{width:2560,height:1440});
+  assert.deepEqual(exportSize(source,{...original,aspect:"free",ratio:.5}),{width:1280,height:2560});
+  assert.deepEqual(exportSize({width:640,height:480},original),{width:640,height:480});
+  assert.deepEqual(exportSize({width:640,height:480},{...original,zoom:2}),{width:320,height:240});
+  assert.deepEqual(cropFrame(source,{...original,aspect:"square"}),{width:6048,height:6048});
+});
+
+test("preview and export share the same rotated and panned source rectangle",()=>{
+  const image={width:1200,height:800} as ImageBitmap;
+  const frame={...original,rotation:90,aspect:"square" as const,positionX:1,positionY:-1,zoom:2};
+  for (const edge of [400,1100]) {
+    const trace:number[][]=[];
+    const log=(...args:number[])=>trace.push(args);
+    const context={canvas:{width:edge,height:edge},save(){},restore(){},clearRect(){},
+      rotate:log,translate:log,scale:log,drawImage:(_:unknown,...args:number[])=>log(...args)};
+    drawCrop(context as unknown as CanvasRenderingContext2D,image,frame);
+    assert.deepEqual(trace,[[edge/800,edge/800],[800,-400],[Math.PI/2],[-1200,-800,2400,1600]]);
+  }
 });

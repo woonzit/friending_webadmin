@@ -15241,6 +15241,34 @@ fieldset.dates-external-fields {
 .ed-buttons small { margin-right: auto; }
 .ed-inline-tools button { color: white; background: #27353f; margin-right: 6px; }
 .ed .ed-check { display: flex; align-items: center; gap: 8px; }
+/* Local photo framing. The canvas and overlay share the same visible bounds. */
+.ed .ed-crop { width: min(660px, calc(100vw - 24px)); max-width: none; max-height: 94dvh; margin: auto; padding: 18px 22px; background: #10191f; color: #f5f8fa; font: 400 16px/1.35 "Proxima Nova",sans-serif; border: 1px solid #35454e; border-radius: 20px; box-shadow: var(--shadow); overflow: auto; overscroll-behavior: contain; }
+.ed-crop::backdrop { background: #030609cf; }
+.ed .ed-crop :is(header,footer), .ed .ed-crop-tools, .ed-crop-aspects { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 0; background: transparent; }
+.ed .ed-crop header { justify-content: space-between; margin-bottom: 12px; }
+.ed .ed-crop h2 { margin: 0; font: 700 24px/1.15 "Proxima Nova",sans-serif; letter-spacing: -.025em; }
+.ed .ed-crop header button { font-size: 24px; min-width: 42px; }
+.ed .ed-crop footer { justify-content: flex-end; border-top: 1px solid var(--ed-line); margin-top: 12px; padding-top: 12px; }
+.ed-crop-frame { background: #080e12; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 12px; margin-bottom: 8px; }
+.ed-crop-grid { position: relative; max-width: 100%; }
+.ed-crop-grid::after { content: ""; pointer-events: none; position: absolute; inset: 0; border: 1px solid #ffffff99; background: linear-gradient(90deg, transparent calc(100% - 1px), #ffffff60 0) 0 0/33.333% 100%,linear-gradient(transparent calc(100% - 1px), #ffffff60 0) 0 0/100% 33.333%; }
+.ed-crop canvas { display: block; max-width: 100%; max-height: min(40dvh,390px); width: auto; height: auto; touch-action: none; cursor: grab; background: repeating-conic-gradient(#2c3b44 0% 25%,#223039 25% 50%) 0 0/18px 18px; }
+.ed-crop canvas:focus-visible { outline: 3px solid var(--ed-accent); outline-offset: -4px; }
+.ed-crop canvas:active { cursor: grabbing; }
+.ed-crop-aspects { margin-block: 12px; }
+.ed .ed-crop-aspects button { flex: 1; background: #1e2b33; padding: 10px 12px; border-radius: 10px; min-height: 40px; }
+.ed .ed-crop-aspects button[aria-pressed=true] { color: #092528; background: var(--ed-accent); }
+.ed .ed-crop label { display: grid; grid-template-columns: minmax(75px, auto) 1fr 54px; align-items: center; gap: 10px; margin: 6px 0; }
+.ed .ed-crop input[type=range] { width: 100%; margin: 0; height: 36px; border: 0; padding: 0; background: transparent; cursor: pointer; accent-color: var(--ed-accent); }
+.ed-crop output { text-align: right; font-variant-numeric: tabular-nums; }
+.ed .ed-crop-tools .ed-sub { font: 22px/1 system-ui,sans-serif; padding: 6px 16px; }
+.ed .ed-crop-tools .ed-quiet { margin-left: auto; }
+@media (max-width: 520px) {
+  .ed .ed-crop { padding: 12px; border-radius: 14px; }
+  .ed .ed-crop-aspects { gap: 4px; }
+  .ed .ed-crop-aspects button { font-size: 14px; padding-inline: 5px; }
+  .ed .ed-crop canvas { max-height: 34dvh; }
+}
 .ed input.ed-photo-file { display: none; }
 .ed-upload { display: grid; gap: 8px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid #35414b; }
 .ed-upload-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }

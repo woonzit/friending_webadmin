@@ -8748,8 +8748,8 @@
       "remove": "Remove upload",
       "preview": "Uploaded photo preview",
       "preparing": "Preparing the photo…",
-      "hint": "Use your own photo or upload a reference. JPEG, PNG or WebP, up to 5 MB. Each side must be 64–4096 pixels.",
-      "optimized": "Optimized for upload",
+      "hint": "JPEG, PNG or WebP, up to 20 MB and 64 megapixels. You can crop and rotate before uploading. Large photos resize automatically.",
+      "optimized": "Optimized for the article",
       "chooseMode": "How should we use this photo?",
       "reference": "Use this photo as the new reference",
       "direct": "Use this exact photo here",
@@ -8757,11 +8757,29 @@
       "required": "Describe what to keep or change in the reference photo.",
       "directHint": "This saves your photo in the draft without generating another image.",
       "usePhoto": "Use this photo",
-      "large": "Choose a photo up to 5 MB.",
+      "large": "Choose a photo up to 20 MB.",
       "invalid": "Choose a valid JPEG, PNG or WebP photo.",
-      "dimensions": "The width and height must each be between 64 and 4096 pixels.",
+      "dimensions": "Choose a photo up to 64 megapixels with each side between 64 and 16,384 pixels.",
       "compress": "Couldn’t prepare this photo for upload. Choose a smaller file.",
-      "failed": "Couldn’t save the photo. The previous image is still in place."
+      "failed": "Couldn’t save the photo. The previous image is still in place.",
+      "adjust": "Adjust crop"
+    },
+    "crop": {
+      "title": "Crop and rotate",
+      "hint": "Drag the photo or use the arrow keys to reposition it. Leave the original settings to keep the full photo.",
+      "shape": "Aspect ratio",
+      "original": "Original",
+      "wide": "16:9",
+      "standard": "4:3",
+      "square": "1:1",
+      "free": "Free",
+      "zoom": "Zoom",
+      "left": "Rotate left 90 degrees",
+      "right": "Rotate right 90 degrees",
+      "reset": "Reset",
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "small": "The crop is too narrow. Zoom out or choose a different aspect ratio."
     },
     "by": "By {name}",
     "bold": "Bold",
@@ -8959,7 +8977,7 @@
         "first": "Select the pencil on the cover, an image in the article, or the LinkedIn image. Choose <b>Upload a photo</b> to see a preview.",
         "second": "Check <b>Use this exact photo here</b>, then select <b>Use this photo</b> to save it directly. For a variation, check <b>Use this photo as the new reference</b>, describe the changes, and select <b>Generate new image</b>.",
         "third": "To modify the current image instead, remove the upload, leave <b>Edit the current image</b> checked and describe your changes. Uncheck it for a fresh image.",
-        "tip": "Large files may be optimized before upload. Check the preview and confirm the draft before publishing."
+        "tip": "Adjust the aspect ratio, zoom, and rotation, then select <b>Apply</b>. The browser resizes large photos for the article. The original file stays unchanged."
       },
       "withdraw": {
         "title": "How do I take an article offline?",

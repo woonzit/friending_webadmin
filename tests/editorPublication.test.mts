@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import sharp from "sharp";
 import * as modules from "node:module";
 import React, {createElement} from "react";
 import {act,create, type ReactTestInstance} from "react-test-renderer";
@@ -113,7 +114,8 @@ test("old media credits retain names and descriptions on either side of an autom
 
 test("every image pencil offers one explicit upload choice, never sends on selection, and keeps direct replacement free of instructions",async()=>{
   const {editor}=JSON.parse(readFileSync(new URL("../messages/hu.json",import.meta.url),"utf8"));
-  const file=new File([new Uint8Array([0xff,0xd8,0xff,...Array(64).fill(0)])],"test.jpg",{type:"image/jpeg"});
+  const bytes=await sharp({create:{width:200,height:100,channels:3,background:"#6633aa"}}).jpeg().toBuffer();
+  const file=new File([new Uint8Array(bytes)],"test.jpg",{type:"image/jpeg"});
   const data="data:image/jpeg;base64,"+Buffer.from(await file.arrayBuffer()).toString("base64");
   const originals=["createImageBitmap","FileReader","window"].map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)] as const);
   Object.assign(globalThis,{
@@ -137,6 +139,12 @@ test("every image pencil offers one explicit upload choice, never sends on selec
         const pick=tree.root.findByProps({type:"file"});
         await act(async()=>{
           pick.props.onChange({target:{files:[file],value:"test.jpg"}});
+          await new Promise(resolve=>setImmediate(resolve));
+        });
+        assert.equal(starts.length,0);
+        const dialog=tree.root.findByType("dialog");
+        await act(async()=>{
+          dialog.findAllByType("button").find(b=>text(b)===editor.crop.apply)!.props.onClick();
           await new Promise(resolve=>setImmediate(resolve));
         });
         assert.ok(tree.root.findByProps({src:data}));

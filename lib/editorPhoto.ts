@@ -1,6 +1,6 @@
 // Keep the existing 900,000-byte editor bridge bound, including the JSON
 // envelope and a full instruction. Larger files are optimized on this device.
-export const photoInputLimit = 5 * 1024 * 1024;
+export const photoInputLimit = 20 * 1024 * 1024;
 export const photoWireLimit = 500 * 1024;
 export const photoTypes = ["image/jpeg","image/png","image/webp"] as const;
 export type PhotoMode = "reference" | "direct";

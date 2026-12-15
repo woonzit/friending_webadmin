@@ -8748,8 +8748,8 @@
       "remove": "Feltöltés törlése",
       "preview": "A feltöltött fotó előnézete",
       "preparing": "A fotó előkészítése…",
-      "hint": "A saját fotódat közvetlenül vagy mintaképként is használhatod. JPEG, PNG vagy WebP, legfeljebb 5 MB. Mindkét oldal 64–4096 képpont lehet.",
-      "optimized": "Feltöltéshez tömörítve",
+      "hint": "JPEG, PNG vagy WebP, legfeljebb 20 MB és 64 megapixel. Feltöltés előtt megvághatod és elforgathatod a fotót. A nagy képeket automatikusan átméretezzük.",
+      "optimized": "Cikkhez optimalizálva",
       "chooseMode": "Hogyan használjuk ezt a fotót?",
       "reference": "Ez legyen az új referenciakép",
       "direct": "Pontosan ezt a képet használd itt",
@@ -8757,11 +8757,29 @@
       "required": "Írd le, mi maradjon meg a referenciaképből, vagy min változtassunk.",
       "directHint": "A feltöltött fotó kerül a piszkozatba. Nem készül új kép.",
       "usePhoto": "Fotó használata",
-      "large": "Legfeljebb 5 MB-os fotót válassz.",
+      "large": "Legfeljebb 20 MB-os fotót válassz.",
       "invalid": "Érvényes JPEG-, PNG- vagy WebP-fotót válassz.",
-      "dimensions": "A fotó szélessége és magassága is 64 és 4096 képpont között legyen.",
+      "dimensions": "Legfeljebb 64 megapixeles fotót válassz. Mindkét oldal 64 és 16 384 képpont közötti legyen.",
       "compress": "Nem sikerült előkészíteni a fotót a feltöltéshez. Válassz kisebb fájlt.",
-      "failed": "Nem sikerült elmenteni a fotót. A korábbi kép megmaradt."
+      "failed": "Nem sikerült elmenteni a fotót. A korábbi kép megmaradt.",
+      "adjust": "Kivágás módosítása"
+    },
+    "crop": {
+      "title": "Kivágás és forgatás",
+      "hint": "A képet húzással vagy a nyílbillentyűkkel mozgathatod. A teljes fotóhoz hagyd az eredeti beállítást.",
+      "shape": "Képarány",
+      "original": "Eredeti",
+      "wide": "16:9",
+      "standard": "4:3",
+      "square": "1:1",
+      "free": "Szabad",
+      "zoom": "Nagyítás",
+      "left": "Forgatás balra 90 fokkal",
+      "right": "Forgatás jobbra 90 fokkal",
+      "reset": "Alaphelyzet",
+      "cancel": "Mégse",
+      "apply": "Alkalmazás",
+      "small": "A kivágás túl keskeny. Csökkentsd a nagyítást, vagy válassz másik képarányt."
     },
     "by": "Szerző · {name}",
     "bold": "Félkövér",
@@ -8959,7 +8977,7 @@
         "first": "Kattints a borítóképen, a cikkben lévő képen vagy a LinkedIn-képen a ceruzára. A <b>Fotó feltöltése</b> gombbal válassz ki egy fotót, és nézd meg az előnézetet.",
         "second": "Közvetlen cseréhez jelöld be a <b>Pontosan ezt a képet használd itt</b> négyzetet, majd válaszd a <b>Fotó használata</b> gombot. Új változathoz jelöld be az <b>Ez legyen az új referenciakép</b> négyzetet, írd le a változtatást, majd válaszd az <b>Új kép készítése</b> gombot.",
         "third": "Ha a jelenlegi képen változtatnál, távolítsd el a feltöltést, hagyd bepipálva <b>A meglévő képet módosítom</b> négyzetet, és írd le a változtatást. Teljesen új képhez vedd ki a pipát.",
-        "tip": "A nagy fájlokat a böngésző feltöltés előtt tömörítheti. Közzététel előtt ellenőrizd az előnézetet."
+        "tip": "A kivágásnál állítsd be a képarányt, a nagyítást és a forgatást, majd válaszd az <b>Alkalmazás</b> gombot. A nagy képeket a böngésző a cikkhez igazítja. Az eredeti fájlod megmarad."
       },
       "withdraw": {
         "title": "Hogyan vehetek le egy cikket az oldalról?",
