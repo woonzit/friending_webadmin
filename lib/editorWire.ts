@@ -26,8 +26,10 @@ export type Article = Pick<StoryRow,"id"|"title"|"status"|"image"|"url"> & {
   version:string; dirty:boolean; stale:boolean; intro:string; byline:string; credit:string; alt:string;
   parts:Part[]; canShare:boolean; social:null|{text:string; tags:string[]; image:string; description:string};
 };
+export type DraftOffer = {kind:"length"|"images"; length:number; min:number; max:number; title:string; token:string};
 export type Job = {id:string; state:"queued"|"working"|"failed"|"ready"|"accepted"; error:string; article:number;
-  count:number; goal:number; written:boolean; resolved:boolean; image:string};
+  count:number; goal:number; written:boolean; resolved:boolean; image:string; offer?:DraftOffer};
+export type OfferedJob = Job & {offer:DraftOffer};
 
 type Fields = Record<string,unknown>;
 export const object = (v:unknown): v is Fields => !!v && typeof v === "object" && !Array.isArray(v);
@@ -78,7 +80,8 @@ export function editorInput(cmd:unknown, value:unknown): value is Fields {
     case "list": case "features": return keys(v,"page search status") && number(v.page,1,100000) && str(v.search,200)
       && (v.status==="" || (cmd==="features" ? v.status==="featured" : v.status==="draft" || v.status==="publish" || v.status==="trash"));
     case "read": return keys(v,"id") && number(v.id,1);
-    case "job": return keys(v,"id") && uuid(v.id);
+    case "job": return ((keys(v,"id") || (keys(v,"id offers") && v.offers===true)) && uuid(v.id))
+      || (keys(v,"offers recover") && v.offers===true && v.recover===true);
   }
   if (!uuid(v.request_id)) return false;
   switch (cmd) {
@@ -89,7 +92,8 @@ export function editorInput(cmd:unknown, value:unknown): value is Fields {
     case "save": return item(v) && partKey(v.key) && ((keys(v,"request_id id version key text") && str(v.text))
       || (keys(v,"request_id id version key job") && uuid(v.job)));
     case "start":
-      if (v.action==="retry") return keys(v,"request_id action job") && uuid(v.job);
+      if (v.action==="accept" || v.action==="retry") return uuid(v.job) &&
+        ((v.action==="retry" && keys(v,"request_id action job")) || (keys(v,"request_id action job token") && hash(v.token)));
       if (v.action==="linkedin") return keys(v,"request_id action id version") && item(v);
       if (!str(v.instruction,2500)) return false;
       if (v.action==="image") return keys(v,"request_id action id version key instruction use_current")
@@ -130,6 +134,20 @@ function social(v:unknown,destination:Destination) {
     && str(v.description,500) && Array.isArray(v.tags) && v.tags.length<=10 && v.tags.every(tag=>str(tag,90)));
 }
 
+function jobResult(v:Fields,destination:Destination) {
+  const hasOffer = Object.hasOwn(v,"offer");
+  if (!keys(v,"id state error article count goal written resolved image"+(hasOffer?" offer":"")) || !uuid(v.id)
+    || !["queued","working","ready","accepted","failed"].some(k=>k===v.state) || !str(v.error,90) || !number(v.article)
+    || !number(v.count,0,4) || !number(v.goal,0,4) || !flag(v.written) || !flag(v.resolved) || !publicUrl(v.image,destination,true)) return false;
+  if (!hasOffer) return true;
+  const o = v.offer;
+  if (v.state!=="failed" || v.article!==0 || !v.resolved || v.image!=="" || !object(o) || !keys(o,"kind length min max title token")
+    || !number(o.min,100,20000) || !number(o.max,o.min,20000) || !number(o.length,1,2_000_198)
+    || !str(o.title,1000) || !o.title.trim() || [...o.title].length>500 || !hash(o.token)) return false;
+  if (o.kind==="length") return v.error==="newsroom-length-missed" && !v.written && v.count===0 && (o.length<o.min || o.length>o.max);
+  return o.kind==="images" && v.error==="newsroom-image-failed" && v.written===true && v.count<v.goal;
+}
+
 /** Only verified, command-specific objects cross the server boundary. */
 export function editorResult(cmd:string, value:unknown, expected:unknown="friending", filter?:unknown): value is Fields {
   if (!object(value)) return false;
@@ -163,9 +181,21 @@ export function editorResult(cmd:string, value:unknown, expected:unknown="friend
     case "trash": return keys(v,"id status linkedin") && number(v.id,1) && v.status==="trash" && removalState(v.linkedin);
     case "restore": case "withdraw": return keys(v,"id status") && number(v.id,1) && v.status==="draft";
     case "start": return keys(v,"id") && uuid(v.id);
-    case "job": return keys(v,"id state error article count goal written resolved image") && uuid(v.id)
-      && ["queued","working","ready","accepted","failed"].some(k=>k===v.state) && str(v.error,90) && number(v.article)
-      && number(v.count,0,4) && number(v.goal,0,4) && flag(v.written) && flag(v.resolved) && publicUrl(v.image,destination,true);
+    case "job": return jobResult(v,destination) || (keys(v,"items") && Array.isArray(v.items) && v.items.length<=5
+      && v.items.every(row=>object(row) && row.offer && jobResult(row,destination))
+      && new Set(v.items.map(row=>row.id)).size===v.items.length);
     default: return false;
   }
+}
+
+// A response must belong to this request, including the original job on a retry
+// or acceptance. A recovery list can never replace an individual poll response.
+export function editorReply(command:string,value:unknown,input:Fields):value is Fields {
+  if (!editorResult(command,value,input.destination,input.status)) return false;
+  if ("id" in input && command!=="start" && value.id!==input.id) return false;
+  if (command==="start" && (input.action==="accept" || input.action==="retry")) return value.id===input.job;
+  if (command==="job") return (input.recover===true)===("items" in value) && (!("offer" in value) || input.offers===true);
+  if (command==="verify") return value.email===input.email;
+  if (command==="publish") return value.queued===input.share;
+  return true;
 }

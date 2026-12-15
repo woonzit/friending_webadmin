@@ -8784,7 +8784,23 @@
     "badVideo": "Enter a link to a YouTube video.",
     "videoIssue": "Could not transcribe the whole video. Use a public video or paste the transcript under Podcast.",
     "badSource": "Use a readable public article or paste a transcript with at least 50 characters.",
-    "rangeError": "Choose a wider range between 100 and 20,000 characters, with the minimum first.",
+    "rangeError": "Use whole numbers between 100 and 20,000. The minimum and maximum can be the same.",
+    "offer": {
+      "exact": "The body is {length} characters long. You requested {min}.",
+      "range": "The body is {length} characters long. You requested {min}–{max}.",
+      "missing": "{count} of {total} images ready. Save the draft now or retry the missing images.",
+      "withImages": "Accept this text to start generating the requested images ({total}). You can also ask for a revision.",
+      "textOnly": "Keep this text as an editable draft or ask for a revision.",
+      "accept": "Accept this length",
+      "keepText": "Save draft without images",
+      "keepSome": "Save draft with available images",
+      "adjust": "Adjust to requested length",
+      "retryImages": "Retry missing images",
+      "later": "Decide later",
+      "recent": "Articles awaiting your decision ({count})",
+      "unavailable": "Couldn’t load articles awaiting your decision.",
+      "refresh": "Check again"
+    },
     "provider": "The selected AI service is unavailable. Ask the administrator to check the model or quota.",
     "generateIssue": "Generation did not finish. You can retry without losing your saved work.",
     "unknown": "A previous request has no confirmed result. Continue to check it without creating a duplicate.",
@@ -8877,7 +8893,7 @@
         "first": "If you’re unsure, keep the suggested range of <b>500</b> to <b>2,000</b> characters.",
         "second": "Try <b>500–900</b> characters for a brief update or <b>1,500–2,500</b> for a more detailed story.",
         "third": "Enter the shortest length on the left and the longest on the right. Use whole numbers between 100 and 20,000.",
-        "tip": "Letters, punctuation, and spaces count. The headline and introduction are separate from this limit."
+        "tip": "If the text falls outside your range, choose <b>Accept this length</b> to continue or request a revision. The count excludes the headline and introduction."
       },
       "instructions": {
         "title": "What should I type or dictate?",
@@ -8896,7 +8912,8 @@
         "title": "What happens when I generate an article?",
         "first": "Select <b>Generate article</b> once. The editor reads the source, writes the story, and then creates the images you requested.",
         "second": "This can take a few minutes. You can reload the same tab to check progress.",
-        "third": "The preview opens when it’s ready. Review the writing and images. The article is still a <b>draft</b>."
+        "third": "The preview opens when it’s ready. Review the writing and images. The article is still a <b>draft</b>.",
+        "tip": "If images fail, save the draft with the available images or retry the missing ones. Look under <b>Articles</b> for recent drafts awaiting your decision."
       },
       "article": {
         "title": "How do I make changes to an article?",

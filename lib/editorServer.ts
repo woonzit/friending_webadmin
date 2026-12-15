@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { coreCall } from "@/lib/core";
-import { editorResult } from "@/lib/editorWire";
+import { editorReply } from "@/lib/editorWire";
 import { webadminDataSuccessEnvelope, webadminErrorEnvelope } from "@/lib/webadminEnvelope";
 
 type Fields = Record<string,unknown>;
@@ -18,13 +18,8 @@ export async function editorCall(command:string, input:Fields, identity:{admin_e
   const {status,data} = await coreCall("newsroom_command", {command:"editor-"+command, input:fields, ...identity},
     25000, {signal,strictResponse:true,uniqueJson:true});
   const parsed=webadminDataSuccessEnvelope(data);
-  if (status===200 && parsed && editorResult(command,parsed.data,input.destination,input.status)) {
-    const body = parsed.data;
-    if (("id" in input && command!=="start" && body.id!==input.id)
-      || (command==="verify" && body.email!==input.email) || (command==="publish" && body.queued!==input.share)) {
-      return {ok:false as const,error:"newsroom-unavailable",status:503};
-    }
-    return {ok:true as const,body};
+  if (status===200 && parsed && editorReply(command,parsed.data,input)) {
+    return {ok:true as const,body:parsed.data};
   }
   const refusal=webadminErrorEnvelope(data);
   if (refusal && /^newsroom-[a-z-]{1,60}$/.test(refusal.error)

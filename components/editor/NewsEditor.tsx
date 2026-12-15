@@ -2,11 +2,12 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLocale,useTranslations} from "next-intl";
-import {destinationDomains,destinationFields,type Destination,type LinkedInRemoval,type Article,type Job,type Selection} from "@/lib/editorWire";
+import {destinationDomains,destinationFields,type Destination,type LinkedInRemoval,type Article,type Job,type OfferedJob,type Selection} from "@/lib/editorWire";
 import {DeskError,post,recall,recallDestination,recallSource,remember,rememberDestination,rememberSource,taskDestination,type SourceDraft,type Input,type Task} from "./client";
 import {DestinationPicker} from "./Destination";
 import {EditorHelp, Help} from "./Help";
 import {Icon} from "./Controls";
+import {DraftChoice,DraftOffers} from "./DraftOffers";
 import Library from "./Library";
 import SourceForm from "./SourceForm";
 import Preview from "./Preview";
@@ -79,12 +80,13 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   const [error,setError]=useState(""),[notice,setNotice]=useState("");
   const [pending,setPending]=useState<Task|null>(null);
   const [failed,setFailed]=useState<Task|null>(null);
+  const [offer,setOffer]=useState<OfferedJob>();
   const [job,setJob]=useState<Job>();
   const [result,setResult]=useState<{article:Article;shared:boolean}>();
   const active=useRef(false);
   const recovery=useRef(false);
   const mounted=useRef(true);
-  const blocked=busy||!!pending||!!editing;
+  const blocked=busy||!!pending||!!editing||!!offer;
   function changeDestination(site:Destination) {
     if (blocked || active.current || site===destination) return;
     try {rememberDestination(email,site);}
@@ -101,7 +103,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       case "newsroom-tags-invalid":return t("tagHint");
       case "newsroom-share-unavailable":return t("shareLocked");
       case "newsroom-provider-quota":case "newsroom-provider-unavailable":return t("provider");
-      case "newsroom-provider-failed":case "newsroom-copy-format":case "newsroom-image-invalid":return t("generateIssue");
+      case "newsroom-image-failed":case "newsroom-provider-failed":case "newsroom-copy-format":case "newsroom-image-invalid":return t("generateIssue");
       case "newsroom-feature-limit":return destination==="attendeematch"?t("attendeeSlotsHint"):t("slotsHint");
       case "newsroom-invalid":return t("invalid");
       case "newsroom-storage":return t("storage");
@@ -124,7 +126,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   }
   async function run<T>(work:()=>Promise<T>):Promise<T|null> {
     if (active.current) return null;
-    active.current=true;setBusy(true);setError("");setNotice("");setFailed(null);
+    active.current=true;setBusy(true);setError("");setNotice("");setFailed(null);setOffer(undefined);
     try {return await work();}
     catch (e) {
       if (!mounted.current) return null;
@@ -152,10 +154,18 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     }
     if (command==="job") {
       while (mounted.current) {
-        const progress=await post<Job>("job",input);
+        const progress=await post<Job>("job",{...input,offers:true});
         setJob(progress);
         if (progress.state==="failed") {
-          remember(email,null);setFailed(task);setError(describe(progress.error));return null;
+          top();
+          if (progress.offer && !task.article) {
+            // Keep the read-only poll in tab storage so a reload can restore this
+            // decision. Only an explicit button starts or accepts another step.
+            setOffer({...progress,offer:progress.offer});
+          } else {
+            remember(email,null);setFailed(task);setError(describe(progress.error));
+          }
+          return null;
         }
         if (progress.state==="accepted") {
           await read(progress.article,site);
@@ -201,6 +211,14 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     const site=previous?taskDestination(previous):destination;
     return run(()=>execute({command,input:{...input,...destinationFields(site),request_id:crypto.randomUUID()},key:previous?.key??key,
       article:previous?.article??article?.id,version:previous?.version??article?.version}));
+  }
+  function decide(candidate:OfferedJob,action:"accept"|"retry") {
+    void write("start",{action,job:candidate.id,token:candidate.offer.token});
+  }
+  function dismissOffer() {
+    try {remember(email,null);}
+    catch {setError(t("storage"));return;}
+    setOffer(undefined);setError("");
   }
   useEffect(()=>{
     mounted.current=true;
@@ -276,14 +294,18 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
         {failed && <button className="ed-sub" disabled={busy} onClick={()=>void write("start",{action:"retry",job:failed.input.id},failed)}>{t("retry")}</button>}
         {!pending && <button className="ed-quiet" onClick={()=>{setError("");setFailed(null);}} aria-label={t("close")}>×</button>}
       </div>}
+      {offer && <DraftChoice job={offer} disabled={busy} decide={decide} dismiss={dismissOffer}/>}
+      {library && !features && !offer && !busy && !pending &&
+        <DraftOffers key={destination} destination={destination} disabled={blocked} decide={decide}/>}
       {job && <div className="ed-cover"><div role="status"><span className="ed-spinner"/><strong>{progress}</strong>
         <small>{t("background")}</small><Help topic="generate"/></div></div>}
-      <fieldset className="ed-workspace" disabled={!!pending||busy}>
+      <fieldset className="ed-workspace" disabled={!!pending||busy||!!offer}>
         {library && <Library key={destination+screen+draftsOpened} drafts={draftsOpened>0} destination={destination} features={features} busy={busy}
           revision={listRevision} move={(action,input)=>void write(action,input)} open={id=>void run(async()=>{
           await read(id,destination);choose(null);navigate("article");
         })} select={input=>write("feature",input)}/>}
-        {source && <SourceForm email={email} initial={sourceDraft} destination={destination} change={changeDestination} busy={busy} create={input=>void write("start",input)}/>}
+        {source && <SourceForm email={email} initial={sourceDraft} destination={destination} change={changeDestination} busy={busy}
+          modified={()=>{if (failed) {setFailed(null);setError("");}}} create={input=>void write("start",input)}/>}
         {article && (screen==="article"||screen==="social") && <Preview destination={destination} doc={article} busy={busy} step={screen} choice={choice} editing={editing} edit={edit}
           save={input=>void write("save",{...identity,...input})} start={input=>void write("start",{...identity,...input})}
           next={()=>navigate("social")} choose={yes=>{

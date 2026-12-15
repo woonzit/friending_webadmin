@@ -15255,6 +15255,18 @@ fieldset.dates-external-fields {
 .ed-social .ed-tags { color: #86c3ff; font-weight: 600; }
 .ed-social footer { padding: 14px 18px; background: #283644; overflow-wrap: anywhere; }
 .ed-review { display: flex; gap: 18px; align-items: center; margin: 24px 0; overflow-wrap: anywhere; }
+.ed-offer { margin-bottom: 20px; padding: 18px 20px; border-radius: 14px; border: 1px solid #33585a; background: #102629; overflow-wrap: anywhere; }
+.ed-offer strong { display: block; margin-bottom: 6px; font-size: 19px; }
+.ed-offer p+p { color: #c3d6e0; font-size: 15px; margin-top: 4px; }
+.ed-offer-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.ed-offers { margin-bottom: 18px; font-size: 16px; }
+.ed-offers summary { color: var(--ed-accent); font-weight: 600; cursor: pointer; padding: 8px 0; }
+.ed-offers summary:focus-visible { outline: 2px solid var(--ed-accent); }
+.ed-offers .ed-offer { margin: 8px 0; }
+@media (max-width: 580px) {
+  .ed-offer { padding: 14px; }
+  .ed-offer-buttons button { flex: 1 1 100%; }
+}
 .ed-alert, .ed-success, .ed-toast { padding: 16px 20px; border-radius: 14px; margin: 0 0 20px; background: var(--ed-soft); color: #ccffef; }
 .ed-alert { background: #4a2829; color: #fff; position: sticky; top: 12px; z-index: 10; }
 .ed-alert .ed-sub, .ed-success a { flex: none; }

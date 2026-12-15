@@ -1,5 +1,5 @@
 import {ADMIN_REQUEST_HEADER,ADMIN_REQUEST_HEADER_VALUE} from "@/lib/requestGuard";
-import {editorInput,editorResult,object,type Destination} from "@/lib/editorWire";
+import {editorInput,editorReply,object,type Destination} from "@/lib/editorWire";
 
 export type Input=Record<string,unknown>;
 export class DeskError extends Error {
@@ -14,7 +14,7 @@ export async function post<T>(command:string,input:Input={},signal?:AbortSignal)
       body:JSON.stringify({command,input}),signal});
     const result=await response.json();
     if (response.ok && result?.success===true &&
-        (command==="verify" ? object(result.data) && result.data.email===input.email : editorResult(command,result.data,input.destination,input.status))) {
+        (command==="verify" ? object(result.data) && result.data.email===input.email : editorReply(command,result.data,input))) {
       return result.data as T;
     }
     const error=typeof result?.error==="string" ? result.error : "newsroom-unavailable";

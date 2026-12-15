@@ -8,8 +8,8 @@ import {DestinationPicker} from "./Destination";
 import {editorInput,type Destination} from "@/lib/editorWire";
 import {rememberSource,type SourceDraft,type Input} from "./client";
 
-type Props={email:string;initial:SourceDraft|null;destination:Destination;change:(site:Destination)=>void;create:(input:Input)=>void;busy:boolean};
-export default function SourceForm({email,initial,destination,change,create,busy}:Props) {
+type Props={email:string;initial:SourceDraft|null;destination:Destination;change:(site:Destination)=>void;create:(input:Input)=>void;modified:()=>void;busy:boolean};
+export default function SourceForm({email,initial,destination,change,create,modified,busy}:Props) {
   const t=useTranslations("editor");
   const [type,setType]=useState<SourceDraft["type"]>(initial?.type??"url");
   const [sources,setSources]=useState(initial?.sources??{url:"",youtube:"",podcast:""});
@@ -24,7 +24,7 @@ export default function SourceForm({email,initial,destination,change,create,busy
   const input={action:"create",type,value:sources[type].trim(),min:Number(min),max:Number(max),photos,instruction};
   const valid=Number(min)>=100 && Number(max)>=Number(min) && Number(max)<=20000;
   const [invalid,setInvalid]=useState(false);
-  return <form className="ed-form" onSubmit={event=>{
+  return <form className="ed-form" onChange={modified} onSubmit={event=>{
     event.preventDefault();
     if (!editorInput("start",{...input,request_id:crypto.randomUUID()})) {setInvalid(true);return;}
     setInvalid(false);create(input);
@@ -33,7 +33,7 @@ export default function SourceForm({email,initial,destination,change,create,busy
     <DestinationPicker value={destination} disabled={busy} change={change} creating/>
     <div className="ed-source-types">
       {(["url","youtube","podcast"] as const).map(key=><button key={key} type="button" aria-pressed={key===type}
-        onClick={()=>{setType(key);setInvalid(false);}}><Icon name={key==="url"?"link":key==="youtube"?"video":"mic"}/>
+        onClick={()=>{if (key!==type) modified();setType(key);setInvalid(false);}}><Icon name={key==="url"?"link":key==="youtube"?"video":"mic"}/>
         {key==="url"?t("web"):key==="youtube"?t("youtube"):t("podcast")}</button>)}
     </div>
     <fieldset disabled={busy}>
@@ -47,10 +47,10 @@ export default function SourceForm({email,initial,destination,change,create,busy
         <label>{t("max")}<input type="number" min={100} max={20000} required value={max} onChange={e=>setMax(e.target.value)}/></label>
       </div>
       <div className="ed-pair"><small className={valid?"":"ed-error"}>{valid?t("bodyHint"):t("rangeError")}</small><Help topic="length"/></div>
-      <Instructions value={instruction} change={setInstruction} label={t("instructions")}/>
+      <Instructions value={instruction} change={value=>{modified();setInstruction(value);}} label={t("instructions")}/>
       <div className="ed-photo-count">
         <span className="ed-pair">{t("images")}<Help topic="count"/></span>
-        <div>{[0,1,2,3,4].map(n=><button type="button" key={n} aria-pressed={n===photos} onClick={()=>setPhotos(n)}>{n}</button>)}</div>
+        <div>{[0,1,2,3,4].map(n=><button type="button" key={n} aria-pressed={n===photos} onClick={()=>{if (n!==photos) modified();setPhotos(n);}}>{n}</button>)}</div>
       </div>
       {storageError && <div role="alert" className="ed-error">{t("storage")}</div>}
       {invalid && <div role="alert" className="ed-error">{type==="youtube"?t("badVideo"):t("badSource")}</div>}

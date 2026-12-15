@@ -8784,7 +8784,23 @@
     "badVideo": "Adj meg egy YouTube-videólinket.",
     "videoIssue": "Nem sikerült átírni a teljes videót. Adj meg nyilvános videót, vagy illeszd be az átiratot a Podcast fülön.",
     "badSource": "Nyilvános, olvasható cikket vagy legalább 50 karakteres átiratot adj meg.",
-    "rangeError": "Adj meg tágabb tartományt 100 és 20 000 karakter között. Az első érték legyen a kisebb.",
+    "rangeError": "100 és 20 000 közötti egész számokat adj meg. A minimum és a maximum megegyezhet.",
+    "offer": {
+      "exact": "A törzsszöveg {length} karakteres lett. A kért hossz {min} karakter.",
+      "range": "A törzsszöveg {length} karakteres lett. A kért tartomány {min}–{max} karakter.",
+      "missing": "A kért {total} képből {count} készült el. Mentheted a piszkozatot így is, vagy újra kérheted a hiányzó képeket.",
+      "withImages": "Ha elfogadod a szöveget, elindul a kért {total} kép készítése. Kérheted a szöveg átdolgozását is.",
+      "textOnly": "Megtarthatod ezt a szöveget szerkeszthető piszkozatként, vagy kérheted az átdolgozását.",
+      "accept": "Elfogadom így",
+      "keepText": "Mentés képek nélkül",
+      "keepSome": "Mentés a kész képekkel",
+      "adjust": "Átdolgozás a kért hosszra",
+      "retryImages": "Újra kérem a hiányzó képeket",
+      "later": "Később döntök",
+      "recent": "Döntésre váró cikkek ({count})",
+      "unavailable": "Nem sikerült betölteni a döntésre váró cikkeket.",
+      "refresh": "Ismételt betöltés"
+    },
     "provider": "A kiválasztott AI-szolgáltatás nem érhető el. Az adminisztrátor ellenőrizheti a modellt és a keretet.",
     "generateIssue": "Nem sikerült befejezni a generálást. Újrapróbálhatod, a mentett munkád megmarad.",
     "unknown": "Az előző kérés eredménye még nem biztos. Folytatáskor ugyanazt a kérést ellenőrizzük, így nem készül másolat.",
@@ -8877,7 +8893,7 @@
         "first": "Ha bizonytalan vagy, hagyd meg az <b>500</b> és <b>2000</b> közötti tartományt.",
         "second": "Rövid hírhez kipróbálhatod az <b>500–900</b>, részletesebb cikkhez az <b>1500–2500</b> karaktert.",
         "third": "A bal oldali mezőbe a legkisebb, a jobb oldaliba a legnagyobb hosszt írd. 100 és 20 000 közötti egész számokat használj.",
-        "tip": "A betűk, az írásjelek és a szóközök is számítanak. A cím és a bevezető külön készül."
+        "tip": "Ha a szöveg rövidebb vagy hosszabb lett, válaszd az <b>Elfogadom így</b> gombot, vagy kérj átdolgozást. A cím és a bevezető nem számít bele a hosszba."
       },
       "instructions": {
         "title": "Mit írjak vagy diktáljak?",
@@ -8896,7 +8912,8 @@
         "title": "Mi történik a cikk készítésekor?",
         "first": "A <b>Cikk készítése</b> gombbal elindítod a munkát. A szerkesztő elolvassa a forrást, megírja a szöveget, majd elkészíti a kért képeket.",
         "second": "Ez néhány percet is igénybe vehet. Elég egyszer kattintani. Ugyanezt a lapot újratöltve is követheted a folyamatot.",
-        "third": "Amint kész, megnyílik az előnézet. Ellenőrizd a szöveget és a képeket. A cikk ekkor még <b>piszkozat</b>."
+        "third": "Amint kész, megnyílik az előnézet. Ellenőrizd a szöveget és a képeket. A cikk ekkor még <b>piszkozat</b>.",
+        "tip": "Ha egy kép nem készül el, elmentheted a piszkozatot a kész képekkel, vagy újra kérheted a hiányzókat. A döntésre váró cikkeket a <b>Cikkek</b> fülön találod."
       },
       "article": {
         "title": "Hogyan javíthatok a cikken?",
