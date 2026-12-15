@@ -6,7 +6,8 @@ import {ArticleDestination} from "./Destination";
 import {publicationText} from "./publicationText";
 import {destinationDomains,type Article,type Part,type Destination} from "@/lib/editorWire";
 import {Help} from "./Help";
-import {Icon,Instructions} from "./Controls";
+import {Icon} from "./Controls";
+import EditImage from "./EditImage";
 import type {Input} from "./client";
 
 function inline(text:string) {
@@ -54,28 +55,13 @@ function EditText({field,initial,save,cancel,busy}:{field:string;initial:string;
   </form>;
 }
 
-function EditImage({image,busy,cancel,generate}:{image:string;busy:boolean;cancel:()=>void;generate:(v:Input)=>void}) {
-  const t=useTranslations("editor");
-  const [instruction,setInstruction]=useState(""),[use,setUse]=useState(!!image);
-  return <form className="ed-inline" onSubmit={event=>{event.preventDefault();generate({use_current:use,instruction});}}>
-    <fieldset disabled={busy}>
-      {image && <label className="ed-check"><input type="checkbox" checked={use} onChange={event=>setUse(event.target.checked)}/>{t("keep")}</label>}
-      <Instructions image value={instruction} change={setInstruction} label={use?t("imageChange"):t("imageRequest")}/>
-      <div className="ed-buttons">
-        <button type="button" className="ed-quiet" onClick={cancel}>{t("cancel")}</button>
-        <button className="ed-action" disabled={use && !instruction.trim()}><Icon name="spark"/>{use?t("editImage"):t("newImage")}</button>
-      </div>
-    </fieldset>
-  </form>;
-}
-
 type Props={
   destination:Destination;doc:Article;busy:boolean;step:"article"|"social";choice:boolean|null;
   editing:string;edit:(key:string)=>void;save:(input:Input)=>void;start:(input:Input)=>void;
-  choose:(share:boolean)=>void;publish:()=>void;next:()=>void;withdraw:()=>void;
+  imageModified?:()=>void;choose:(share:boolean)=>void;publish:()=>void;next:()=>void;withdraw:()=>void;
 };
 
-export default function Preview({destination,doc,busy,step,choice,editing,edit,save,start,choose,publish,next,withdraw}:Props) {
+export default function Preview({destination,doc,busy,step,choice,editing,edit,save,start,imageModified,choose,publish,next,withdraw}:Props) {
   const t=useTranslations("editor");
   const domain=destinationDomains[destination];
   const locked=busy||!!editing;
@@ -101,7 +87,7 @@ export default function Preview({destination,doc,busy,step,choice,editing,edit,s
     return <figure key={key} className={"ed-figure ed-"+layout}>
       {url ? <img src={url} alt={publicationText(alt)}/> : <div className="ed-add-image"><Icon name="picture"/>{t("addCover")}</div>}
       {caption && <figcaption>{caption}</figcaption>}
-      {editing===key?<EditImage image={url} busy={busy} cancel={cancel} generate={input=>start({action:"image",key,...input})}/>
+      {editing===key?<EditImage image={url} busy={busy} modified={imageModified} cancel={()=>{imageModified?.();cancel();}} generate={input=>start({action:"image",key,...input})}/>
         :pencil(key,url?t("editImage"):t("addCover"))}
     </figure>;
   }

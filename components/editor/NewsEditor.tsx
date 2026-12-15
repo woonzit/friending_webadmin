@@ -104,7 +104,10 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       case "newsroom-length-missed":case "newsroom-length-invalid":return t("rangeError");
       case "newsroom-tags-invalid":return t("tagHint");
       case "newsroom-share-unavailable":return t("shareLocked");
-      case "newsroom-image-failed":case "newsroom-provider-failed":case "newsroom-copy-format":case "newsroom-image-invalid":return t("generateIssue");
+      case "newsroom-image-invalid":return t("photoUpload.invalid");
+      case "newsroom-instruction-required":return t("photoUpload.required");
+      case "newsroom-save-failed":return t("photoUpload.failed");
+      case "newsroom-image-failed":case "newsroom-provider-failed":case "newsroom-copy-format":return t("generateIssue");
       case "newsroom-feature-limit":return destination==="attendeematch"?t("attendeeSlotsHint"):t("slotsHint");
       case "newsroom-invalid":return t("invalid");
       case "newsroom-storage":return t("storage");
@@ -213,6 +216,9 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     return run(()=>execute({command,input:{...input,...destinationFields(site),request_id:crypto.randomUUID()},key:previous?.key??key,
       article:previous?.article??article?.id,version:previous?.version??article?.version}));
   }
+  function changedInput() {
+    if (failed) {setFailed(null);setError("");}
+  }
   function decide(candidate:OfferedJob,action:"accept"|"retry") {
     void write("start",{action,job:candidate.id,token:candidate.offer.token});
   }
@@ -306,9 +312,9 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
           await read(id,destination);choose(null);navigate("article");
         })} select={input=>write("feature",input)}/>}
         {source && <SourceForm email={email} initial={sourceDraft} destination={destination} change={changeDestination} busy={busy}
-          modified={()=>{if (failed) {setFailed(null);setError("");}}} create={input=>void write("start",input)}/>}
+          modified={changedInput} create={input=>void write("start",input)}/>}
         {article && (screen==="article"||screen==="social") && <Preview destination={destination} doc={article} busy={busy} step={screen} choice={choice} editing={editing} edit={edit}
-          save={input=>void write("save",{...identity,...input})} start={input=>void write("start",{...identity,...input})}
+          imageModified={changedInput} save={input=>void write("save",{...identity,...input})} start={input=>void write("start",{...identity,...input})}
           next={()=>navigate("social")} choose={yes=>{
             if (yes && !article.social) void write("start",{action:"linkedin",...identity});
             else choose(yes);

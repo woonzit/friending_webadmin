@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as modules from "node:module";
 import React, {createElement} from "react";
-import {create, type ReactTestInstance} from "react-test-renderer";
+import {act,create, type ReactTestInstance} from "react-test-renderer";
 import {NextIntlClientProvider} from "next-intl";
 import {clientMessagePaths,pickClientMessages} from "../lib/clientMessageScopes.ts";
 import {destinations, type Article} from "../lib/editorWire.ts";
@@ -109,4 +109,62 @@ test("old media credits retain names and descriptions on either side of an autom
   assert.equal(publicationText("Két barát — Mesterséges intelligencia által készített kép"),"Két barát");
   assert.equal(publicationText("A kép mesterséges intelligencia segítségével készült."),"");
   assert.equal(publicationText("Why AI-generated artwork divides artists"),"Why AI-generated artwork divides artists");
+});
+
+test("every image pencil offers one explicit upload choice, never sends on selection, and keeps direct replacement free of instructions",async()=>{
+  const {editor}=JSON.parse(readFileSync(new URL("../messages/hu.json",import.meta.url),"utf8"));
+  const file=new File([new Uint8Array([0xff,0xd8,0xff,...Array(64).fill(0)])],"test.jpg",{type:"image/jpeg"});
+  const data="data:image/jpeg;base64,"+Buffer.from(await file.arrayBuffer()).toString("base64");
+  const originals=["createImageBitmap","FileReader","window"].map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)] as const);
+  Object.assign(globalThis,{
+    window:new EventTarget(),
+    createImageBitmap:async()=>({width:200,height:100,close:noop}),
+    FileReader:class {result=data;onload=noop;readAsDataURL(blob:Blob){assert.equal(blob,file);this.onload();}},
+  });
+  const doc:Article={...article,image:"https://friending.com/wp-content/uploads/cover.jpg",
+    parts:[{key:"block:1",kind:"image",text:"",url:"https://friending.com/wp-content/uploads/inline.jpg"}],
+    social:{image:"https://friending.com/wp-content/uploads/social.jpg",text:"Post",tags:[],description:""}};
+  try {
+    for (const destination of destinations) for (const editing of ["cover","block:1","social.image"]) {
+      const starts:unknown[]=[];
+      const tree=create(createElement(NextIntlClientProvider,{locale:"hu",messages:{editor},timeZone:"UTC"},
+        createElement(Preview,{destination,doc,busy:false,step:editing==="social.image"?"social":"article",choice:true,editing,
+          edit:noop,save:noop,start:input=>starts.push(input),choose:noop,withdraw:noop,next:noop,publish:noop})));
+      try {
+        const checkboxes=()=>tree.root.findAllByProps({type:"checkbox"});
+        const submit=()=>tree.root.findByProps({type:"submit"});
+        const form=()=>tree.root.findByType("form");
+        const pick=tree.root.findByProps({type:"file"});
+        await act(async()=>{
+          pick.props.onChange({target:{files:[file],value:"test.jpg"}});
+          await new Promise(resolve=>setImmediate(resolve));
+        });
+        assert.ok(tree.root.findByProps({src:data}));
+        assert.deepEqual(checkboxes().map(n=>n.props.checked),[false,false]);
+        assert.equal(submit().props.disabled,true);
+        assert.equal(starts.length,0);
+        act(()=>checkboxes()[0].props.onChange({target:{checked:true}}));
+        assert.deepEqual(checkboxes().map(n=>n.props.checked),[true,false]);
+        assert.equal(submit().props.disabled,true);
+        act(()=>tree.root.findByType("textarea").props.onChange({target:{value:"A greener park"}}));
+        assert.equal(submit().props.disabled,false);
+        form().props.onSubmit({preventDefault:noop});
+        assert.deepEqual(starts,[{action:"image",key:editing,use_current:false,instruction:"A greener park",upload:{mode:"reference",data}}]);
+        act(()=>checkboxes()[1].props.onChange({target:{checked:true}}));
+        assert.deepEqual(checkboxes().map(n=>n.props.checked),[false,true]);
+        assert.equal(tree.root.findAllByType("textarea").length,0);
+        assert.equal(submit().props.disabled,false);
+        form().props.onSubmit({preventDefault:noop});
+        assert.deepEqual(starts[1],{action:"image",key:editing,use_current:false,instruction:"",upload:{mode:"direct",data}});
+        act(()=>tree.root.findAllByType("button").find(n=>text(n)===editor.photoUpload.remove)!.props.onClick());
+        assert.equal(tree.root.findAllByProps({src:data}).length,0);
+        assert.deepEqual(checkboxes().map(n=>n.props.checked),[true]);
+      } finally {act(()=>tree.unmount());}
+    }
+  } finally {
+    for (const [name,descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis,name,descriptor);
+      else Reflect.deleteProperty(globalThis,name);
+    }
+  }
 });

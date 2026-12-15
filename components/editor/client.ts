@@ -1,5 +1,5 @@
 import {ADMIN_REQUEST_HEADER,ADMIN_REQUEST_HEADER_VALUE} from "@/lib/requestGuard";
-import {editorInput,editorReply,generationIssue,object,type Destination} from "@/lib/editorWire";
+import {destinationFields,editorInput,editorReply,generationIssue,object,type Destination} from "@/lib/editorWire";
 
 export type Input=Record<string,unknown>;
 export class DeskError extends Error {
@@ -43,6 +43,14 @@ export function recallDestination(email:string,pending:Task|null):Destination {
 export function pendingName(email:string) { return "news-editor-pending-"+email; }
 export function remember(email:string,task:Task|null) {
   try {
+    if (task && Object.hasOwn(task.input,"upload")) {
+      // The upload job uses the original request UUID. If the response is lost,
+      // only poll that job. Never persist or replay the photo or its instructions.
+      const {input}=task;
+      if (task.command!=="start" || input.action!=="image" || !editorInput("start",input)) throw new DeskError("newsroom-invalid");
+      task={command:"job",input:{...destinationFields(taskDestination(task)),id:input.request_id},
+        article:input.id as number,version:input.version as string,key:input.key as string};
+    }
     if (task) sessionStorage.setItem(pendingName(email),JSON.stringify(task));
     else sessionStorage.removeItem(pendingName(email));
   } catch { throw new DeskError("newsroom-storage"); }
@@ -51,7 +59,7 @@ export function recall(email:string):Task|null {
   const item=sessionStorage.getItem(pendingName(email));
   if (!item) return null;
   const task=JSON.parse(item);
-  if (!["save","publish","withdraw","trash","restore","start","feature","job"].includes(task?.command) || !editorInput(task.command,task.input)) {
+  if (!["save","publish","withdraw","trash","restore","start","feature","job"].includes(task?.command) || !editorInput(task.command,task.input) || Object.hasOwn(task.input,"upload")) {
     throw new DeskError("newsroom-storage");
   }
   return task as Task;

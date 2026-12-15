@@ -8742,6 +8742,27 @@
     "keep": "Edit the current image",
     "imageChange": "What would you like to change?",
     "imageRequest": "What should the new image show?",
+    "photoUpload": {
+      "choose": "Upload a photo",
+      "replace": "Choose a different photo",
+      "remove": "Remove upload",
+      "preview": "Uploaded photo preview",
+      "preparing": "Preparing the photo…",
+      "hint": "Use your own photo or upload a reference. JPEG, PNG or WebP, up to 5 MB. Each side must be 64–4096 pixels.",
+      "optimized": "Optimized for upload",
+      "chooseMode": "How should we use this photo?",
+      "reference": "Use this photo as the new reference",
+      "direct": "Use this exact photo here",
+      "instruction": "What should we keep or change?",
+      "required": "Describe what to keep or change in the reference photo.",
+      "directHint": "This saves your photo in the draft without generating another image.",
+      "usePhoto": "Use this photo",
+      "large": "Choose a photo up to 5 MB.",
+      "invalid": "Choose a valid JPEG, PNG or WebP photo.",
+      "dimensions": "The width and height must each be between 64 and 4096 pixels.",
+      "compress": "Couldn’t prepare this photo for upload. Choose a smaller file.",
+      "failed": "Couldn’t save the photo. The previous image is still in place."
+    },
     "by": "By {name}",
     "bold": "Bold",
     "italic": "Italic",
@@ -8935,10 +8956,10 @@
       },
       "photo": {
         "title": "How do I edit or replace an image?",
-        "first": "Choose the pencil on the image. If you like the basic scene, leave <b>Edit the current image</b> checked.",
-        "second": "Type or dictate what to keep and what to change. Try “Keep the two friends and make the light warmer.” Select <b>Edit image</b>.",
-        "third": "For a fresh image, uncheck the box. Describe the new scene and select <b>Generate new image</b>. If there’s no cover yet, go straight to describing it.",
-        "tip": "The new image is saved in your preview automatically. Check the details before publishing."
+        "first": "Select the pencil on the cover, an image in the article, or the LinkedIn image. Choose <b>Upload a photo</b> to see a preview.",
+        "second": "Check <b>Use this exact photo here</b>, then select <b>Use this photo</b> to save it directly. For a variation, check <b>Use this photo as the new reference</b>, describe the changes, and select <b>Generate new image</b>.",
+        "third": "To modify the current image instead, remove the upload, leave <b>Edit the current image</b> checked and describe your changes. Uncheck it for a fresh image.",
+        "tip": "Large files may be optimized before upload. Check the preview and confirm the draft before publishing."
       },
       "withdraw": {
         "title": "How do I take an article offline?",

@@ -15241,6 +15241,15 @@ fieldset.dates-external-fields {
 .ed-buttons small { margin-right: auto; }
 .ed-inline-tools button { color: white; background: #27353f; margin-right: 6px; }
 .ed .ed-check { display: flex; align-items: center; gap: 8px; }
+.ed input.ed-photo-file { display: none; }
+.ed-upload { display: grid; gap: 8px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid #35414b; }
+.ed-upload-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ed-upload-preview { display: grid; gap: 6px; }
+.ed .ed-figure .ed-upload-preview img { width: 100%; max-height: 235px; aspect-ratio: auto; object-fit: contain; background: #0a1015; border-radius: 8px; }
+.ed-upload-modes { display: grid; gap: 4px; }
+.ed-upload-modes .ed-check { min-height: 42px; cursor: pointer; }
+.ed-upload-modes input { flex: none; }
+.ed-direct-hint { margin-top: 6px; }
 .ed-bottom { clear: both; display: flex; justify-content: flex-end; margin-top: 24px; border-top: 1px solid var(--ed-line); padding-top: 22px; }
 .ed-social-step { max-width: 710px; }
 .ed-options { flex-wrap: wrap; }

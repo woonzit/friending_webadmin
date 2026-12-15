@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readBoundedText } from "@/lib/boundedStream";
 import { editorCall, privateHeaders, refused } from "@/lib/editorServer";
 import { editorCookie, editorHost, editorInput, object } from "@/lib/editorWire";
+import { checkEditorPhoto } from "@/lib/editorPhotoCheck";
 import { isTrustedAdminRequest } from "@/lib/requestGuard";
 import { parseUniqueJson } from "@/lib/uniqueJson";
 import { authAddressThrottle, clientAddress, requestCodeCallerThrottle, throttleKey, verifyCodeCallerThrottle } from "@/lib/authPolicy";
@@ -30,6 +31,9 @@ export async function POST(request:NextRequest) {
       return refused("newsroom-throttled",429);
     }
   } else if (!session) return refused("newsroom-signed-out",401);
+  if (command==="start" && object(input.upload) && !await checkEditorPhoto(input.upload.data)) {
+    return refused("newsroom-image-invalid",422);
+  }
   const reply=await editorCall(command,input,{editor_session:session},request.signal);
   if (!reply.ok) {
     const response=refused(reply.error,reply.status);

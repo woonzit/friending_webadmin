@@ -34,7 +34,7 @@ type Recognition = {
 };
 type SpeechWindow = Window & {SpeechRecognition?:new()=>Recognition;webkitSpeechRecognition?:new()=>Recognition};
 
-export function Instructions({value,change,label,image=false}:{value:string;change:(v:string)=>void;label:string;image?:boolean}) {
+export function Instructions({value,change,label,image=false,required=false}:{value:string;change:(v:string)=>void;label:string;image?:boolean;required?:boolean}) {
   const t=useTranslations("editor");
   const locale=useLocale();
   const speech=useRef<Recognition|null>(null);
@@ -70,7 +70,7 @@ export function Instructions({value,change,label,image=false}:{value:string;chan
     <div><div className="ed-pair"><label htmlFor="editor-note">{label}</label><Help topic={image?"photo":"instructions"}/></div>
       <button type="button" className="ed-quiet" aria-pressed={listening} onClick={dictate}><Icon name="mic"/>{listening?t("stop"):t("dictate")}</button>
     </div>
-    <textarea id="editor-note" rows={3} value={value} maxLength={2500} onChange={event=>change(event.target.value)} placeholder={t("optional")}/>
+    <textarea id="editor-note" rows={3} value={value} maxLength={2500} onChange={event=>change(event.target.value)} required={required} placeholder={required?t("photoUpload.required"):t("optional")}/>
     {warning && <small role="status">{t("speechIssue")}</small>}
   </div>;
 }

@@ -1,3 +1,5 @@
+import {photoPayload} from "@/lib/editorPhoto";
+
 export const editorHost = "editor.friending.com";
 export const editorCookie = "__Host-friending-news";
 export const destinations = ["friending", "attendeematch"] as const;
@@ -96,8 +98,17 @@ export function editorInput(cmd:unknown, value:unknown): value is Fields {
         ((v.action==="retry" && keys(v,"request_id action job")) || (keys(v,"request_id action job token") && hash(v.token)));
       if (v.action==="linkedin") return keys(v,"request_id action id version") && item(v);
       if (!str(v.instruction,2500)) return false;
-      if (v.action==="image") return keys(v,"request_id action id version key instruction use_current")
-        && item(v) && partKey(v.key) && flag(v.use_current);
+      if (v.action==="image") {
+        if (!item(v) || !partKey(v.key) || !flag(v.use_current)) return false;
+        const fields="request_id action id version key instruction use_current";
+        if (!Object.hasOwn(v,"upload")) return keys(v,fields);
+        const upload=v.upload;
+        return keys(v,fields+" upload") && v.use_current===false && typeof v.key==="string"
+          && /^(?:cover$|block:|legacy:|social\.image$)/.test(v.key)
+          && object(upload) && keys(upload,"mode data")
+          && ((upload.mode==="direct" && v.instruction==="") || (upload.mode==="reference" && !!v.instruction.trim()))
+          && !!photoPayload(upload.data);
+      }
       return v.action==="create" && keys(v,"request_id action type value min max photos instruction") && source(v)
         && number(v.min,100,20000) && number(v.max,v.min,20000) && number(v.photos,0,4);
     default: return false;
@@ -205,6 +216,7 @@ export function editorResult(cmd:string, value:unknown, expected:unknown="friend
 export function editorReply(command:string,value:unknown,input:Fields):value is Fields {
   if (!editorResult(command,value,input.destination,input.status)) return false;
   if ("id" in input && command!=="start" && value.id!==input.id) return false;
+  if (command==="start" && input.upload) return value.id===input.request_id;
   if (command==="start" && (input.action==="accept" || input.action==="retry")) return value.id===input.job;
   if (command==="job") return (input.recover===true)===("items" in value) && (!("offer" in value) || input.offers===true);
   if (command==="verify") return value.email===input.email;
