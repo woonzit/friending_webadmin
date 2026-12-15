@@ -29,8 +29,9 @@ export type Article = Pick<StoryRow,"id"|"title"|"status"|"image"|"url"> & {
   parts:Part[]; canShare:boolean; social:null|{text:string; tags:string[]; image:string; description:string};
 };
 export type DraftOffer = {kind:"length"|"images"; length:number; min:number; max:number; title:string; token:string};
+export type VideoStep = {mode:"checking"|"transcript"|"audio"|"video";part:number;total:number};
 export type Job = {id:string; state:"queued"|"working"|"failed"|"ready"|"accepted"; error:string; article:number;
-  count:number; goal:number; written:boolean; resolved:boolean; image:string; offer?:DraftOffer};
+  count:number; goal:number; written:boolean; resolved:boolean; image:string; offer?:DraftOffer; video?:VideoStep};
 export type OfferedJob = Job & {offer:DraftOffer};
 
 type Fields = Record<string,unknown>;
@@ -59,15 +60,30 @@ export function validSettings(v:unknown) {
   return (v.action==="grant" || v.action==="revoke") && keys(v,"action revision email") && email(v.email);
 }
 
+const youtubeHost = /^(?:(?:www\.|m\.|music\.)?youtube\.com|youtu\.be)$/;
+function videoPath(url:URL) {
+  if (url.hostname==="youtu.be") return /^\/[a-zA-Z0-9_-]{11}\/?$/.test(url.pathname);
+  if (url.pathname==="/watch") {
+    const ids=url.searchParams.getAll("v");
+    return ids.length===1 && /^[a-zA-Z0-9_-]{11}$/.test(ids[0]);
+  }
+  return /^\/(?:shorts|embed|live)\/[a-zA-Z0-9_-]{11}\/?$/.test(url.pathname);
+}
+
 function source(v:Fields) {
   if (!str(v.value,360000) || v.value.trim()==="") return false;
   if (v.type==="podcast") return [...v.value.trim()].length>=50 && [...v.value].length<=180000;
-  if (!(v.type==="url" || v.type==="youtube") || v.value.length>2048) return false;
+  if (!(v.type==="url" || v.type==="youtube") || v.value.length>2048 || !/^https?:\/\//i.test(v.value)
+      || /[\x00-\x20\x7f\\]/.test(v.value)) return false;
   try {
     const url = new URL(v.value);
-    return ["http:","https:"].includes(url.protocol) && !url.username && !url.password && !url.port &&
-      (v.type!=="youtube" || /^(?:(?:www\.|m\.|music\.)?youtube\.com|youtu\.be)$/.test(url.hostname));
+    if (url.username || url.password || url.port) return false;
+    return youtubeHost.test(url.hostname) ? videoPath(url) : v.type==="url";
   } catch { return false; }
+}
+
+export function youtubeSource(value:string) {
+  return source({type:"youtube",value});
 }
 
 export function editorInput(cmd:unknown, value:unknown): value is Fields {
@@ -82,7 +98,8 @@ export function editorInput(cmd:unknown, value:unknown): value is Fields {
     case "list": case "features": return keys(v,"page search status") && number(v.page,1,100000) && str(v.search,200)
       && (v.status==="" || (cmd==="features" ? v.status==="featured" : v.status==="draft" || v.status==="publish" || v.status==="trash"));
     case "read": return keys(v,"id") && number(v.id,1);
-    case "job": return ((keys(v,"id") || (keys(v,"id offers") && v.offers===true)) && uuid(v.id))
+    case "job": return ((keys(v,"id") || (v.offers===true && (keys(v,"id offers")
+      || (keys(v,"id offers videoProgress") && v.videoProgress===true)))) && uuid(v.id))
       || (keys(v,"offers recover") && v.offers===true && v.recover===true);
   }
   if (!uuid(v.request_id)) return false;
@@ -158,9 +175,19 @@ export function generationIssue(code:string) {
 
 function jobResult(v:Fields,destination:Destination) {
   const hasOffer = Object.hasOwn(v,"offer");
-  if (!keys(v,"id state error article count goal written resolved image"+(hasOffer?" offer":"")) || !uuid(v.id)
+  const hasVideo = Object.hasOwn(v,"video");
+  if (!keys(v,"id state error article count goal written resolved image"+(hasOffer?" offer":hasVideo?" video":"")) || !uuid(v.id)
     || !["queued","working","ready","accepted","failed"].some(k=>k===v.state) || !str(v.error,90) || !number(v.article)
     || !number(v.count,0,4) || !number(v.goal,0,4) || !flag(v.written) || !flag(v.resolved) || !publicUrl(v.image,destination,true)) return false;
+  if (hasVideo) {
+    const step=v.video;
+    return !v.written && !v.resolved && !v.count && !v.article && !v.image
+      && (v.state==="working" || v.state==="queued" || v.state==="failed")
+      && object(step) && keys(step,"mode part total") && (step.mode==="checking"
+        ? step.total===0 && step.part===0
+        : (step.mode==="transcript" || step.mode==="audio" || step.mode==="video")
+          && number(step.total,1,72) && number(step.part,1,step.total));
+  }
   if (!hasOffer) return true;
   const o = v.offer;
   if (v.state!=="failed" || v.article!==0 || !v.resolved || v.image!=="" || !object(o) || !keys(o,"kind length min max title token")
@@ -218,7 +245,8 @@ export function editorReply(command:string,value:unknown,input:Fields):value is 
   if ("id" in input && command!=="start" && value.id!==input.id) return false;
   if (command==="start" && input.upload) return value.id===input.request_id;
   if (command==="start" && (input.action==="accept" || input.action==="retry")) return value.id===input.job;
-  if (command==="job") return (input.recover===true)===("items" in value) && (!("offer" in value) || input.offers===true);
+  if (command==="job") return (input.recover===true)===("items" in value) && (!("offer" in value) || input.offers===true)
+    && (!("video" in value) || input.videoProgress===true);
   if (command==="verify") return value.email===input.email;
   if (command==="publish") return value.queued===input.share;
   return true;

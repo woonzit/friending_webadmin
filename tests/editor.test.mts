@@ -1,7 +1,7 @@
 import {strict as assert} from "node:assert";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
-import {editorInput,editorResult,validSettings,editorHost} from "../lib/editorWire.ts";
+import {editorInput,editorResult,editorReply,youtubeSource,validSettings,editorHost} from "../lib/editorWire.ts";
 import {isTrustedAdminRequest} from "../lib/requestGuard.ts";
 import {newsroomRequest} from "../lib/newsroom.ts";
 import {remember,recall} from "../components/editor/client.ts";
@@ -76,4 +76,41 @@ test("a reload preserves the exact mutation identity until its result is known",
     remember(grant.email,null);
     assert.equal(recall(grant.email),null);
   } finally {Reflect.deleteProperty(globalThis,"sessionStorage");}
+});
+
+test("YouTube links have one video ID and no embedded credentials",()=>{
+  for (const value of ["https://youtu.be/ABC_123-xYz?si=share","https://m.youtube.com/watch?t=3&v=ABC_123-xYz",
+    "https://youtube.com/shorts/ABC_123-xYz","https://youtube.com/embed/ABC_123-xYz","https://youtube.com/live/ABC_123-xYz"]) {
+    assert.ok(youtubeSource(value));
+    assert.ok(editorInput("start",{...create,value}));
+    assert.ok(editorInput("start",{...create,value,type:"url",destination:"attendeematch"}));
+  }
+  for (const value of ["https://youtube.com/watch?v=ABC_123-xYz&v=abcdefghijk", "https://youtu.be/ABC_123-xYz/more",
+    "https://youtube.com/channel/ABC_123-xYz", "https://user@youtu.be/ABC_123-xYz","https://youtu.be/short"]) {
+    assert.equal(youtubeSource(value),false);
+    assert.equal(editorInput("start",{...create,value,type:"url"}),false);
+  }
+  assert.ok(editorInput("start",{...create,type:"url",value:"https://story.example.org/post"}));
+});
+
+test("video progress is optional, destination scoped, and never carries transcript data",()=>{
+  for (const fields of [{},{destination:"attendeematch"}]) {
+    const id=randomUUID();
+    const poll={...fields,id,offers:true,videoProgress:true};
+    const job={...fields,id,article:0,error:"",state:"working",image:"",goal:2,count:0,written:false,resolved:false};
+    const video={mode:"audio",part:2,total:7};
+    assert.ok(editorInput("job",poll));
+    assert.equal(editorInput("job",{...poll,videoProgress:"true"}),false);
+    assert.ok(editorReply("job",job,poll));
+    assert.ok(editorReply("job",{...job,video},poll));
+    assert.ok(editorReply("job",{...job,video:{mode:"checking",part:0,total:0}},poll));
+    assert.equal(editorReply("job",{...job,video},{...fields,id,offers:true}),false);
+    assert.equal(editorReply("job",{...job,video},{...poll,id:randomUUID()}),false);
+    for (const bad of [{mode:"unknown"},{part:8},{part:0},{total:73},{text:"private"},{value:"https://example.org"}]) {
+      assert.equal(editorReply("job",{...job,video:{...video,...bad}},poll),false);
+    }
+    for (const bad of [{state:"accepted"},{article:4},{written:true},{resolved:true},{offer:{}},{count:1}]) {
+      assert.equal(editorReply("job",{...job,video,...bad},poll),false);
+    }
+  }
 });

@@ -8715,6 +8715,16 @@
     "podcast": "Podcast",
     "urlLabel": "Article URL",
     "youtubeLabel": "Public YouTube video URL",
+    "videoHint": "Paste a video or Shorts link. If the captions are incomplete, the editor switches to the audio.",
+    "videoChecking": "Checking the YouTube video…",
+    "videoReading": "Reading the transcript · {part} of {total}",
+    "videoListening": "Transcribing audio · {part} of {total}",
+    "videoIncomplete": "The audio transcript is incomplete. Retry to resume at the missing section.",
+    "videoAccess": "Google couldn't access the video. Check that it is public and plays without signing in.",
+    "videoBlocked": "Google stopped processing this video. The editor did not use the incomplete transcript to write a draft.",
+    "videoLength": "Choose a video up to 6 hours long with a transcript of up to 180,000 characters.",
+    "videoSpeech": "The transcript has fewer than 50 characters of clear speech. Choose a clip with more speech.",
+    "videoInterrupted": "Video processing was interrupted. Finished sections are saved. Retry to resume.",
     "transcript": "Full podcast transcript",
     "paste": "Paste the transcript here",
     "min": "Minimum characters",
@@ -8922,8 +8932,8 @@
       "youtube": {
         "title": "How do I use a YouTube video?",
         "first": "Open the public video on YouTube. Under the video, choose <b>Share</b>, then <b>Copy</b>.",
-        "second": "Paste the link on the <b>YouTube</b> tab. The editor looks for captions first and writes an article from what was said.",
-        "third": "If the video can’t be processed, open its transcript if one is available. Copy the full text and paste it under <b>Podcast</b>."
+        "second": "Paste the video or Shorts link into <b>YouTube</b> or <b>Web article</b> and start the article.",
+        "third": "The editor checks for captions first and transcribes the audio in sections when needed. After an interruption, choose <b>Retry</b> to resume at the first missing section."
       },
       "podcast": {
         "title": "Where do I paste a transcript?",

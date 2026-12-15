@@ -89,7 +89,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   const blocked=busy||!!pending||!!editing||!!offer;
   function changeDestination(site:Destination) {
     if (blocked || active.current || site===destination) return;
-    try {rememberDestination(email,site);}
+    try {if (failed) remember(email,null);rememberDestination(email,site);}
     catch {setError(t("storage"));return;}
     setDestination(site);setRemoved(undefined);showDrafts(0);setResult(undefined);setError("");setNotice("");setFailed(null);
   }
@@ -99,6 +99,11 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     switch (code) {
       case "newsroom-changed":case "newsroom-not-found":case "newsroom-published-required":return t("conflict");
       case "newsroom-youtube-invalid":return t("badVideo");
+      case "newsroom-youtube-incomplete":return t("videoIncomplete");
+      case "newsroom-youtube-access":return t("videoAccess");
+      case "newsroom-youtube-blocked":return t("videoBlocked");
+      case "newsroom-youtube-length":return t("videoLength");
+      case "newsroom-youtube-speech":return t("videoSpeech");
       case "newsroom-transcript-unavailable":return t("videoIssue");
       case "newsroom-source-unreadable":case "newsroom-transcript-required":return t("badSource");
       case "newsroom-length-missed":case "newsroom-length-invalid":return t("rangeError");
@@ -116,7 +121,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   }
   function navigate(next:Screen) {
     if (screen==="source" && next==="list") {
-      try {rememberSource(email,null);} catch {setError(t("storage"));return;}
+      try {if (failed) remember(email,null);rememberSource(email,null);} catch {setError(t("storage"));return;}
       setSourceDraft(null);
     }
     setScreen(next);edit("");setRemoved(undefined);showDrafts(0);setError("");setNotice("");setFailed(null);setResult(undefined);
@@ -158,7 +163,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
     }
     if (command==="job") {
       while (mounted.current) {
-        const progress=await post<Job>("job",{...input,offers:true});
+        const progress=await post<Job>("job",{...input,offers:true,videoProgress:true});
         setJob(progress);
         if (progress.state==="failed") {
           top();
@@ -167,7 +172,11 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
             // decision. Only an explicit button starts or accepts another step.
             setOffer({...progress,offer:progress.offer});
           } else {
-            remember(email,null);setFailed(task);setError(describe(progress.error));
+            // A reload can poll the same unfinished video without resubmitting it.
+            if (!progress.video) remember(email,null);
+            setFailed(task);
+            setError(progress.video && progress.error==="newsroom-provider-failed"
+              ?t("videoInterrupted"):describe(progress.error));
           }
           return null;
         }
@@ -217,7 +226,10 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
       article:previous?.article??article?.id,version:previous?.version??article?.version}));
   }
   function changedInput() {
-    if (failed) {setFailed(null);setError("");}
+    if (failed) {
+      try {remember(email,null);} catch {setError(t("storage"));return;}
+      setFailed(null);setError("");
+    }
   }
   function decide(candidate:OfferedJob,action:"accept"|"retry") {
     void write("start",{action,job:candidate.id,token:candidate.offer.token});
@@ -257,7 +269,9 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
   async function logout() {
     await run(async()=>{await post("logout");remember(email,null);rememberDestination(email,null);rememberSource(email,null);window.location.reload();});
   }
-  const progress=job?.goal && job.written?t("illustrating",{done:job.count,total:job.goal}):
+  const progress=job?.video ? job.video.mode==="checking"?t("videoChecking"):
+    t(job.video.mode==="transcript"?"videoReading":"videoListening",{part:job.video.part,total:job.video.total}):
+    job?.goal && job.written?t("illustrating",{done:job.count,total:job.goal}):
     job?.resolved?t("writing"):job?.goal?t("reading"):t("working");
   return <div className="ed"><EditorHelp destination={destination}>
     <header className="ed-top"><div>
@@ -299,7 +313,7 @@ export default function NewsEditor({email,unavailable}:{email:string;unavailable
           if (pending.command==="feature") window.location.reload();
         })}>{t("resume")}</button>}
         {failed && <button className="ed-sub" disabled={busy} onClick={()=>void write("start",{action:"retry",job:failed.input.id},failed)}>{t("retry")}</button>}
-        {!pending && <button className="ed-quiet" onClick={()=>{setError("");setFailed(null);}} aria-label={t("close")}>×</button>}
+        {!pending && <button className="ed-quiet" onClick={()=>failed?changedInput():setError("")} aria-label={t("close")}>×</button>}
       </div>}
       {offer && <DraftChoice job={offer} disabled={busy} decide={decide} dismiss={dismissOffer}/>}
       {library && !features && !offer && !busy && !pending &&

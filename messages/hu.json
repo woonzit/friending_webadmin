@@ -8715,6 +8715,16 @@
     "podcast": "Podcast",
     "urlLabel": "A cikk linkje",
     "youtubeLabel": "Nyilvános YouTube-videó linkje",
+    "videoHint": "Illeszd be a videó vagy a Shorts linkjét. Ha hiányos a felirat, a szerkesztő a hangból folytatja az átírást.",
+    "videoChecking": "A YouTube-videó ellenőrzése…",
+    "videoReading": "Átirat feldolgozása · {part}/{total}. rész",
+    "videoListening": "A hang átírása · {part}/{total}. rész",
+    "videoIncomplete": "A hangból sem készült teljes átirat. Az Újra gombbal a hiányzó résztől folytathatod.",
+    "videoAccess": "A Google nem tudta beolvasni a videót. Ellenőrizd, hogy nyilvános, és bejelentkezés nélkül lejátszható-e.",
+    "videoBlocked": "A Google leállította ennek a videónak a feldolgozását. A hiányos átiratból nem készült cikk.",
+    "videoLength": "A videó túl hosszú. Legfeljebb 6 órányi felvétel és 180 000 karakteres átirat dolgozható fel.",
+    "videoSpeech": "Az átiratban 50 karakternél kevesebb az érthető beszéd. Válassz hosszabb beszédrészletet.",
+    "videoInterrupted": "Megszakadt a videó feldolgozása. Az elkészült részek megmaradtak. Próbáld újra.",
     "transcript": "A podcast teljes átirata",
     "paste": "Illeszd be ide az átiratot",
     "min": "Minimum karakterszám",
@@ -8922,8 +8932,8 @@
       "youtube": {
         "title": "Hogyan lesz videóból cikk?",
         "first": "Nyisd meg a nyilvános videót a YouTube-on. A videó alatt válaszd a <b>Megosztás</b>, majd a <b>Másolás</b> lehetőséget.",
-        "second": "Illeszd be a linket a <b>YouTube</b> fülön. A szerkesztő először a feliratot keresi meg, majd az elhangzottakból készít cikket.",
-        "third": "Ha nem sikerül feldolgozni, nyisd meg a videó átiratát, ha elérhető. Másold be a teljes szöveget a <b>Podcast</b> fülre."
+        "second": "A <b>YouTube</b> vagy a <b>Webcikk</b> fülre illeszd be a linket. A <b>Cikk készítése</b> gombbal indíthatod a feldolgozást. A Shorts linkje is működik.",
+        "third": "A szerkesztő először a feliratot keresi. Ha kell, részenként átírja a hangot. Megszakítás után az <b>Újra</b> gombbal az első hiányzó résztől folytathatod."
       },
       "podcast": {
         "title": "Hová másoljam az átiratot?",

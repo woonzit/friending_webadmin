@@ -5,7 +5,7 @@ import {useTranslations} from "next-intl";
 import {Help} from "./Help";
 import {Icon,Instructions} from "./Controls";
 import {DestinationPicker} from "./Destination";
-import {editorInput,type Destination} from "@/lib/editorWire";
+import {editorInput,youtubeSource,type Destination} from "@/lib/editorWire";
 import {rememberSource,type SourceDraft,type Input} from "./client";
 
 type Props={email:string;initial:SourceDraft|null;destination:Destination;change:(site:Destination)=>void;create:(input:Input)=>void;modified:()=>void;busy:boolean};
@@ -41,7 +41,12 @@ export default function SourceForm({email,initial,destination,change,create,modi
         {type==="podcast" ? <textarea id="ed-source" required minLength={50} maxLength={180000} rows={7} placeholder={t("paste")}
           value={sources.podcast} onChange={e=>setSources({...sources,podcast:e.target.value})}/> :
           <input id="ed-source" required type="url" maxLength={2048} placeholder={type==="url"?"https://…":"https://www.youtube.com/watch?v=…"}
-            value={sources[type]} onChange={e=>setSources({...sources,[type]:e.target.value})}/>}
+            value={sources[type]} onChange={e=>{
+              const value=e.target.value;
+              const next=type==="url" && youtubeSource(value.trim())?"youtube":type;
+              setType(next);setInvalid(false);setSources({...sources,[next]:value});
+            }}/>}
+      {type==="youtube" && <small>{t("videoHint")}</small>}
       <div className="ed-limits">
         <label>{t("min")}<input type="number" min={100} max={20000} required value={min} onChange={e=>setMin(e.target.value)}/></label>
         <label>{t("max")}<input type="number" min={100} max={20000} required value={max} onChange={e=>setMax(e.target.value)}/></label>
