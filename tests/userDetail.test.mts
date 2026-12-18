@@ -31,7 +31,7 @@ const response = {
     birthday_stamp: 852076800, birthmonth: 1, birthday: 1,
   },
   images: [
-    { image_id: "img1", thumb: "https://img.friending.co/t1.jpg", full: "https://img.friending.co/f1.jpg", is_avatar: true, mod_status: "pending", moderation_scan: { adult: "VERY_LIKELY" } },
+    { image_id: "1234567890abcdef12345678", thumb: "https://img.friending.co/t1.jpg", full: "https://img.friending.co/f1.jpg", is_avatar: true, mod_status: "pending", moderation_scan: { adult: "VERY_LIKELY" } },
   ],
   about_me: [{ id: "a1", value: "Coffee" }],
   into_tags: [{ key: "hiking", name: "Hiking" }],
@@ -47,6 +47,13 @@ test("the projection carries exactly what the page renders", () => {
   assert.deepEqual(parsed.tags, ["Coffee", "Hiking", "Chess"]);
   assert.equal(parsed.images.length, 1);
   assert.equal(parsed.images[0]?.mod_status, "pending");
+  const url = "/api/admin/member-photo?image_id=1234567890abcdef12345678&variant=";
+  assert.equal(parsed.images[0]?.thumb, url + "thumbnail");
+  assert.equal(parsed.images[0]?.full, url + "original");
+  assert.equal(parsed.profile.avatar_thumb, url + "thumbnail");
+  assert.deepEqual(userDetail({ ...response, images: [
+    { ...response.images[0], is_deleted: true }, { image_id: "../x" },
+  ] })?.images, []);
 });
 
 test("coordinates never enter the projection, in either location block", () => {
@@ -108,7 +115,7 @@ test("tolerated shapes are normalised rather than refused", () => {
   // An all-empty location is null rather than a row of em dashes.
   assert.equal(userDetail({ profile: { uid: 7, hometown: { city: "", region: "" } } })?.profile.hometown, null);
   // An unknown moderation status falls back to the safe default rather than rendering undefined.
-  assert.equal(userDetail({ profile: { uid: 7 }, images: [{ image_id: "i", mod_status: "wat" }] })?.images[0]?.mod_status, "accepted");
+  assert.equal(userDetail({ profile: { uid: 7 }, images: [{ image_id: "1234567890abcdef12345678", mod_status: "wat" }] })?.images[0]?.mod_status, "accepted");
   // A non-finite number renders as an em dash, never as NaN.
   assert.equal(userDetail({ profile: { uid: 7, age: "old" } })?.profile.age, 0);
 });

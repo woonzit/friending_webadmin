@@ -40,10 +40,15 @@ test("profile photo moderation is an explicit authenticated admin capability", (
   assert.ok(ADMIN_ACTIONS.includes("moderation_image_action"));
 });
 
-test("photo moderation accepts legacy relative cache paths but restricts their public host", async () => {
+test("moderation and member albums use private photo IDs for both sizes, independent of legacy URLs", async () => {
   const source = await readFile(new URL("../app/(dashboard)/photo-moderation/page.tsx", import.meta.url), "utf8");
-  assert.match(source, /avatarUrl\(value\)/);
-  assert.match(source, /parsed\.hostname === "img\.friending\.co"/);
+  const albums = await readFile(new URL("../components/UserAlbumsPanel.tsx", import.meta.url), "utf8");
+  for (const [view, row] of [[source, "item"], [albums, "image"]]) {
+    assert.ok(view.includes('src={memberPhotoUrl(' + row + '.id, "thumbnail")}'));
+    assert.ok(view.includes('href={memberPhotoUrl(' + row + '.id, "original")}'));
+    assert.match(view, /isMemberPhotoId\(id\)/);
+    assert.doesNotMatch(view, /img\.friending\.co|avatarUrl|thumbnail_url|full_url|data\.original|data\.thumbnail/);
+  }
   assert.match(source, /image_action: action/);
   assert.match(source, /moderation_scan/);
 });

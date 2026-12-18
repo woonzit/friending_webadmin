@@ -21,6 +21,7 @@
  * Shaped like `lib/auditLog.ts`: parse and project, never cast.
  */
 
+import { isMemberPhotoId, memberPhotoUrl } from "@/lib/memberPhoto";
 import {
   membershipUserDetail,
   unavailableMembershipUserDetail,
@@ -208,12 +209,12 @@ function image(value: unknown): UserDetailImage | null {
   const source = record(value);
   if (!source) return null;
   const id = text(source.image_id);
-  if (id === "") return null;
+  if (!isMemberPhotoId(id) || source.is_deleted === true) return null;
   const status = text(source.mod_status);
   return {
     image_id: id,
-    thumb: text(source.thumb),
-    full: text(source.full),
+    thumb: memberPhotoUrl(id, "thumbnail"),
+    full: memberPhotoUrl(id, "original"),
     mod_status: (MOD_STATUSES as readonly string[]).includes(status)
       ? status as UserDetailImage["mod_status"]
       : "accepted",
@@ -269,12 +270,15 @@ export function userDetail(
     if (!parsedVerificationAccess) return null;
   }
 
+  let avatarThumb = text(profileSource.avatar_thumb);
   const images: UserDetailImage[] = [];
   if (source.images !== undefined) {
     if (!Array.isArray(source.images)) return null;
     for (const entry of source.images) {
       const parsed = image(entry);
-      if (parsed) images.push(parsed);
+      if (!parsed) continue;
+      if (record(entry)?.is_avatar === true) avatarThumb = parsed.thumb;
+      images.push(parsed);
     }
   }
 
@@ -310,7 +314,7 @@ export function userDetail(
       email: text(profileSource.email),
       email_is_real: profileSource.email_is_real === true,
       has_apple_id: text(profileSource.apple_id) !== "",
-      avatar_thumb: text(profileSource.avatar_thumb),
+      avatar_thumb: avatarThumb,
       last_location: location(profileSource.last_location),
       hometown: location(profileSource.hometown),
     },

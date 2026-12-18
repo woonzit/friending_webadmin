@@ -243,9 +243,9 @@ export default function UserDetailPage() {
               <div className="gallery-grid">
                 {data.images.map((image) => (
                   <figure className="gallery-item" key={image.image_id}>
-                    <a href={image.full || image.thumb} target="_blank" rel="noopener noreferrer">
+                    <a href={image.full} target="_blank" rel="noopener noreferrer">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={image.thumb || image.full} alt="" loading="lazy" />
+                      <img src={image.thumb} alt="" loading="lazy" />
                     </a>
                     <figcaption>
                       <span className={`status-badge status-${image.mod_status || "accepted"}`}>

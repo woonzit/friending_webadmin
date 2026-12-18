@@ -9,7 +9,8 @@ import { ErrorPanel, LoadingPanel } from "@/components/StatePanel";
 import AdminImageEditor from "@/components/AdminImageEditor";
 import { adminCall } from "@/lib/adminClient";
 import { isAdminWriteRole } from "@/lib/authPolicy";
-import { avatarUrl, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { isMemberPhotoId, memberPhotoUrl } from "@/lib/memberPhoto";
 
 type SafeSearchScan = {
   state: string;
@@ -25,10 +26,6 @@ type QueueItem = {
   id: string;
   created: number;
   data: {
-    id: string;
-    type: string;
-    original: string;
-    thumbnail: string;
     userId: number;
     userName: string;
     scan: SafeSearchScan | null;
@@ -71,18 +68,6 @@ function displayName(value: unknown, fallback: string): string {
   return direct || fallback;
 }
 
-function profileImageUrl(value: unknown): string {
-  const candidate = avatarUrl(value);
-  try {
-    const parsed = new URL(candidate);
-    return parsed.protocol === "https:" && parsed.hostname === "img.friending.co"
-      ? parsed.toString()
-      : "";
-  } catch {
-    return "";
-  }
-}
-
 function parseQueue(value: unknown): QueueItem[] | null {
   if (value === null) return [];
   if (!Array.isArray(value) || value.length > 100) return null;
@@ -91,21 +76,15 @@ function parseQueue(value: unknown): QueueItem[] | null {
     const source = record(item);
     const data = record(source?.data);
     const user = record(data?.user);
-    const id = typeof data?.id === "string" ? data.id : "";
-    const original = profileImageUrl(data?.original);
-    const thumbnail = profileImageUrl(data?.thumbnail);
+    const id = data?.id;
     const userId = Number(user?.id);
-    if (!source || !data || !/^[a-f0-9]{24}$/i.test(id) || !original || !thumbnail) {
+    if (!source || !data || !isMemberPhotoId(id)) {
       return null;
     }
     rows.push({
       id,
       created: Number(source.created) || 0,
       data: {
-        id,
-        type: typeof data.type === "string" ? data.type : "image",
-        original,
-        thumbnail,
         userId: Number.isInteger(userId) && userId > 0 ? userId : 0,
         userName: displayName(user?.displayname, userId > 0 ? `#${userId}` : "—"),
         scan: parseScan(data.moderation_scan),
@@ -224,9 +203,9 @@ export default function PhotoModerationPage() {
             const scan = item.data.scan;
             return (
               <article className="photo-moderation-card" key={item.id}>
-                <a href={item.data.original} target="_blank" rel="noopener noreferrer" className="photo-moderation-image">
+                <a href={memberPhotoUrl(item.id, "original")} target="_blank" rel="noopener noreferrer" className="photo-moderation-image">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.data.thumbnail || item.data.original} alt={t("imageAlt", { name: item.data.userName })} loading="lazy" />
+                  <img src={memberPhotoUrl(item.id, "thumbnail")} alt={t("imageAlt", { name: item.data.userName })} loading="lazy" />
                   <span>{t("openOriginal")}</span>
                 </a>
                 <div className="photo-moderation-copy">

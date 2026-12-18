@@ -296,12 +296,11 @@ export async function coreMultipartFilesCall<T = Record<string, unknown>>(
 }
 
 /**
- * Server-only binary bridge used for private verification evidence.
+ * Server-only binary bridge for private media.
  *
- * The ordinary `coreCall` intentionally insists on JSON. Evidence is the one
- * Webadmin surface that must retain Core's byte stream and Range semantics, so
- * this helper returns the upstream response without ever exposing the shared
- * secret or local evidence path to the browser. Callers must still authenticate
+ * The ordinary `coreCall` intentionally insists on JSON. This helper preserves
+ * the upstream byte stream and optional Range semantics without exposing
+ * the shared secret or local media path to the browser. Callers must still authenticate
  * the admin session and classify the action before invoking it.
  */
 export async function coreBinaryCall(

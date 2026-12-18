@@ -5,23 +5,14 @@ import { useTranslations } from "next-intl";
 import { adminCall, type AdminResponse } from "@/lib/adminClient";
 import { isAdminWriteRole } from "@/lib/authPolicy";
 import { parseProfilePhotoInsights, type ProfilePhotoInsights } from "@/lib/profilePresentation";
+import { isMemberPhotoId, memberPhotoUrl } from "@/lib/memberPhoto";
 import AdminImageEditor from "@/components/AdminImageEditor";
 
-type AlbumImage = { id: string; thumbnail_url: string; full_url: string; status: string; media_scope: string };
+type AlbumImage = { id: string; status: string; media_scope: string };
 type Album = { id: string; kind: string; name: string; private: boolean; protected: boolean; images: AlbumImage[] };
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
-}
-
-function httpsImage(value: unknown): string {
-  if (typeof value !== "string") return "";
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === "img.friending.co" ? url.toString() : "";
-  } catch {
-    return "";
-  }
 }
 
 function parseAlbums(value: unknown): Album[] | null {
@@ -35,13 +26,9 @@ function parseAlbums(value: unknown): Album[] | null {
     for (const rawImage of album.images) {
       const image = record(rawImage);
       const id = typeof image?.id === "string" ? image.id : "";
-      const thumbnail = httpsImage(image?.thumbnail_url);
-      const full = httpsImage(image?.full_url);
-      if (!/^[a-f0-9]{24}$/i.test(id) || (!thumbnail && !full)) return null;
+      if (!isMemberPhotoId(id)) return null;
       images.push({
         id,
-        thumbnail_url: thumbnail,
-        full_url: full,
         status: typeof image?.status === "string" ? image.status : "pending",
         media_scope: typeof image?.media_scope === "string" ? image.media_scope : "profile",
       });
@@ -168,7 +155,7 @@ export default function UserAlbumsPanel({ uid, adminMe }: { uid: number; adminMe
                     const insight = insights.photos.find((row) => row.image_id === image.id);
                     const status = insight?.status ?? image.status;
                     return <figure className={`gallery-item${insights.top_photo_id === image.id ? " is-top-photo" : ""}`} key={image.id}>
-                    <a href={image.full_url || image.thumbnail_url} target="_blank" rel="noopener noreferrer"><img src={image.thumbnail_url || image.full_url} alt="" loading="lazy" /></a>
+                    <a href={memberPhotoUrl(image.id, "original")} target="_blank" rel="noopener noreferrer"><img src={memberPhotoUrl(image.id, "thumbnail")} alt="" loading="lazy" /></a>
                     {insights.top_photo_id === image.id ? <span className="top-photo-marker">{t("topPhotoMarker")}</span> : null}
                     <figcaption><span>{t(`albumScopes.${image.media_scope === "private_album" || image.media_scope === "public_album" ? image.media_scope : "profile"}`)} · <b className={`status-badge status-${status === "active" ? "accepted" : status === "rejected" ? "denied" : "pending"}`}>{status}</b></span>{insight ? <span className="album-photo-stats"><b>{t("likesValue", { count: insight.likes_count })}</b><b>{insight.rank === null ? t("unranked") : t("rankValue", { rank: insight.rank })}</b><b>{t("orderValue", { order: insight.order })}</b></span> : <span className="album-photo-stats">{t("nonProfileInsight")}</span>}{canWrite ? <>{album.kind === "profile" && image.media_scope === "profile" ? <button type="button" className="text-button" disabled={Boolean(busy)} onClick={() => void makeMain(image)}>{busy === image.id ? "…" : t("makeMain")}</button> : null}<button type="button" className="text-button" disabled={Boolean(busy)} onClick={() => setEditing({ imageId: image.id, mode: "replace" })}>{editor("edit")}</button><button type="button" className="text-button" disabled={Boolean(busy)} onClick={() => setEditing({ imageId: image.id, mode: "square" })}>{editor("squareEdit")}</button><button type="button" className="text-button danger-text" disabled={Boolean(busy)} onClick={() => void remove(image)}>{busy === image.id ? "…" : t("deleteImage")}</button></> : null}</figcaption>
                   </figure>})}
