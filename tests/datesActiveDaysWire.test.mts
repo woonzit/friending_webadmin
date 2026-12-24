@@ -13,10 +13,10 @@ import { readWith } from "./support/plusLockRows.mts";
 // projection, the lock's reader and its editor. No Core process.
 /** THE PIN (docs/WIRE_CORPUS_PINNING.md, "Active days console corpus", with the re-vendoring step). */
 const PIN = {
-  core: "c8c6fae16d3f548f62f8c1cd0d4620b4b65bcdae",
-  source_commit: "89ea1b412d6da40b26faccd83bd804b5df60a2cb",
-  generator: "1dad2a479ff00e770610139d98007b8c071cd2cd4b5dbc076363a2646f1aff4b",
-  manifest: "fffddc523a896c0658de32b624a0076da20661cc3b432e589f66c11f2ad6d480",
+  core: "53832dc0ea99e774527e8d0e25f0fbc2d5d47f88",
+  source_commit: "60f6b2cd5b40ad2d5aeb123ab78e20b7f5389075",
+  generator: "57cdfb2d52a686bf18841e1bf4e0056f28b02f248c6981a1bf44c93727faf67e",
+  manifest: "e6435acb4aa0f889379a34229c6afe02a0ff8b06355d55bdf5c21ddeac918c60",
   configuration: "0bb3b1925f2ecbc124d6c5959761d03d9ee3c154ebdbbecc271964dfd3e456e1",
 };
 const DIRECTORY = new URL("./fixtures/dates_active_days_wire/", import.meta.url), ROWS = new URL("./fixtures/dates_plus_free_days_configuration.json", import.meta.url);
