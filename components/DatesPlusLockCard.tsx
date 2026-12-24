@@ -8,9 +8,9 @@ import { authPolicyVocabularyResponse, localizedAuthPolicyStorefronts, type Auth
 import { createAdminIdempotencyKey } from "@/lib/datesAdmin";
 import { PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSummary, type PlusLockAuthority, type PlusLockRead, type PlusLockSummaryLine } from "@/lib/datesPlusLock";
 import {
-  PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEditorReducer, plusLockHold, plusLockSaveBlock, plusLockSaveQueue,
-  plusLockTypedDays, plusLockVerdict, plusLockWithNewRow,
-  type PlusLockChoice, type PlusLockDraft, type PlusLockEditorState, type PlusLockRow,
+  PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEdited, plusLockEditorReducer, plusLockHold, plusLockSaveBlock,
+  plusLockSaveQueue, plusLockTypedDays, plusLockUnconfirmed, plusLockWithNewRow,
+  type PlusLockChoice, type PlusLockDraft, type PlusLockEditorAction, type PlusLockEditorState, type PlusLockRow,
 } from "@/lib/datesPlusLockEditor";
 
 /** Core's country vocabulary (the countries a row may name): being read, not readable, or here. */
@@ -26,8 +26,8 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
   /** The lock's rows of the page's last successful configuration read. */
   read: PlusLockRead;
   canManage: boolean;
-  /** Reads the configuration again; the answer arrives as a new `read`. */
-  onReload: () => void;
+  /** Reads the configuration again; the answer arrives as a new `read`, and is returned: a save goes on only from it. `null`: no answer. */
+  onReload: () => Promise<PlusLockRead | null>;
   /** Told whenever the card starts or stops holding unsaved edits or a save in doubt, so that the page does not unmount it. */
   onHoldChange?: (hold: boolean) => void;
   /** Only a server render (a test, a preview) gives these; the page starts empty and reads. */
@@ -66,7 +66,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
 
   const countries = useMemo(() => vocabulary.status === "ready" ? localizedAuthPolicyStorefronts(vocabulary.vocabulary, locale) : [], [locale, vocabulary]);
   const known = useMemo(() => vocabulary.status === "ready" ? new Set(countries.map((country) => country.alpha3)) : null, [countries, vocabulary.status]);
-  const block = plusLockSaveBlock(state, canManage, known);
+  const block = plusLockSaveBlock(state, canManage, known), unconfirmed = plusLockUnconfirmed(state);
   const pending = state.queue.length > 0 && !state.busy;
   const locked = !canManage || state.busy || state.queue.length > 0;
   // Without the vocabulary a country cannot be checked: the country rows stay as they are stored.
@@ -78,44 +78,52 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     dispatch({ type: "edited", draft });
   }
   function reload() {
-    if (state.queue.length > 0 ? !window.confirm(t("discardPending")) : hold && !window.confirm(t("discard"))) return;
+    if (state.queue.length > 0 ? !window.confirm(t("discardPending")) : plusLockEdited(state) && !window.confirm(t("discard"))) return;
     forceNext.current = true;
-    onReload();
+    void onReload();
   }
+  /** Sends what the editor says is next, one request at a time, for as long as it says that the save goes on. */
   async function save() {
-    if (saveInFlight.current) return;
-    const queue = plusLockSaveQueue(state, canManage, known, () => createAdminIdempotencyKey("plus-lock"));
-    if (queue.length === 0) return;
+    if (saveInFlight.current || state.busy || block !== null) return;
     saveInFlight.current = true;
     forceNext.current = false;
-    // A retained queue was sent before: its first command is a repeat, every later one a first attempt.
-    let retrying = state.queue.length > 0, verdict = "success";
+    // The editor's state as this save moves it, ahead of the next render; no other action changes a busy editor.
+    let now = state, read = false;
+    const act = (action: PlusLockEditorAction) => { now = plusLockEditorReducer(now, action); dispatch(action); };
+    const send = () => act({ type: "saveStarted", queue: plusLockSaveQueue(now, canManage, known, () => createAdminIdempotencyKey("plus-lock")) });
     setSaving(true);
-    dispatch({ type: "saveStarted", queue });
-    for (const command of queue) {
-      // A call that fails without an answer is an answer that did not arrive: the outcome is unknown.
-      let response: unknown = null;
-      try { response = await adminCall("dates_configuration_save", command); } catch { response = null; }
-      dispatch({ type: "commandAnswered", response });
-      verdict = plusLockVerdict(response, command, retrying).kind;
-      if (verdict !== "success") break;
-      retrying = false;
+    if (now.check) act({ type: "checkStarted" }); else send();
+    while (now.busy) {
+      if (now.check) {
+        // After a repeated command: the current settings first. The rest is planned again only if they are the expected ones.
+        let current: PlusLockRead | null = null;
+        try { current = await onReload(); } catch { current = null; }
+        read = true;
+        act({ type: "checked", read: current });
+        if (now.outcome === null) send();
+      } else {
+        // A call that fails without an answer is an answer that did not arrive: the outcome is unknown.
+        let response: unknown = null;
+        try { response = await adminCall("dates_configuration_save", now.queue[0]); } catch { response = null; }
+        read = false;
+        act({ type: "commandAnswered", response });
+      }
     }
     setSaving(false);
     saveInFlight.current = false;
     // An answered save is followed by a read of the page's configuration: the stored revisions after a save, the
     // current values after a refusal (the edits stay). An outcome in doubt is settled by its own command, not by a read.
-    if (verdict !== "uncertain") onReload();
+    if (!read && now.queue.length === 0) void onReload();
   }
 
   function summaryText(line: PlusLockSummaryLine): string {
-    if (line.message === "summaryOff") return t("summaryOff");
+    if (line.message === "summaryOff") return t(unconfirmed ? "summaryOffConfirmed" : "summaryOff");
     if (line.message === "summaryGate") return t("summaryGate", { build: line.build });
     if (line.message === "summaryDays") {
       const own = line.countries.map(({ name, days }) => t("summaryDaysCountry", { country: name, days })).join(" · ");
       return `${t("summaryDays", { days: line.days })}${own ? ` ${t("summaryDaysCountries", { countries: own })}` : ""}`;
     }
-    const builds = line.builds === "all" ? t("buildsAll") : line.builds === null ? t("buildsUnknown") : t("buildsBefore", { build: line.builds.before });
+    const builds = line.builds === "all" ? t(unconfirmed ? "buildsAllConfirmed" : "buildsAll") : line.builds === null ? t("buildsUnknown") : t("buildsBefore", { build: line.builds.before });
     return t(line.message, { builds, countries: line.countries });
   }
 
@@ -142,13 +150,15 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     return (
       <div className="dates-leaderboard-body">
         <div className="alert alert-info dates-plus-lock-now" role="status">
+          {/* Core may have stored a write whose answer is not here: nothing below is said to be in effect now. */}
+          {unconfirmed && <p><strong>{t("lastConfirmed")}</strong></p>}
           {plusLockSummary(stored, locale).map((line) => <p key={line.message}>{summaryText(line)}</p>)}
           {gateBuild === null && stored.switches.global && <p>{t("buildUnknown")}</p>}
         </div>
         {stored.days.status === "absent" && <p className="alert alert-info" role="status">{t("daysAbsent")}</p>}
         {stored.days.status === "unreadable" && <p className="alert alert-error" role="alert">{t("daysUnreadable")}</p>}
-        {stored.invalid.length > 0 && <p className="alert alert-warning" role="status">{t("invalidStored", { settings: stored.invalid.map(settingName).join(", ") })}</p>}
-        {stored.invalid.includes(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES) && <p className="alert alert-warning" role="status">{t("daysMapInvalid")}</p>}
+        {!unconfirmed && stored.invalid.length > 0 && <p className="alert alert-warning" role="status">{t("invalidStored", { settings: stored.invalid.map(settingName).join(", ") })}</p>}
+        {!unconfirmed && stored.invalid.includes(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES) && <p className="alert alert-warning" role="status">{t("daysMapInvalid")}</p>}
         {loaded.rebased !== null && <p className="alert alert-warning" role="status">{t(loaded.rebased === "kept" ? "rebased" : "rebasedDaysGone")}</p>}
         {unknown.length > 0 && <p className="alert alert-error" role="alert">{t("vocabularyWarning", { codes: unknown.join(", ") })}</p>}
         {vocabulary.status === "loading" && draft.rows.length > 0 && <p className="page-subtitle" role="status">{t("countriesLoading")}</p>}
@@ -290,6 +300,9 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
             </p>
           )}
           {outcome?.kind === "unknown" && <p className="alert alert-error" role="alert">{t("unknown", { setting: settingName(outcome.key) })}{savedBefore(outcome.saved)}</p>}
+          {outcome?.kind === "review" && (
+            <p className="alert alert-warning" role="alert">{t(outcome.cause === "changed" ? "reviewChanged" : "reviewUnread")} {t("savedSoFar", { settings: outcome.saved.map(settingName).join(", ") })}</p>
+          )}
 
           {blockText !== null && !loaded.busy && <p id={field("block")} className="dates-event-save-block">{blockText}</p>}
           <div className="dates-event-icon-save-actions">

@@ -52,7 +52,10 @@ test("a Core that serves none of the rows: no card, and nothing else changes; th
     "dates_plus_lock_trigger_days", "dates_plus_lock_trigger_days_overrides"]);
   // The page reads them out of the whole list and keeps them out of the generic list, like the leaderboard's.
   assert.match(page, /datesRuntimeSettingVisible\(setting\?\.key\) && !isLeaderboardSettingKey\(setting\?\.key\) && !isPlusLockSettingKey\(setting\?\.key\)/);
-  assert.match(page, /setPlusLock\(plusLockSettings\(configuration\.settings\)\);/);
+  assert.match(page, /const lock = plusLockSettings\(configuration\.settings\);\s+setPlusLock\(lock\);/);
+  // The card gets that very read back when it asks for one, and stays on the page while it holds something.
+  assert.match(page, /setState\("error"\);\s+return null;/); assert.match(page, /setState\("ready"\);\s+return lock;/);
+  assert.match(page, /\(ready \|\| plusLockHold\) && <DatesPlusLockCard read=\{plusLock\} canManage=\{ready && canManageConfiguration\} onReload=\{load\} onHoldChange=\{setPlusLockHold\} \/>/);
   const served = readWith(lockRows());
   assert.equal(served.length, 60);
   assert.deepEqual(served.slice(54), JSON.parse(JSON.stringify(lockRows())), "the bridge's projection keeps every field of the six rows");

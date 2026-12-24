@@ -115,7 +115,8 @@ export default function DatesConfigurationPage() {
   // The same rows as Core served them, for the runtime help.
   const [plusLockRows, setPlusLockRows] = useState<Setting[]>([]);
 
-  const load = useCallback(async () => {
+  /** Returns the PLUS lock's rows of this very read, for a save of its card that must know what is stored now; `null`: no answer. */
+  const load = useCallback(async (): Promise<PlusLockRead | null> => {
     if (settings.length === 0) setState("loading");
     const [configuration, reasonResponse, identity] = await Promise.all([
       adminCall("dates_configuration"),
@@ -127,14 +128,15 @@ export default function DatesConfigurationPage() {
     if (!configuration?.success || !Array.isArray(configuration.settings) || !Array.isArray(configuration.activity_types) || !nextReasons || !nextPrincipal) {
       setPrincipal(null);
       setState("error");
-      return;
+      return null;
     }
     setSettings((configuration.settings as Setting[]).filter(
       (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key) && !isPlusLockSettingKey(setting?.key) && !isSupporterOfferSettingKey(setting?.key) && setting?.key !== TRAVEL_GATE_KEY,
     ));
     setLeaderboard(leaderboardSettings(configuration.settings));
     setTravelGate(readTravelGate(configuration));
-    setPlusLock(plusLockSettings(configuration.settings));
+    const lock = plusLockSettings(configuration.settings);
+    setPlusLock(lock);
     setPlusLockRows((configuration.settings as Setting[]).filter((setting) => isPlusLockSettingKey(setting?.key)));
     setSupporterOffer(supporterOfferSettings<Setting>(configuration.settings));
     setActivityTypes(configuration.activity_types as ActivityType[]);
@@ -143,6 +145,7 @@ export default function DatesConfigurationPage() {
     setConsent(datesSuggestionConsent(configuration));
     setPrincipal(nextPrincipal);
     setState("ready");
+    return lock;
   }, [scope, settings.length]);
 
   useEffect(() => { void load(); }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -207,10 +210,10 @@ export default function DatesConfigurationPage() {
 
       </>}
 
-      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready && canManageConfiguration} onReload={() => void load()} onHoldChange={setPlusLockHold} />}
+      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready && canManageConfiguration} onReload={load} onHoldChange={setPlusLockHold} />}
 
       {ready && <>
-      <DatesTravelGateCard read={travelGate} operator={principal.email} reload={load} saved={() => success(t("settingSaved"))} />
+      <DatesTravelGateCard read={travelGate} operator={principal.email} reload={async () => { await load(); }} saved={() => success(t("settingSaved"))} />
 
       {supporterOffer.status !== "absent" && <section className="panel dates-section" aria-labelledby="supporter-offer-title">
         <div className="panel-header"><div><h2 id="supporter-offer-title">{t("supporterOffer.title")}</h2>
