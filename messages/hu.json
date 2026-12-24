@@ -11008,13 +11008,14 @@
       },
       "plusLock": {
         "title": "Az élő és közelgő eseményekhez PLUS kell",
-        "copy": "Bekapcsolva az élő és közelgő külső eseményekhez PLUS kell. A PLUS nélküli tagok azt látják, hány ilyen esemény van, de nem nyithatják meg őket. A tagok által szervezett programok, azok az események, amelyekhez a tag már csatlakozott vagy amelyeket megjelölt, és az elmúlt 30 nap mindenkinek nyitva maradnak. A PLUS tagok mindent látnak.",
+        "copy": "Bekapcsolva az élő és közelgő külső eseményekhez azonnal PLUS kell. A PLUS nélküli tagok azt látják, hány ilyen esemény van, de nem nyithatják meg őket. A tagok által szervezett programok, azok az események, amelyekhez a tag már csatlakozott vagy amelyeket megjelölt, és az elmúlt 30 nap mindenkinek nyitva maradnak. A PLUS tagok mindent látnak.",
         "copyDays": "Bekapcsolva a PLUS nélküli tagok addig nyithatják meg az élő és közelgő külső eseményeket, amíg el nem használták az aktív napjaikat. Utána azt látják, hány ilyen esemény van, a megnyitásukhoz pedig PLUS kell. A tagok által szervezett programok, azok az események, amelyekhez a tag már csatlakozott vagy amelyeket megjelölt, és az elmúlt 30 nap mindenkinek nyitva maradnak. A PLUS tagok mindent látnak.",
+        "copyUnreadable": "Itt állíthatod be, hol kell PLUS az élő és közelgő külső eseményekhez. A tagok által szervezett programok, azok az események, amelyekhez a tag már csatlakozott vagy amelyeket megjelölt, és az elmúlt 30 nap mindenkinek nyitva maradnak. A PLUS tagok mindent látnak.",
         "countryHelp": "A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Azok a tagok, akiknek az országához nincs saját beállítás, a „Saját beállítás nélküli országok” értékét kapják.",
         "globalLabel": "Globális kapcsoló",
         "globalHint": "Ki: senkinek sem kell PLUS az élő és közelgő eseményekhez, bármit mondanak is az alábbi országbeállítások.",
         "fallbackLabel": "Saját beállítás nélküli országok",
-        "fallbackHint": "Minden olyan országra vonatkozik, amely nem szerepel az „Országonként” listában, és azokra a tagokra, akiknek az országa nem ismert.",
+        "fallbackHint": "Minden olyan országra vonatkozik, amelynek nincs saját értéke, és azokra a tagokra, akiknek az országa nem ismert.",
         "overridesLabel": "Országonként",
         "overridesHint": "Az itt felsorolt ország a fenti helyett a saját értékét kapja.",
         "overridesHintDays": "Az itt felsorolt országnak megadhatsz saját zárat, saját számot az aktív napokhoz, vagy mindkettőt. Ami alapértéken marad, az a fenti sort követi.",
@@ -11026,6 +11027,7 @@
         "free": "Ingyenes",
         "buildLabel": "Minden ország egy adott alkalmazásbuildtől",
         "buildHint": "Amíg a globális kapcsoló Be, ezen és az újabb alkalmazásbuildeken minden országban PLUS kell, az ingyenesre állított országokban is. Az aktív napok száma továbbra is a tag országa szerint alakul. Tájékoztató adat, itt nem módosítható.",
+        "buildHintSwitches": "Amíg a globális kapcsoló Be, ezen és az újabb alkalmazásbuildeken minden országban PLUS kell, az ingyenesre állított országokban is. Tájékoztató adat, itt nem módosítható.",
         "buildHintNone": "Nincs buildszabály beállítva, ezért minden alkalmazásbuilden az országbeállítások döntenek. Tájékoztató adat, itt nem módosítható.",
         "buildValue": "{build} és újabb buildek",
         "buildNone": "Nincs beállítva",
@@ -11039,22 +11041,23 @@
         "daysDefaultUnknown": "Alapérték",
         "daysInvalid": "Egész számot adj meg {minimum} és {maximum} között, csak számjegyekkel.",
         "daysInvalidCountry": "Egész számot adj meg {minimum} és {maximum} között, csak számjegyekkel, vagy hagyd üresen az alapértékhez.",
-        "daysAbsent": "Ez a Core nem szolgálja ki az aktív napok beállításait, ezért a kártya csak a kapcsolókat mutatja.",
+        "daysAbsent": "Ez a Core nem szolgálja ki az aktív napok beállításait, ezért a kártya csak a kapcsolókat mutatja. Itt nincsenek aktív napok a fizetési képernyő előtt: a zár a bekapcsolásakor azonnal életbe lép.",
         "daysMapInvalid": "Az országok tárolt számai nem használhatók. Amíg nem mented őket újra, az aktív napoknál minden országban az alapérték érvényes.",
-        "daysUnreadable": "A Core olyan formában küldte az aktív napok beállításait, amelyet ez a konzol nem tud olvasni, ezért itt nem láthatók és nem módosíthatók. Az alábbi kapcsolókat ez nem érinti.",
+        "daysUnreadable": "A Core olyan formában küldte az aktív napok beállításait, amelyet ez a konzol nem tud olvasni, ezért itt nem láthatók és nem módosíthatók. Ne számíts aktív napokra: vedd úgy, hogy a zár a bekapcsolásakor azonnal életbe lép. Az alábbi kapcsolókat ez nem érinti.",
         "daysHelp": {
           "day": "Ami számít: az a nap, amelyen a tag AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez. Egy napon több megnyitott esemény is csak egy aktív nap.",
+          "source": "Az újabb alkalmazásbuildeken az is számít, honnan nyílt meg az esemény: csak az AreYouIn felületéről vagy a People eseménysorából megnyitott esemény számít, az értesítésből, megosztott linkről, csevegésből vagy eseményfalról megnyitott nem. A régebbi buildek ezt nem közlik, ezért ott minden megnyitott esemény számít azon a napon, amelyen a tag listát is kapott. Ez csak közelítés.",
           "last": "Az utolsó aktív nap a végéig nyitva marad. Ha a szám 10, a tizedik aktív napon még minden megnyitható, a fizetési képernyő a következő naptól jelenik meg.",
           "zero": "0 esetén a fizetési képernyő azonnal megjelenik, aktív napok nélkül.",
-          "zone": "A nap kezdetét és végét a tag eszközének időzónája adja meg, vagy az UTC, ha az nem ismert.",
-          "history": "A szám minden tagnál a teljes rögzített előzményt számolja, a PLUS-tagság napjait és azokat a napokat is, amikor a zár nem vonatkozott rá.",
-          "change": "Az új szám azonnal érvényes. Kisebb számnál a fizetési képernyő megjelenik azoknál a tagoknál, akiknek a mai nap előtt már volt ennyi aktív napjuk; nagyobb számnál az események újra megnyílnak."
+          "zone": "A nap kezdetét és végét az az időzóna adja meg, amelyet a Core a tag eszközétől eltárolt, vagy az UTC, ha nincs ilyen.",
+          "history": "A szám minden tagnál a teljes rögzített előzményt számolja, azokat a napokat is, amikor a tag PLUS-tag volt, és azokat is, amikor a zár nem vonatkozott rá.",
+          "change": "Az új szám azonnal érvényes. Kisebb számnál a fizetési képernyő megjelenik azoknál a tagoknál, akiknek a mai nap előtt már megvolt ennyi aktív napjuk. Nagyobb számnál az események csak azoknál a tagoknál nyílnak meg újra, akiknek a mai nap előtt az új számnál kevesebb aktív napjuk volt."
         },
         "rowInherits": "Mindkét érték az alapérték. Állíts be legalább egyet, vagy távolítsd el az országot.",
         "buildsAll": "Most",
         "buildsAllConfirmed": "Minden alkalmazásbuild",
         "buildsBefore": "{build} előtti alkalmazásbuildek",
-        "buildsUnknown": "Országonként",
+        "buildsUnknown": "Az országbeállítások szerint",
         "summaryOff": "Most: mindenhol ki (a globális kapcsoló Ki)",
         "summaryOffConfirmed": "Mindenhol ki (a globális kapcsoló Ki)",
         "summaryGate": "{build} és újabb alkalmazásbuildek: minden országban PLUS kell",
@@ -11186,7 +11189,7 @@
           },
           "plusLock": {
             "title": "PLUS-zár az élő és közelgő eseményekre",
-            "copy": "Mit nyithatnak meg a PLUS nélküli tagok: egy globális kapcsoló, egy érték a saját beállítás nélküli országokra, egy beállítás országonként, az az alkalmazásbuild, amelytől minden országban PLUS kell, és az aktív napok száma a fizetési képernyő előtt. A zár csak a külső eseményekre vonatkozik; a tagok által szervezett programok nyitva maradnak, és a szervezés ingyenes. A Core csak a tárolt true értékre kapcsol be egy kapcsolót."
+            "copy": "Mit nyithatnak meg a PLUS nélküli tagok: egy globális kapcsoló, egy érték a saját beállítás nélküli országokra, egy beállítás országonként, az az alkalmazásbuild, amelytől minden országban PLUS kell, és ha a Core kiszolgálja, az aktív napok száma a fizetési képernyő előtt. A zár csak a külső eseményekre vonatkozik; a tagok által szervezett programok nyitva maradnak, és a szervezés ingyenes. A Core csak a tárolt true értékre kapcsol be egy kapcsolót."
           }
         },
         "settings": {
@@ -11493,7 +11496,7 @@
           "dates_plus_lock_global": {
             "title": "PLUS-zár: globális kapcsoló",
             "purpose": "Mindenhol be- vagy kikapcsolja a PLUS-zárat az élő és közelgő eseményekre. Ki: senkinek sem kell PLUS, bármit mondanak is az országbeállítások. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
-            "effect": "Bekapcsolva a küszöbbuilden (plus_gates_from_build) és az újabb alkalmazásbuildeken minden országban PLUS kell. Régebbi buildeken minden tag az országa saját beállítását kapja, saját beállítás nélküli ország esetén pedig a „Saját beállítás nélküli országok” értékét. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Amíg a Core kiszolgálja az aktív napokat, a tag csak azok elhasználása után találkozik a zárral.",
+            "effect": "Bekapcsolva a küszöbbuilden (plus_gates_from_build) és az újabb alkalmazásbuildeken minden országban PLUS kell. Régebbi buildeken minden tag az országa saját beállítását kapja, saját beállítás nélküli ország esetén pedig a „Saját beállítás nélküli országok” értékét. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Ha a Core kiszolgálja az aktív napokat, a tag csak azok elhasználása után találkozik a zárral; ha nem szolgálja ki, a zár a bekapcsolásakor azonnal életbe lép.",
             "caution": "Csak azután kapcsold be, hogy kint van a zárat elmagyarázó alkalmazásverzió (kiadási sorrend: Core, Webadmin, majd az iOS-alkalmazás). Kikapcsolva egyszerre minden feloldódik; az eseményadatok egyik irányban sem változnak."
           },
           "dates_plus_lock_live_events": {
@@ -11511,14 +11514,14 @@
           "plus_gates_from_build": {
             "title": "PLUS minden országban egy alkalmazásbuildtől",
             "purpose": "Az az alkalmazásbuild, amelytől az élő és közelgő eseményekhez minden országban PLUS kell, bármit mondanak is az országbeállítások. Alapértéke 0: nincs buildszabály.",
-            "effect": "Amíg a zár globális kapcsolója Be, az ettől a buildtől érkező kérések minden országban zárolva vannak, a régebbi buildek pedig az országbeállításokat követik. Az aktív napok száma minden builden a tag országa szerint alakul. Az utazási PLUS-szabály ugyanezt a buildet használja.",
+            "effect": "Amíg a zár globális kapcsolója Be, az ettől a buildtől érkező kérések minden országban zárolva vannak, a régebbi buildek pedig az országbeállításokat követik. Ha a Core kiszolgálja az aktív napokat, a számuk minden builden a tag országa szerint alakul. Az utazási PLUS-szabály ugyanezt a buildet használja.",
             "caution": "Ez a konzol mutatja a buildet, de nem módosítja. A kártyán ingyenesre állított ország csak a régebbi buildeken ingyenes."
           },
           "dates_plus_lock_trigger_days": {
             "title": "Aktív napok a fizetési képernyő előtt",
-            "purpose": "Hány aktív napja van egy PLUS nélküli tagnak, mielőtt az élő és közelgő eseményekhez PLUS kell, azokban az országokban, amelyeknek nincs saját számuk. Aktív nap az a nap, amelyen a tag AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez. 0 esetén a fizetési képernyő azonnal megjelenik.",
-            "effect": "Az utolsó aktív nap a végéig nyitva marad; a fizetési képernyő a tag egy későbbi napon küldött első kérésével kezdődik. A napot a tag eszközének időzónája adja meg (UTC, ha az nem ismert). A szám a tag teljes rögzített előzményét számolja, a PLUS-tagság napjait és azokat a napokat is, amikor a zár nem vonatkozott rá. Ahol a tagnak egyáltalán nem kell PLUS, ott a számnak nincs hatása.",
-            "caution": "Az új szám mindkét irányban azonnal érvényes: kisebb számnál a fizetési képernyő megjelenik azoknál, akiknek már volt ennyi aktív napjuk, nagyobbnál az események újra megnyílnak. Ha a tárolt értéket a Core nem tudja használni, a fenti alapérték érvényes."
+            "purpose": "Hány aktív napja van egy PLUS nélküli tagnak, mielőtt az élő és közelgő eseményekhez PLUS kell, azokban az országokban, amelyeknek nincs saját számuk, és azoknál a tagoknál, akiknek az országa nem ismert. Aktív nap az a nap, amelyen a tag AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez. Az újabb alkalmazásbuildeken csak az AreYouIn felületéről vagy a People eseménysorából megnyitott esemény számít; a régebbieken minden megnyitott esemény azon a napon, amelyen a tag listát is kapott (ez csak közelítés). 0 esetén a fizetési képernyő azonnal megjelenik.",
+            "effect": "Az utolsó aktív nap a végéig nyitva marad; a fizetési képernyő a tag egy későbbi napon küldött első kérésével kezdődik. A napot az az időzóna adja meg, amelyet a Core a tag eszközétől eltárolt (UTC, ha nincs ilyen). A szám a tag teljes rögzített előzményét számolja, azokat a napokat is, amikor a tag PLUS-tag volt, és azokat is, amikor a zár nem vonatkozott rá. Ahol a tagnak egyáltalán nem kell PLUS, ott a számnak nincs hatása.",
+            "caution": "Az új szám azonnal érvényes. Kisebb számnál a fizetési képernyő megjelenik azoknál, akiknek a mai nap előtt már megvolt ennyi aktív napjuk; nagyobbnál az események csak azoknál nyílnak meg újra, akiknek a mai nap előtt az új számnál kevesebb aktív napjuk volt. Ha a tárolt értéket a Core nem tudja használni, a fenti alapérték érvényes."
           },
           "dates_plus_lock_trigger_days_overrides": {
             "title": "Aktív napok a fizetési képernyő előtt, országonként",

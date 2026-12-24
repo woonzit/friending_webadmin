@@ -295,21 +295,27 @@ test("the card says what holds from the gate build and what on older builds, and
     assert.equal(/type="number"/.test(html), false);
     assert.ok(html.includes(`<option value="HUN" selected="">${hu} · HUN</option>`) && has("lockDefault", { value: t("free") }));
     assert.ok(has("daysHint", { minimum: 0, maximum: 100 }));
-    for (const item of ["day", "last", "zero", "zone", "history", "change"]) assert.ok(has(`daysHelp.${item}`), item);
+    for (const item of ["day", "source", "last", "zero", "zone", "history", "change"]) assert.ok(has(`daysHelp.${item}`), item);
     assert.ok(has("block.clean"));
   }
 });
 
-test("a Core without the active days: the switches only, and not a word about days", () => {
+test("a Core without the active days, or with rows this console cannot read: the switches only, and that the lock closes at once", () => {
   for (const locale of ["en", "hu"]) {
+    // A rolled-back Core (dd556095): the switches and the gate build, no day rows.
     const absent = render(locale, { read: ready({ ...LIVE, days: null }) });
+    const unreadable = render(locale, { read: plusLockSettings(readWith([...lockRows({ ...LIVE, days: null }), dayRows()[0]])) });
     assert.ok(absent.has("daysAbsent") && absent.has("copy") && absent.has("overridesHint") && absent.has("summaryGate", { build: 252 }));
-    for (const key of ["copyDays", "daysLabel", "overridesHintDays", "daysHelp.last"]) assert.equal(absent.has(key), false, key);
-    assert.equal(/inputMode="numeric"/.test(absent.html), false);
-    const broken = plusLockSettings(readWith([...lockRows({ ...LIVE, days: null }), dayRows()[0]]));
-    const unreadable = render(locale, { read: broken });
-    assert.ok(unreadable.has("daysUnreadable")); assert.equal(unreadable.has("daysLabel"), false);
-    assert.equal(/inputMode="numeric"/.test(unreadable.html), false);
+    // Core may well apply days it named in another shape: neither "can't open them" nor "until they have used their active days".
+    assert.ok(unreadable.has("daysUnreadable") && unreadable.has("copyUnreadable") && unreadable.has("overridesHint")); assert.equal(unreadable.has("copy"), false);
+    for (const [name, shown] of [["absent", absent], ["unreadable", unreadable]] as const) {
+      for (const key of ["copyDays", "daysLabel", "overridesHintDays", "buildHint", "daysHelp.day", "daysHelp.last"]) assert.equal(shown.has(key), false, `${name}: ${key}`);
+      assert.ok(shown.has("buildHintSwitches"), name); assert.equal(/inputMode="numeric"/.test(shown.html), false);
+      // Whatever is said of days here is said in the one notice, which names the consequence.
+      const notice = escaped(shown.t(name === "absent" ? "daysAbsent" : "daysUnreadable"));
+      assert.match(notice, locale === "en" ? /switching the lock on locks at once\./ : /a zár a bekapcsolásakor azonnal életbe lép\./);
+      assert.doesNotMatch(shown.html.replace(notice, ""), /active.day|aktív nap/i, name);
+    }
     // No gate build in the answer: the summary does not claim to be about every build.
     const rows = lockRows({ ...LIVE, days: null }).filter((item) => item.key !== PLUS_GATES_FROM_BUILD);
     const noBuild = render(locale, { read: plusLockSettings(readWith(rows)) });

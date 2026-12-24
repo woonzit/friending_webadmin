@@ -203,12 +203,24 @@ test("the copy is true for the active days, exists in both languages, and keeps 
     }
   }
   // What the card has to say (section 5): which day counts, that the last one stays open, what 0 means, whose time zone, the whole history.
-  const [day, last, zero, zone, history] = ["day", "last", "zero", "zone", "history"].map((key) => [en.plusLock.daysHelp[key], hu.plusLock.daysHelp[key]]);
+  const [day, source, last, zero, zone, history, change] = ["day", "source", "last", "zero", "zone", "history", "change"].map((key) => [en.plusLock.daysHelp[key], hu.plusLock.daysHelp[key]]);
+  // R7: which way of opening an event counts, and that the older builds do not say it.
+  assert.match(source[0], /newer app builds: only events opened from AreYouIn or from the events row on People count.+Older builds don't report it, so there any event opened on a day when a list was served counts\. That is an approximation\./);
+  assert.match(source[1], /újabb alkalmazásbuildeken.+csak az AreYouIn felületéről vagy a People eseménysorából.+régebbi buildek ezt nem közlik.+Ez csak közelítés\./);
+  // A higher number reopens nothing for a member who has that many days already.
+  assert.match(change[0], /higher one opens the events again only for members who had fewer active days before today than the new number/); assert.match(change[1], /csak azoknál a tagoknál nyílnak meg újra, akiknek a mai nap előtt az új számnál kevesebb aktív napjuk volt/);
+  assert.equal(en.plusLock.fallbackHint, "Applies to every country without its own value, and to members whose country is not known.");
+  assert.match(hu.plusLock.fallbackHint, /amelynek nincs saját értéke, és azokra a tagokra, akiknek az országa nem ismert/);
+  // The help dialog says the same of the setting.
+  const runtime = [en, hu].map((configuration) => configuration.runtimeHelp.settings[PLUS_LOCK_TRIGGER_DAYS]);
+  assert.match(runtime[0].purpose, /only events opened from AreYouIn or from the events row on People count; on older builds, any event opened on a day when a list was served \(an approximation\)/); assert.match(runtime[1].purpose, /ez csak közelítés/);
+  assert.match(runtime[0].caution, /only for members who had fewer active days before today/); assert.match(runtime[1].caution, /az új számnál kevesebb aktív napjuk volt/);
+  assert.match(runtime[0].effect, /time zone Core has stored from the member's device/); assert.match(runtime[1].effect, /amelyet a Core a tag eszközétől eltárolt/);
   assert.match(day[0], /got an AreYouIn list and opened an upcoming or ongoing event that no member hosts/); assert.match(day[1], /AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez/);
   assert.match(last[0], /stays open to its end/); assert.match(last[1], /a végéig nyitva marad/);
   assert.match(zero[0], /^0 means the paywall at once/); assert.match(zero[1], /^0 esetén a fizetési képernyő azonnal/);
-  assert.match(zone[0], /time zone of the member's device/); assert.match(zone[1], /a tag eszközének időzónája/);
-  assert.match(history[0], /whole recorded history/); assert.match(history[1], /teljes rögzített előzményt/);
+  assert.match(zone[0], /time zone Core has stored from the member's device/); assert.match(zone[1], /időzóna adja meg, amelyet a Core a tag eszközétől eltárolt/);
+  assert.match(history[0], /whole recorded history, including days as a PLUS member/); assert.match(history[1], /teljes rögzített előzményt.+amikor a tag PLUS-tag volt/);
   assert.match(en.plusLock.countryHelp, /current location in the app; without one, their signup location; without that, their App Store country/);
   assert.match(hu.plusLock.countryHelp, /jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa/);
   assert.match(en.runtimeHelp.settings.dates_plus_lock_global.purpose, /default is OFF/); assert.match(hu.runtimeHelp.settings.dates_plus_lock_global.purpose, /Alapértéke KI/);

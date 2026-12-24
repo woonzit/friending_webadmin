@@ -185,7 +185,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
             <div className="dates-leaderboard-row dates-plus-lock-row default">
               <div className="dates-leaderboard-name">
                 <strong>{t("buildLabel")}</strong>
-                <small>{t(gateBuild === 0 ? "buildHintNone" : "buildHint")}</small>
+                <small>{t(gateBuild === 0 ? "buildHintNone" : days ? "buildHint" : "buildHintSwitches")}</small>
               </div>
               <p className="dates-plus-lock-build">{gateBuild === 0 ? t("buildNone") : t("buildValue", { build: gateBuild })}</p>
             </div>
@@ -280,7 +280,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
         {days && (
           <div className="dates-leaderboard-help">
             <strong>{t("daysLabel")}</strong>
-            {(["day", "last", "zero", "zone", "history", "change"] as const).map((item) => <p key={item}>{t(`daysHelp.${item}`)}</p>)}
+            {(["day", "source", "last", "zero", "zone", "history", "change"] as const).map((item) => <p key={item}>{t(`daysHelp.${item}`)}</p>)}
           </div>
         )}
 
@@ -319,11 +319,12 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
 
   // This Core serves none of the lock's rows and nothing is being edited: there is no card.
   if (body === null && !served) return null;
-  const daysServed = (read.status === "ready" ? read.authority : state.authority)?.days.status === "ready";
+  // Only served days are spoken of; a Core without them locks at once, and of one this console cannot read it says neither.
+  const daysStatus = (read.status === "ready" ? read.authority : state.authority)?.days.status;
   return (
     <section className="panel dates-section dates-leaderboard" aria-labelledby="dates-plus-lock-title">
       <div className="panel-header">
-        <div><h2 id="dates-plus-lock-title">{t("title")}</h2><p>{t(daysServed ? "copyDays" : "copy")}</p><p>{t("countryHelp")}</p></div>
+        <div><h2 id="dates-plus-lock-title">{t("title")}</h2><p>{t(daysStatus === "ready" ? "copyDays" : daysStatus === "absent" ? "copy" : "copyUnreadable")}</p><p>{t("countryHelp")}</p></div>
         <button type="button" className="button button-secondary" disabled={state.busy} onClick={reload}>{common("refresh")}</button>
       </div>
       {read.status === "unreadable" || (body !== null && read.status !== "ready")
