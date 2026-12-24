@@ -11011,7 +11011,7 @@
         "title": "Live and upcoming events need PLUS",
         "copy": "When on, live and upcoming third-party events need PLUS at once. Members without PLUS see how many there are but can't open them. Activities hosted by members, events a member has already joined or marked, and the past 30 days stay open to everyone. PLUS members see everything.",
         "copyDays": "When on, members without PLUS can open live and upcoming third-party events until they have used their active days. After that they see how many there are, and opening one needs PLUS. Activities hosted by members, events a member has already joined or marked, and the past 30 days stay open to everyone. PLUS members see everything.",
-        "copyUnreadable": "Where members need PLUS for live and upcoming third-party events. Activities hosted by members, events a member has already joined or marked, and the past 30 days stay open to everyone. PLUS members see everything.",
+        "copyUnreadable": "Here you decide where live and upcoming third-party events need PLUS. Activities hosted by members, events a member has already joined or marked, and the past 30 days stay open to everyone. PLUS members see everything.",
         "countryHelp": "A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. Members of a country without its own setting get the value of \"Countries without their own setting\".",
         "globalLabel": "Global switch",
         "globalHint": "Off: nobody needs PLUS for live and upcoming events, whatever the countries below say.",
