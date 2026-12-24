@@ -14,9 +14,9 @@ import {
  * both answers: each of the two can be left on the default, and is then not stored for the country - so a later change
  * of the default number reaches the countries that never chose one.
  *
- * They are saved through `dates_configuration_save`, one row per command: up to five commands under one reason, sent
- * in the order of PLUS_LOCK_EDITABLE_KEYS and stopped at the first one that is not confirmed. What keeps a partly
- * written save honest:
+ * They are saved through `dates_configuration_save`, one row per command: up to five commands under one reason, stopped
+ * at the first one that is not confirmed. Members meet every state in between, and the save may stop at any of them, so
+ * the order is planned (`plusLockSaveOrder`). What keeps a partly written save honest:
  * - a command whose outcome is unknown is kept with its request key and is the next thing sent; only its receipt, a
  *   refusal that proves nothing was written, or a read the operator asked for releases it;
  * - what a save has already written is taken into the stored values at once, so the rest of the edits stay visible as
@@ -130,42 +130,101 @@ export function plusLockDraftIssue(draft: PlusLockDraft, days: PlusLockDays, kno
   return known !== null && draft.rows.some((row) => !known.has(row.country)) ? "vocabulary" : null;
 }
 
-const mapText = (map: Readonly<Record<string, boolean | number>>) => JSON.stringify(Object.fromEntries(Object.keys(map).sort().map((code) => [code, map[code]])));
-/**
- * The stored values in the form Core's `dates_configuration_save` reads for each row: a switch as a boolean (the bridge
- * writes "1" / "0"), the number of days as a number (the bridge writes its decimal digits), a map as the JSON text of
- * an object, countries sorted, `{}` when empty. The days only while they are served.
- */
-type WireValues = Partial<Record<PlusLockEditableKey, boolean | number | string>>;
-function storedValues({ switches, days }: Pick<PlusLockAuthority, "switches" | "days">): WireValues {
-  return { [PLUS_LOCK_GLOBAL]: switches.global, [PLUS_LOCK_LIVE_EVENTS]: switches.fallback, [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: mapText(switches.overrides),
-    ...(days.status === "ready" ? { [PLUS_LOCK_TRIGGER_DAYS]: days.fallback, [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: mapText(days.overrides) } : {}) };
-}
+/** The five rows' values, each under its own key: what Core stores and decides by. Without served days the two numbers are 0 and {}: such a Core locks at once. */
+type PlusLockPolicy = {
+  [PLUS_LOCK_GLOBAL]: boolean;
+  [PLUS_LOCK_LIVE_EVENTS]: boolean;
+  [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: Readonly<Record<string, boolean>>;
+  [PLUS_LOCK_TRIGGER_DAYS]: number;
+  [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: Readonly<Record<string, number>>;
+};
+const storedPolicy = ({ switches, days }: Pick<PlusLockAuthority, "switches" | "days">): PlusLockPolicy => ({
+  [PLUS_LOCK_GLOBAL]: switches.global, [PLUS_LOCK_LIVE_EVENTS]: switches.fallback, [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: switches.overrides,
+  [PLUS_LOCK_TRIGGER_DAYS]: days.status === "ready" ? days.fallback : 0, [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: days.status === "ready" ? days.overrides : {},
+});
 /**
  * What a draft without an issue would store. An answer left on the default is not stored; rows without a country are
  * no part of it. (A text that is no number becomes NaN, which the bridge refuses, never 0.)
  */
-function draftValues(draft: PlusLockDraft, days: PlusLockDays): WireValues {
+function draftPolicy(draft: PlusLockDraft, days: PlusLockDays): PlusLockPolicy {
   const rows = draft.rows.filter((row) => row.country !== "");
   const switches = { global: draft.global, fallback: draft.fallback,
     overrides: Object.fromEntries(rows.filter((row) => row.lock !== "default").map((row) => [row.country, row.lock === "needed"])) };
-  if (days.status !== "ready") return storedValues({ switches, days });
+  if (days.status !== "ready") return storedPolicy({ switches, days });
   const typed = (raw: string) => plusLockTypedDays(raw, days) ?? Number.NaN;
-  return storedValues({ switches, days: { ...days, fallback: typed(draft.days),
+  return storedPolicy({ switches, days: { ...days, fallback: typed(draft.days),
     overrides: Object.fromEntries(rows.filter((row) => row.days !== "").map((row) => [row.country, typed(row.days)])) } });
 }
 
-/** The rows a save of this draft (one without an issue) would write, in the order it writes them. */
+const mapText = (map: Readonly<Record<string, boolean | number>>) => JSON.stringify(Object.fromEntries(Object.keys(map).sort().map((code) => [code, map[code]])));
+/**
+ * A row's value in the form Core's `dates_configuration_save` reads: a switch as a boolean (the bridge writes "1" /
+ * "0"), the number of days as a number (the bridge writes its decimal digits), a map as the JSON text of an object,
+ * countries sorted, `{}` when empty (Core refuses a list, also an empty one).
+ */
+function wireValue(policy: PlusLockPolicy, key: PlusLockEditableKey): boolean | number | string {
+  const value = policy[key];
+  return typeof value === "object" ? mapText(value) : value;
+}
+const servedKeys = ({ days }: PlusLockAuthority): PlusLockEditableKey[] =>
+  PLUS_LOCK_EDITABLE_KEYS.filter((key) => days.status === "ready" || (key !== PLUS_LOCK_TRIGGER_DAYS && key !== PLUS_LOCK_TRIGGER_DAYS_OVERRIDES));
+
+/** The rows a save of this draft (one without an issue) would write. */
 export function plusLockChangedKeys(authority: PlusLockAuthority, draft: PlusLockDraft): PlusLockEditableKey[] {
-  const stored = storedValues(authority), next = draftValues(draft, authority.days);
-  return PLUS_LOCK_EDITABLE_KEYS.filter((key) => Object.hasOwn(stored, key) && (authority.invalid.includes(key) || next[key] !== stored[key]));
+  const stored = storedPolicy(authority), next = draftPolicy(draft, authority.days);
+  return servedKeys(authority).filter((key) => authority.invalid.includes(key) || wireValue(next, key) !== wireValue(stored, key));
+}
+
+/**
+ * How many active days a member of `country` ("": one without a value of its own, or not known) has before the lock,
+ * `Infinity` where the lock does not apply: the smaller, the stricter. `gated`: on an app build at or above the build rule.
+ */
+function daysBeforeLock(policy: PlusLockPolicy, country: string, gated: boolean): number {
+  const own = <T>(map: Readonly<Record<string, T>>): T | undefined => Object.hasOwn(map, country) ? map[country] : undefined;
+  if (!policy[PLUS_LOCK_GLOBAL] || !(gated || (own(policy[PLUS_LOCK_LIVE_EVENTS_OVERRIDES]) ?? policy[PLUS_LOCK_LIVE_EVENTS]))) return Number.POSITIVE_INFINITY;
+  return own(policy[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]) ?? policy[PLUS_LOCK_TRIGGER_DAYS];
+}
+
+/**
+ * The order in which a save of this draft (one without an issue) writes its rows, or `null` when there is no safe one.
+ * Safe: after none of the rows does any country have a stricter lock than the stricter of its lock before and after the
+ * whole save, on the app builds under the build rule and on those before it. So a save that stops half way, or that a
+ * request falls into, never locks a member who is open both before and after it (D-173, W01).
+ *
+ * The global switch goes first when it is turned off and last when it is turned on: nobody is locked while it is off.
+ * Otherwise the first safe order is taken, tried in the order of PLUS_LOCK_EDITABLE_KEYS (four rows, so at most 24).
+ */
+export function plusLockSaveOrder(authority: PlusLockAuthority, draft: PlusLockDraft): PlusLockEditableKey[] | null {
+  const from = storedPolicy(authority), to = draftPolicy(draft, authority.days), changed = plusLockChangedKeys(authority, draft);
+  if (from[PLUS_LOCK_GLOBAL] !== to[PLUS_LOCK_GLOBAL]) {
+    const others = changed.filter((key) => key !== PLUS_LOCK_GLOBAL);
+    return to[PLUS_LOCK_GLOBAL] ? [...others, PLUS_LOCK_GLOBAL] : [PLUS_LOCK_GLOBAL, ...others];
+  }
+  const countries = new Set(["", ...[from, to].flatMap((policy) => [...Object.keys(policy[PLUS_LOCK_LIVE_EVENTS_OVERRIDES]), ...Object.keys(policy[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES])])]);
+  // Without a build rule there are no builds under it; while Core does not say, there may be.
+  const members = [...countries].flatMap((country) => (authority.gateBuild === 0 ? [false] : [false, true]).map((gated) => ({ country, gated,
+    floor: Math.min(daysBeforeLock(from, country, gated), daysBeforeLock(to, country, gated)) })));
+  const safe = (policy: PlusLockPolicy) => members.every(({ country, gated, floor }) => daysBeforeLock(policy, country, gated) >= floor);
+  const ordered = (policy: PlusLockPolicy, rest: readonly PlusLockEditableKey[]): PlusLockEditableKey[] | null => {
+    if (rest.length === 0) return [];
+    for (const key of rest) {
+      const next = { ...policy, [key]: to[key] };
+      const after = safe(next) ? ordered(next, rest.filter((item) => item !== key)) : null;
+      if (after !== null) return [key, ...after];
+    }
+    return null;
+  };
+  return ordered(from, changed);
 }
 
 export type PlusLockCommand = { key: PlusLockEditableKey; value: boolean | number | string; expected_revision: number; reason: string; idempotency_key: string };
-/** One `dates_configuration_save` command per changed row, each fenced by its own revision and with its own request key. */
+/**
+ * One `dates_configuration_save` command per changed row, in a safe order, each fenced by its own revision and with its
+ * own request key. None when no order is safe: the operator has to split the change (`plusLockSaveBlock`).
+ */
 export function plusLockPlan(authority: PlusLockAuthority, draft: PlusLockDraft, reason: string, mintKey: () => string): PlusLockCommand[] {
-  const next = draftValues(draft, authority.days);
-  return plusLockChangedKeys(authority, draft).map((key) => ({ key, value: next[key]!, expected_revision: authority.revisions[key]!, reason, idempotency_key: mintKey() }));
+  const next = draftPolicy(draft, authority.days);
+  return (plusLockSaveOrder(authority, draft) ?? []).map((key) => ({ key, value: wireValue(next, key), expected_revision: authority.revisions[key]!, reason, idempotency_key: mintKey() }));
 }
 
 /**
@@ -228,8 +287,9 @@ export const plusLockEdited = (state: PlusLockEditorState): boolean => state.aut
   && meaning(state.draft) !== meaning(plusLockDraft(state.authority));
 /** Unsaved edits or a command in doubt: what a reload must not silently replace. */
 export const plusLockHold = (state: PlusLockEditorState): boolean => state.queue.length > 0 || plusLockEdited(state);
-const identity = ({ switches, days, gateBuild, revisions, invalid }: PlusLockAuthority) => JSON.stringify([storedValues({ switches, days }), days.status,
-  days.status === "ready" ? [days.minimum, days.maximum] : null, gateBuild, PLUS_LOCK_EDITABLE_KEYS.map((key) => revisions[key] ?? null), invalid]);
+const identity = (authority: PlusLockAuthority) => JSON.stringify([servedKeys(authority).map((key) => wireValue(storedPolicy(authority), key)), authority.days.status,
+  authority.days.status === "ready" ? [authority.days.minimum, authority.days.maximum] : null, authority.gateBuild,
+  PLUS_LOCK_EDITABLE_KEYS.map((key) => authority.revisions[key] ?? null), authority.invalid]);
 
 /** The state after a read (`authority`) of other stored values than those the card had (`before`), under `draft`. */
 function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusLockDraft, authority: PlusLockAuthority): PlusLockEditorState {
@@ -279,7 +339,8 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
   }
 }
 
-type PlusLockSaveBlock = "readOnly" | "clean" | "reason" | PlusLockDraftIssue;
+/** `split`: in every order the rows would for a moment lock somebody more strictly than before and after the save. */
+type PlusLockSaveBlock = "readOnly" | "clean" | "split" | "reason" | PlusLockDraftIssue;
 /** Why nothing can be saved now, or `null`. */
 export function plusLockSaveBlock(state: PlusLockEditorState, canManage: boolean, known: ReadonlySet<string> | null): PlusLockSaveBlock | null {
   if (!canManage) return "readOnly";
@@ -289,6 +350,7 @@ export function plusLockSaveBlock(state: PlusLockEditorState, canManage: boolean
   const issue = plusLockDraftIssue(state.draft, state.authority.days, known);
   if (issue !== null) return issue;
   if (plusLockChangedKeys(state.authority, state.draft).length === 0) return "clean";
+  if (plusLockSaveOrder(state.authority, state.draft) === null) return "split";
   return state.reason.trim().length < PLUS_LOCK_REASON_MIN ? "reason" : null;
 }
 

@@ -14,7 +14,7 @@ import {
 } from "../lib/datesPlusLock.ts";
 import {
   PLUS_LOCK_EDITOR_INITIAL, normalizeDatesPlusLockProxyBody, plusLockChangedKeys, plusLockDraft, plusLockDraftIssue, plusLockEditorReducer, plusLockHold, plusLockPlan,
-  plusLockSaveBlock, plusLockSaveQueue, plusLockTypedDays,
+  plusLockSaveBlock, plusLockSaveOrder, plusLockSaveQueue, plusLockTypedDays,
   type PlusLockCommand, type PlusLockDraft, type PlusLockEditorAction, type PlusLockEditorState, type PlusLockRow,
 } from "../lib/datesPlusLockEditor.ts";
 import { dayRows, lockRows, readWith, switchRows } from "./support/plusLockRows.mts";
@@ -395,6 +395,107 @@ function hand(root: ReactTestInstance, page: { reads: number; reload: () => Prom
 }
 const DEFAULT = EN.datesAdmin.configuration.plusLock.fallbackLabel as string, SAVE = EN.common.save as string;
 const written = (commands: PlusLockCommand[]) => commands.map(({ key, value, expected_revision }) => [key, value, expected_revision]);
+
+const authorityIn = (core: FakeCore): PlusLockAuthority => { const read = core.read(); assert.ok(read.status === "ready"); return read.authority; };
+/** What a member meets, written apart from the planner: active days before the lock, Infinity without a lock. "": a country without its own value. */
+function openFor({ switches, days }: PlusLockAuthority, country: string, gated: boolean): number {
+  if (!switches.global) return Infinity;
+  const needed = gated ? true : country in switches.overrides ? switches.overrides[country] : switches.fallback;
+  if (!needed) return Infinity;
+  assert.ok(days.status === "ready");
+  return country in days.overrides ? days.overrides[country] : days.fallback;
+}
+const MEMBERS = ["", "CAN", "DEU", "GBR", "HUN", "USA"].flatMap((country) => [false, true].map((gated) => [country, gated] as const));
+/**
+ * The plan for `patch` on a page that shows `values`, stopped after every number of commands: nobody ever has a stricter
+ * lock than the stricter of theirs before and after, and what is left is planned from there and leads to the same state.
+ */
+function walk(values: Rows, patch: Partial<PlusLockDraft>): string[] {
+  const start = opened(authorityOf(values)), wanted = { ...start.draft!, ...patch }, members = MEMBERS.filter(([, gated]) => !gated || values.build !== 0);
+  const plan = plusLockPlan(start.authority!, wanted, "A reason", minter());
+  assert.notEqual(plan.length, 0);
+  const parsed = (command: PlusLockCommand) => typeof command.value === "string" ? JSON.parse(command.value) : command.value;
+  const all = fakeCore(values); for (const command of plan) all.write(command.key, parsed(command));
+  const end = authorityIn(all);
+  for (let stop = 1; stop <= plan.length; stop++) {
+    const core = fakeCore(values); for (const command of plan.slice(0, stop)) core.write(command.key, parsed(command));
+    for (const [country, gated] of members)
+      assert.ok(openFor(authorityIn(core), country, gated) >= Math.min(openFor(start.authority!, country, gated), openFor(end, country, gated)), `${plan.slice(0, stop).map((command) => command.key)}: ${country || "no country"}${gated ? ", gate build" : ""}`);
+    // The next command failed: the card reads what is stored and plans the rest anew.
+    const failed = reduce(edit(start, patch), { type: "reason", value: "A reason" }, { type: "saveStarted", queue: plan }, ...plan.slice(0, stop).map((command): PlusLockEditorAction => ({ type: "commandAnswered", response: receiptOf(command) })),
+      ...(stop < plan.length ? [{ type: "commandAnswered", response: STALE } as const] : []), { type: "authority", authority: authorityIn(core), force: false });
+    const rest = plusLockSaveQueue(failed, true, KNOWN, minter());
+    assert.deepEqual(rest.map((command) => command.key).sort(), plan.slice(stop).map((command) => command.key).sort());
+    for (const command of rest) { core.write(command.key, parsed(command)); for (const [country, gated] of members) assert.ok(openFor(authorityIn(core), country, gated) >= Math.min(openFor(start.authority!, country, gated), openFor(end, country, gated)), `the rest: ${country}`); }
+    assert.deepEqual([authorityIn(core).switches, authorityIn(core).days], [end.switches, end.days]);
+  }
+  return plan.map((command) => command.key);
+}
+
+test("a save is planned: whatever command it stops at, no country has a stricter lock than before or after it", () => {
+  // Off goes first, also when the same save sets the number to 0; On goes last.
+  assert.deepEqual(walk({ ...LIVE }, { global: false, days: "0" }), [PLUS_LOCK_GLOBAL, PLUS_LOCK_TRIGGER_DAYS]);
+  assert.deepEqual(walk({ build: 252 }, { global: true, days: "0", rows: [row("HUN", "default", "20")] }), [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_GLOBAL]);
+  // The general number goes down, and one country is to keep its ten days: its number first, although it is Free on older builds.
+  assert.deepEqual(walk({ ...LIVE, overrides: { HUN: false } }, { days: "0", rows: [row("HUN", "free", "10")] }), [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_TRIGGER_DAYS]);
+  // The general number goes up and the country gives its own up: the general number first.
+  assert.deepEqual(walk({ ...LIVE, days: 0, countryDays: { HUN: 10 }, overrides: [] }, { days: "10", rows: [] }), [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]);
+  // The same of the switches: toward locking the free country first, toward opening the default first.
+  assert.deepEqual(walk({ global: true, build: 0, overrides: [] }, { fallback: true, rows: [row("HUN", "free")] }), [PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS]);
+  assert.deepEqual(walk({ global: true, build: 0, fallback: true, overrides: { HUN: false } }, { fallback: false, rows: [] }), [PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES]);
+  // Both at once: Hungary becomes locked with days of its own, the United States free.
+  assert.deepEqual(walk({ ...LIVE, days: 0, overrides: { HUN: false, USA: true } }, { rows: [row("HUN", "needed", "10"), row("USA", "free")] }), [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS_OVERRIDES]);
+});
+
+test("a change without a safe order is refused before anything is sent, and goes through in two steps", async () => {
+  // PLUS and the days of two countries swapped: whichever map goes first, one of them is locked at once in between.
+  const values: Rows = { global: true, build: 260, overrides: { HUN: false, USA: true }, countryDays: { HUN: 0, USA: 10 } };
+  const swapped = [row("HUN", "needed", "10"), row("USA", "free", "0")];
+  for (const build of [0, 252, 260]) {
+    const state = reduce(edit(opened(authorityOf({ ...values, build })), { rows: swapped }), { type: "reason", value: "Swap" });
+    assert.equal(plusLockSaveOrder(state.authority!, state.draft!), null);
+    assert.equal(plusLockSaveBlock(state, true, KNOWN), "split"); assert.deepEqual(plusLockSaveQueue(state, true, KNOWN, noMint), []);
+  }
+  // With the global switch Off nobody is locked in between.
+  assert.deepEqual(walk({ ...values, global: false }, { rows: swapped }), [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS_OVERRIDES]);
+  const core = fakeCore(values);
+  await mounted(core, async (card) => {
+    await card.setLock("Hungary", "needed"); await card.setDays("Hungary", "10"); await card.setLock("United States", "free"); await card.setDays("United States", "0"); await card.reason("Swap");
+    assert.ok(card.says().includes(say("block.split"))); assert.equal(card.button(SAVE).props.disabled, true);
+    await card.press(SAVE);
+    assert.equal(core.sent.length, 0);
+    // What opens first: the United States free, ten days for Hungary; then the rest.
+    await card.setLock("Hungary", "free"); await card.setDays("United States", "10"); await card.press(SAVE);
+    await card.setLock("Hungary", "needed"); await card.setDays("United States", "0"); await card.reason("Swap, second step"); await card.press(SAVE);
+    assert.deepEqual(written(core.sent), [[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"HUN":10,"USA":10}', 0], [PLUS_LOCK_LIVE_EVENTS_OVERRIDES, '{"HUN":false,"USA":false}', 0],
+      [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"HUN":10,"USA":0}', 1], [PLUS_LOCK_LIVE_EVENTS_OVERRIDES, '{"HUN":true,"USA":false}', 1]]);
+    assert.ok(card.says().includes(say("saved")));
+  });
+});
+
+test("the planner against every order: a plan it finds is safe, and where it finds none there is none", () => {
+  // mulberry32: the same 2000 pairs of policies on every run.
+  let seed = 20261224;
+  const random = (below: number) => { seed = (seed + 0x6d2b79f5) | 0; let bits = Math.imul(seed ^ (seed >>> 15), 1 | seed); bits = (bits + Math.imul(bits ^ (bits >>> 7), 61 | bits)) ^ bits; return ((bits ^ (bits >>> 14)) >>> 0) % below; };
+  const policy = () => ({ fallback: random(2) === 1, days: [0, 3, 10, 10][random(4)],
+    overrides: Object.fromEntries(["HUN", "USA"].filter(() => random(9) > 0).map((code) => [code, random(2) === 1])), countryDays: Object.fromEntries(["HUN", "USA"].filter(() => random(9) > 0).map((code) => [code, [0, 3, 10, 10][random(4)]])) });
+  const orders = <T,>(items: readonly T[]): T[][] => items.length === 0 ? [[]] : items.flatMap((item, at) => orders([...items.slice(0, at), ...items.slice(at + 1)]).map((rest) => [item, ...rest]));
+  const found = { safe: 0, none: 0 };
+  for (let round = 0; round < 2000; round++) {
+    const build = [0, 252][random(2)], from = policy(), to = policy();
+    const start = authorityOf({ global: true, build, ...from }), end = authorityOf({ global: true, build, ...to }), changed = plusLockChangedKeys(start, plusLockDraft(end));
+    const part = { [PLUS_LOCK_TRIGGER_DAYS]: "days", [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: "countryDays", [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: "overrides", [PLUS_LOCK_LIVE_EVENTS]: "fallback", [PLUS_LOCK_GLOBAL]: "global" } as const;
+    const isSafe = (order: readonly string[]) => order.every((_, at) => {
+      const values: Record<string, unknown> = { global: true, build, ...from }; for (const key of order.slice(0, at + 1)) values[part[key as keyof typeof part]] = (to as Record<string, unknown>)[part[key as keyof typeof part]];
+      const between = authorityOf(values);
+      return MEMBERS.every(([country, gated]) => (gated && build === 0) || openFor(between, country, gated) >= Math.min(openFor(start, country, gated), openFor(end, country, gated)));
+    });
+    const order = plusLockSaveOrder(start, plusLockDraft(end));
+    if (order === null) { found.none++; assert.equal(orders(changed).some(isSafe), false, JSON.stringify({ build, from, to })); }
+    else { found.safe++; assert.deepEqual([...order].sort(), [...changed].sort()); assert.ok(isSafe(order), JSON.stringify({ build, from, to, order })); }
+  }
+  assert.ok(found.safe > 1000 && found.none > 25, JSON.stringify(found));
+});
 
 test("typed, saved, reloaded: the commands leave the browser in order, stop at the refused one, and the edits stay", async () => {
   // Somebody else turned the global switch on and off again after the page was read: only that row has moved on.

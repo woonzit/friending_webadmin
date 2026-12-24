@@ -11095,6 +11095,7 @@
         "block": {
           "readOnly": "Nincs jogosultságod a PLUS-zár módosításához.",
           "clean": "Nincs nem mentett módosítás.",
+          "split": "Ezek a módosítások nem menthetők egyszerre. A Core egymás után tárolja őket, és bármelyik sorrendben lennének tagok, akikre átmenetileg szigorúbb zár vonatkozna, mint a mentés előtt és után. Előbb azokat mentsd el, amelyek megnyitják az eseményeket (Ingyenes vagy nagyobb szám), és csak utána a szigorúbbakat.",
           "country": "Minden sorhoz válassz országot.",
           "duplicateCountry": "Egy országnak nem lehet két sora.",
           "inherits": "Minden felsorolt országnak kell legalább egy saját érték. Állíts be egyet, vagy távolítsd el az országot.",

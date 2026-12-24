@@ -11096,6 +11096,7 @@
         "block": {
           "readOnly": "You do not have permission to change the PLUS lock.",
           "clean": "There are no unsaved changes.",
+          "split": "These changes can't be saved together. Core stores them one after the other, and in every order some members would for a moment have a stricter lock than both before and after the save. Save the changes that open events first (Free, or a higher number), then the stricter ones.",
           "country": "Choose a country for every row.",
           "duplicateCountry": "The same country can't have two rows.",
           "inherits": "Every listed country needs a value of its own. Set one, or remove the country.",
