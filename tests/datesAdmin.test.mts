@@ -203,6 +203,9 @@ const EXPECTED_RUNTIME_HELP_KEYS = [
   "dates_plus_lock_global",
   "dates_plus_lock_live_events",
   "dates_plus_lock_live_events_overrides",
+  "plus_gates_from_build",
+  "dates_plus_lock_trigger_days",
+  "dates_plus_lock_trigger_days_overrides",
   "travel_plus_gate_global",
 ] as const;
 

@@ -110,25 +110,30 @@ export function datesExternalAdminContractParams(action: string): Record<string,
 }
 
 /**
- * D-154 / D-154d (T-941, T-947): the PLUS lock console selector. With value 2 Core
- * serves the THREE rows of the "Live and upcoming events need PLUS" card
- * (`dates_plus_lock_global` first, then `dates_plus_lock_live_events` and its
- * per-country map) in the configuration read, and lets them be saved, ONLY for a
- * request that carries BOTH the intake selector above and this one
- * (team/handoffs/areyouin-plus-lock-countries.md, "Console contract"). Value 1 is
- * the released console's two rows; any other value, or none, serves none of them,
- * and the read is byte-identical to the intake console's. A Core from before the
- * lock reads named parameters only and ignores it, and a Core that knows only
- * value 1 serves no rows for 2 (the card is absent), so it is sent on the
+ * D-154 / D-154d / D-172 (T-941, T-947): the PLUS lock console selector. With value 3 Core
+ * serves the three switch rows of the "Live and upcoming events need PLUS" card
+ * (`dates_plus_lock_global`, `dates_plus_lock_live_events` and its per-country map) and the
+ * gate build (`plus_gates_from_build`) in the configuration read, and lets them be saved, ONLY for a
+ * request that carries BOTH the intake selector above and this one. Values 1 and 2 are
+ * released consoles' rows (without the global switch, without the gate build); any other value, or none,
+ * serves none of them, and the read is byte-identical to the intake console's. It is sent on the
  * configuration read and save only, and only beside the intake selector, without
  * which it asks for nothing.
+ *
+ * D-173 (T-993, team/handoffs/areyouin-active-days-paywall.md, section 4): the active days before the
+ * paywall have a selector of their own, exactly 1, sent beside the lock's. With both Core also serves
+ * `dates_plus_lock_trigger_days` and `dates_plus_lock_trigger_days_overrides`. It is separate so that a Core
+ * from before the active days, or one rolled back to it, which reads named parameters only and ignores it, still
+ * serves the switches: the operator keeps control of a live paywall, only the days are missing.
  */
-const DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR: DatesAdminContractSelector = { parameter: "dates_plus_lock_admin_contract_version", value: 2 };
+const DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR: DatesAdminContractSelector = { parameter: "dates_plus_lock_admin_contract_version", value: 3 };
+const DATES_ADMIN_FREE_DAYS_CONTRACT_SELECTOR: DatesAdminContractSelector = { parameter: "dates_plus_free_days_admin_contract_version", value: 1 };
 export const DATES_ADMIN_PLUS_LOCK_ROUTES: readonly string[] = ["dates_configuration", "dates_configuration_save"];
 export function datesAdminPlusLockContractParams(action: string, selector: DatesAdminContractSelector | null = DATES_ADMIN_INTAKE_CONTRACT_SELECTOR):
   Record<string, number | string> {
   return selector !== null && DATES_ADMIN_PLUS_LOCK_ROUTES.includes(action)
-    ? { [DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR.parameter]: DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR.value } : {};
+    ? { [DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR.parameter]: DATES_ADMIN_PLUS_LOCK_CONTRACT_SELECTOR.value,
+      [DATES_ADMIN_FREE_DAYS_CONTRACT_SELECTOR.parameter]: DATES_ADMIN_FREE_DAYS_CONTRACT_SELECTOR.value } : {};
 }
 
 /**

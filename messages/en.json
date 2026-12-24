@@ -11009,7 +11009,8 @@
       },
       "plusLock": {
         "title": "Live and upcoming events need PLUS",
-        "copy": "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything.",
+        "copy": "When on, live and upcoming third-party events need PLUS. Members without PLUS see how many there are but can't open them. Activities hosted by members, events a member has already joined or marked, and the past 30 days stay open to everyone. PLUS members see everything.",
+        "copyDays": "When on, members without PLUS can open live and upcoming third-party events until they have used their active days. After that they see how many there are, and opening one needs PLUS. Activities hosted by members, events a member has already joined or marked, and the past 30 days stay open to everyone. PLUS members see everything.",
         "countryHelp": "A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. Members of a country without its own setting get the value of \"Countries without their own setting\".",
         "globalLabel": "Global switch",
         "globalHint": "Off: nobody needs PLUS for live and upcoming events, whatever the countries below say.",
@@ -11017,20 +11018,88 @@
         "fallbackHint": "Applies to every country not listed under \"Per country\", and to members whose country is not known.",
         "overridesLabel": "Per country",
         "overridesHint": "A country listed here gets its own value instead of the one above.",
+        "overridesHintDays": "A country listed here can have its own lock, its own number of active days, or both. What stays on the default follows the row above.",
         "overridesFieldLabel": "Countries (JSON)",
-        "overridesFieldHelp": "Map uppercase three-letter ISO country codes (for example USA, CAN, GBR) to true (PLUS needed) or false (free). Use an empty object to list no country. Core validates the codes.",
-        "overridesListed": "Listed: {values}",
         "unknownCountry": "{code} (unknown code)",
         "on": "On",
         "off": "Off",
         "needed": "PLUS needed",
         "free": "Free",
+        "buildLabel": "Every country from an app build",
+        "buildHint": "While the global switch is on, this app build and later ones need PLUS in every country, also in a country set to Free. The number of active days still follows the member's country. Shown for information; it can't be changed here.",
+        "buildHintNone": "No build rule is set, so the country settings decide on every app build. Shown for information; it can't be changed here.",
+        "buildValue": "Build {build} and later",
+        "buildNone": "Not set",
+        "buildUnknown": "Core did not say from which app build PLUS is needed in every country. The country settings may not apply to newer builds.",
+        "freeOlderOnly": "Free only on app builds before {build}. Build {build} and later need PLUS here too.",
+        "lockLabel": "Live and upcoming events",
+        "lockDefault": "Default ({value})",
+        "daysLabel": "Active days before the paywall",
+        "daysHint": "A whole number from {minimum} to {maximum}. 0 shows the paywall at once.",
+        "daysDefault": "Default ({days})",
+        "daysDefaultUnknown": "Default",
+        "daysInvalid": "Enter a whole number from {minimum} to {maximum}, digits only.",
+        "daysInvalidCountry": "Enter a whole number from {minimum} to {maximum}, digits only, or leave it blank for the default.",
+        "daysAbsent": "This Core does not serve the active-day settings, so this card shows the switches only.",
+        "daysMapInvalid": "The stored numbers of the countries can't be used. Until they are saved again, members of every known country get this many active days, whatever the default number is: {days}.",
+        "daysUnreadable": "Core sent the active-day settings in a shape this console cannot read, so they are not shown and can't be changed here. The switches below are not affected.",
+        "daysHelp": {
+          "day": "What counts: a day on which the member got an AreYouIn list and opened an upcoming or ongoing event that no member hosts. Several events on the same day still make one active day.",
+          "last": "The last active day stays open to its end. If the number is 10, the tenth active day is still open, and the paywall starts the next day.",
+          "zero": "0 means the paywall at once, with no active days.",
+          "zone": "A day starts and ends in the time zone of the member's device, or in UTC when that is not known.",
+          "history": "The number counts each member's whole recorded history, including days with PLUS and days when the lock did not apply to them.",
+          "change": "A new number applies at once. A lower one shows the paywall to members who already had that many active days before today; a higher one opens the events again."
+        },
+        "rowInherits": "Both values are the default. Set at least one, or remove the country.",
+        "buildsAll": "Now",
+        "buildsBefore": "App builds before {build}",
+        "buildsUnknown": "By country",
         "summaryOff": "Now: off everywhere (global switch Off)",
-        "summaryEverywhere": "Now: PLUS needed everywhere",
-        "summaryNowhere": "Now: free everywhere (no country needs PLUS)",
-        "summaryNeededIn": "Now: PLUS needed in {countries}; free everywhere else",
-        "summaryFreeIn": "Now: free in {countries}; PLUS needed everywhere else",
-        "unreadable": "Core sent this switch in a shape this console cannot read, so its state is not shown. Reload the page; if it stays, check the Core release.",
+        "summaryGate": "App build {build} and later: PLUS needed in every country",
+        "summaryEverywhere": "{builds}: PLUS needed everywhere",
+        "summaryNowhere": "{builds}: free everywhere (no country needs PLUS)",
+        "summaryNeededIn": "{builds}: PLUS needed in {countries}; free everywhere else",
+        "summaryFreeIn": "{builds}: free in {countries}; PLUS needed everywhere else",
+        "summaryDays": "Active days before the paywall: {days, plural, =0 {0 (at once)} other {#}}.",
+        "summaryDaysCountries": "Countries with a different number: {countries}.",
+        "summaryDaysCountry": "{country}: {days, plural, =0 {0 (at once)} other {#}}",
+        "unreadable": "Core sent this switch in a shape this console cannot read, so its current state is not known here. Reload the page; if it stays, check the Core release.",
+        "invalidStored": "Core reports the stored value of these settings as invalid: {settings}. The card shows what is in effect instead; saving replaces the stored value.",
+        "rebased": "The stored settings changed in the meantime. Your unsaved changes were kept; check them, then save again.",
+        "vocabularyWarning": "Core does not know these stored countries; replace or remove them before saving: {codes}.",
+        "countriesLoading": "Loading the list of countries…",
+        "countriesError": "The list of countries could not be loaded, so the country rows can't be changed now.",
+        "country": "Country",
+        "selectCountry": "Select a country",
+        "addCountry": "Add country",
+        "removeCountry": "Remove",
+        "emptyCountries": "No country has its own setting.",
+        "settings": {
+          "dates_plus_lock_trigger_days": "the default number of active days",
+          "dates_plus_lock_trigger_days_overrides": "the active days of the countries",
+          "dates_plus_lock_live_events_overrides": "the locks of the countries",
+          "dates_plus_lock_live_events": "the lock of the countries without their own setting",
+          "dates_plus_lock_global": "the global switch"
+        },
+        "saved": "The PLUS lock settings were saved.",
+        "refused": "Not saved: {setting} ({error}).",
+        "refusedStale": "Not saved: someone else changed {setting} in the meantime. Your changes were kept; check them against the current values, then save again.",
+        "savedBefore": "Saved before it: {settings}.",
+        "unknown": "The result of saving {setting} is unknown, and the fields are locked until it is settled. The exact request is retained: “Confirm / retry save” sends it again without duplicating the change, then saves the rest. The other way out is “Reload from server”: it shows what is actually stored and drops the retained request and your local edits.",
+        "discard": "Discard the unsaved PLUS lock changes and reload the stored settings?",
+        "discardPending": "Reload the PLUS lock settings from the server? The retained save request and your local edits are dropped; whatever the server stored stays.",
+        "blockReason": "Enter a reason of at least {min} characters to save.",
+        "block": {
+          "readOnly": "You do not have permission to change the PLUS lock.",
+          "clean": "There are no unsaved changes.",
+          "country": "Choose a country for every row.",
+          "duplicateCountry": "The same country can't have two rows.",
+          "inherits": "Every listed country needs a value of its own. Set one, or remove the country.",
+          "days": "Correct the default number of active days before saving.",
+          "countryDays": "Correct every flagged number of active days before saving.",
+          "vocabulary": "Replace or remove every flagged country before saving."
+        },
         "overridesInvalid": "Enter a JSON object that maps uppercase three-letter country codes to true or false."
       },
       "runtimeHelp": {
@@ -11108,7 +11177,7 @@
           },
           "plusLock": {
             "title": "PLUS lock for live and upcoming events",
-            "copy": "Whether members without PLUS see live and upcoming events in full: a global switch, a value for the countries without their own setting, and a setting per country. Hosting stays free, and Core reads the switches fail-closed: only a stored true turns one on."
+            "copy": "What members without PLUS can open: a global switch, a value for the countries without their own setting, a setting per country, the app build from which PLUS is needed in every country, and the number of active days a member has before the paywall. The lock covers third-party events only; activities hosted by members stay open and hosting stays free. Core turns a switch on only for a stored true."
           }
         },
         "settings": {
@@ -11415,20 +11484,38 @@
           "dates_plus_lock_global": {
             "title": "PLUS lock: global switch",
             "purpose": "Turns the PLUS lock for live and upcoming events on or off everywhere. Off: nobody needs PLUS, whatever the country settings say. Its default is OFF; only the exact stored boolean true turns it on.",
-            "effect": "When on, each member gets their country's own setting, or, for a country without one, the value of \"Countries without their own setting\". A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country.",
+            "effect": "When on, the gate build (plus_gates_from_build) and later app builds need PLUS in every country. On older builds each member gets their country's own setting, or, for a country without one, the value of \"Countries without their own setting\". A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. While Core serves the active days, a member meets the lock only after using them.",
             "caution": "Turn it on only after the app build that explains the lock is out (release order: Core, Webadmin, then the iOS app). Turning it off unlocks everything at once; no event data changes either way."
           },
           "dates_plus_lock_live_events": {
             "title": "PLUS lock: countries without their own setting",
-            "purpose": "Whether members of a country without its own setting need PLUS for live and upcoming events. When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days; PLUS members see everything. Its default is OFF; only the exact stored boolean true turns it on.",
-            "effect": "It takes effect only while the global switch is On. It also applies to a member whose country is not known. The counts in lists stay as they are; only the event rows follow the lock. A shared event link still opens that one event.",
-            "caution": "Turning it on locks every country not listed in the per-country setting, including countries with few members; list a country as false there to keep it free."
+            "purpose": "Whether members of a country without its own setting need PLUS for live and upcoming third-party events. Members without PLUS then see how many there are but can't open them; activities hosted by members, events they already joined or marked, and the past 30 days stay open, and PLUS members see everything. Its default is OFF; only the exact stored boolean true turns it on.",
+            "effect": "It takes effect only while the global switch is On, and only on app builds before the gate build (plus_gates_from_build): that build and later ones need PLUS in every country. It also applies to a member whose country is not known. A shared event link still opens that one event.",
+            "caution": "Turning it on locks every country without its own setting, including countries with few members; set a country to Free in the card to keep it free on those builds."
           },
           "dates_plus_lock_live_events_overrides": {
             "title": "PLUS lock by country",
-            "purpose": "Sets the PLUS lock per country: uppercase three-letter ISO country codes mapped to true (PLUS needed) or false (free). A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. When nothing is stored, Canada, the United Kingdom and the United States need PLUS.",
-            "effect": "A country not in the map gets the value of \"Countries without their own setting\"; an empty object lists no country. A map that does not validate counts as no country listed. Nothing here takes effect while the global switch is Off.",
-            "caution": "Values must be JSON booleans, not strings. The location is reported by the member's device: a member who moves their location to another country gets that country's setting. Jersey, Guernsey and the Isle of Man have their own codes (JEY, GGY, IMN) and are not part of GBR. Core returns no per-country result for this row: read the card's summary line."
+            "purpose": "Sets the PLUS lock per country: PLUS needed or free, stored under the country's three-letter ISO code. A member's country is the country of their current location in the app; without one, their signup location; without that, their App Store country. When nothing is stored, Canada, the United Kingdom and the United States need PLUS.",
+            "effect": "A country without a lock of its own gets the value of \"Countries without their own setting\". A stored map that does not validate counts as no country listed. Nothing here takes effect while the global switch is Off, and a country set to Free is still locked on the gate build (plus_gates_from_build) and later.",
+            "caution": "The location is reported by the member's device: a member who moves their location to another country gets that country's setting. Jersey, Guernsey and the Isle of Man have their own codes (JEY, GGY, IMN) and are not part of GBR. Core returns no per-country result for this row: read the card's summary."
+          },
+          "plus_gates_from_build": {
+            "title": "PLUS in every country from an app build",
+            "purpose": "The app build from which live and upcoming events need PLUS in every country, whatever the country settings say. Its default is 0: no build rule.",
+            "effect": "While the global switch of the lock is On, a request from this build or a later one is locked in every country, and older builds follow the country settings. The number of active days follows the member's country on every build. The travel PLUS rule uses the same build.",
+            "caution": "This console shows the build and does not change it. A country set to Free in the card is free only on older builds."
+          },
+          "dates_plus_lock_trigger_days": {
+            "title": "Active days before the paywall",
+            "purpose": "How many active days a member without PLUS has before live and upcoming events need PLUS, in the countries without a number of their own. An active day is a day on which the member got an AreYouIn list and opened an upcoming or ongoing event that no member hosts. 0 means the paywall at once.",
+            "effect": "The last active day stays open to its end; the paywall starts with the member's first request on a later day. The time zone of the member's device decides the day (UTC when it is not known). The number counts the member's whole recorded history, including days with PLUS and days when the lock did not apply to them. Where a member does not need PLUS at all, the number has no effect.",
+            "caution": "A new number applies at once in both directions: a lower one shows the paywall to members who already had that many active days, a higher one opens the events again. A stored value Core can't use counts as the default value above."
+          },
+          "dates_plus_lock_trigger_days_overrides": {
+            "title": "Active days before the paywall, by country",
+            "purpose": "The countries with a number of active days of their own, stored under the country's three-letter ISO code. A country without one follows the default number, also after the default changes.",
+            "effect": "The number of the member's country applies on every app build, also on the builds that need PLUS in every country. While the stored map does not validate, every known country gets Core's built-in number (10), not the default number set in the card.",
+            "caution": "A number here does not turn the lock on for the country: that is the lock setting's job, or the gate build's. A member who moves their location to another country gets that country's number, with the active days they already had."
           }
         }
       },

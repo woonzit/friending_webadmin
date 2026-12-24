@@ -91,13 +91,16 @@ export const DATES_RUNTIME_HELP_GROUPS = [
     ],
   },
   {
-    // D-154 / D-154d (T-941, T-947): live and upcoming events need PLUS, globally and per country. Edited in its own
-    // card (lib/datesPlusLock.ts), in the order Core serves the rows.
+    // D-154 / D-172 / D-173 (T-941, T-947, T-993): live and upcoming events need PLUS - the switches, the app build from
+    // which they hold in every country, and the active days before the paywall. Edited in its own card (lib/datesPlusLock.ts).
     id: "plusLock",
     settingKeys: [
       "dates_plus_lock_global",
       "dates_plus_lock_live_events",
       "dates_plus_lock_live_events_overrides",
+      "plus_gates_from_build",
+      "dates_plus_lock_trigger_days",
+      "dates_plus_lock_trigger_days_overrides",
     ],
   },
   { id: "travelGate", settingKeys: ["travel_plus_gate_global"] },

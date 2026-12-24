@@ -20,6 +20,7 @@ import { normalizeDatesEventIconsProxyBody } from "../lib/datesEventIcons.ts";
 import { normalizeDatesExternalPinsProxyBody } from "../lib/datesExternalPins.ts";
 import { normalizeDatesTravelGateProxyBody } from "../lib/datesTravelGate.ts";
 import { normalizeDatesLeaderboardProxyBody } from "../lib/datesSuggestionLeaderboard.ts";
+import { normalizeDatesPlusLockProxyBody } from "../lib/datesPlusLockEditor.ts";
 import { readBoundedText } from "../lib/boundedStream.ts";
 import { requestBody } from "./support/requestBody.mts";
 
@@ -51,7 +52,7 @@ function harness() {
     isDatesAdminRoute, projectDatesAdminResponse,
     datesAvailabilityWriteIsRetired, datesExternalProxyCapabilityAuthorized, normalizeDatesExternalProxyBody,
     datesExternalResolutionAuthorized, normalizeDatesExternalResolutionProxyBody, normalizeDatesEventIconsProxyBody,
-    normalizeDatesExternalPinsProxyBody, normalizeDatesLeaderboardProxyBody, normalizeDatesTravelGateProxyBody,
+    normalizeDatesExternalPinsProxyBody, normalizeDatesLeaderboardProxyBody, normalizeDatesPlusLockProxyBody, normalizeDatesTravelGateProxyBody,
     ADMIN_GRANTED_VERIFICATION_CONTRACT_READY: true,
     readAdminSession: async () => state.session,
     coreCall: async (action: string, body: any) => { state.calls.push({ action, body }); return action === "admin_me" ? state.member : state.response; },
@@ -221,7 +222,7 @@ test("a leaderboard setting is forwarded only in its closed value; every other D
     { ...base, key: "dates_suggestion_leaderboard_enabled", value: true }, { ...base, key: "dates_suggestion_leaderboard_scope", value: "city" }]) {
     assert.equal((await h.send("dates_configuration_save", command)).status, 200);
     assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { ...command, admin_email: email, dates_event_intake_admin_contract_version: 1,
-      dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
+      dates_plus_lock_admin_contract_version: 3, dates_plus_free_days_admin_contract_version: 1, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
   }
   // The generic editor's save of another setting is not this check's business.
   const generic = { key: "dates_report_sla_hours", value: 12, expected_revision: 1, reason: "SLA", idempotency_key: "dates-configuration-save:1" };
@@ -235,20 +236,30 @@ test("a leaderboard setting is forwarded only in its closed value; every other D
   assert.deepEqual(h.state.calls.slice(forwarded).map((call) => call.action), Array(6).fill("admin_me"));
 });
 
-test("D-154 / D-154d: the configuration read and save carry the PLUS lock console selector 2 beside the intake one, set by the server; no other route does", async () => {
+test("D-154d / D-173: the configuration read and save carry the PLUS lock selector 3 and the active-days selector 1 beside the intake one, set by the server; no other route does", async () => {
   const h = harness();
-  // The browser's own value under either name does not survive: the server writes both last.
-  assert.equal((await h.send("dates_configuration", { dates_plus_lock_admin_contract_version: 1, dates_event_intake_admin_contract_version: 7, plus_supporter_offer_admin_contract_version: 17 })).status, 200);
-  assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { admin_email: email, dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
+  // The browser's own value under any of these names does not survive: the server writes them last.
+  assert.equal((await h.send("dates_configuration", { dates_plus_lock_admin_contract_version: 1, dates_plus_free_days_admin_contract_version: 9, dates_event_intake_admin_contract_version: 7, plus_supporter_offer_admin_contract_version: 17 })).status, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { admin_email: email, dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 3, dates_plus_free_days_admin_contract_version: 1, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
   for (const command of [{ key: "dates_plus_lock_global", value: true, expected_revision: 0, reason: "PLUS lock goes live", idempotency_key: "dates-configuration-save:00000000" },
     { key: "dates_plus_lock_live_events", value: true, expected_revision: 0, reason: "PLUS lock for the US launch", idempotency_key: "dates-configuration-save:00000001" },
-    { key: "dates_plus_lock_live_events_overrides", value: '{"HUN":false,"USA":true}', expected_revision: 2, reason: "US only", idempotency_key: "dates-configuration-save:00000002" }]) {
-    assert.equal((await h.send("dates_configuration_save", { ...command, dates_plus_lock_admin_contract_version: 1 })).status, 200);
+    { key: "dates_plus_lock_live_events_overrides", value: '{"HUN":false,"USA":true}', expected_revision: 2, reason: "US only", idempotency_key: "dates-configuration-save:00000002" },
+    { key: "dates_plus_lock_trigger_days", value: 0, expected_revision: 0, reason: "Paywall at once", idempotency_key: "dates-configuration-save:00000003" },
+    { key: "dates_plus_lock_trigger_days_overrides", value: '{"HUN":3}', expected_revision: 1, reason: "Three days", idempotency_key: "dates-configuration-save:00000004" }]) {
+    assert.equal((await h.send("dates_configuration_save", command)).status, 200);
     assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { ...command, admin_email: email, dates_event_intake_admin_contract_version: 1,
-      dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
+      dates_plus_lock_admin_contract_version: 3, dates_plus_free_days_admin_contract_version: 1, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
   }
+  // A lock setting travels only in its closed shape, and the build from which PLUS is needed everywhere is not saved from this console.
+  const base = { expected_revision: 0, reason: "PLUS lock", idempotency_key: "dates-configuration-save:00000005" }, forwarded = h.state.calls.length;
+  const refused = [{ ...base, key: "plus_gates_from_build", value: 260 }, { ...base, key: "dates_plus_lock_trigger_days", value: "1e2" }, { ...base, key: "dates_plus_lock_trigger_days", value: 1.5 },
+    { ...base, key: "dates_plus_lock_trigger_days_overrides", value: '{"HUN":"3"}' }, { ...base, key: "dates_plus_lock_global", value: "true" },
+    { ...base, key: "dates_plus_lock_global", value: true, dates_plus_lock_admin_contract_version: 1 }];
+  for (const body of refused) assert.deepEqual(await h.send("dates_configuration_save", body), { status: 400, body: { success: false, status_code: 400, error: "invalid-input" } });
+  assert.deepEqual(h.state.calls.slice(forwarded).map((call) => call.action), Array(refused.length).fill("admin_me"));
   assert.equal((await h.send("dates_external_pins", {})).status, 200);
   assert.equal(Object.hasOwn(h.state.calls.at(-1)!.body, "dates_plus_lock_admin_contract_version"), false);
+  assert.equal(Object.hasOwn(h.state.calls.at(-1)!.body, "dates_plus_free_days_admin_contract_version"), false);
   assert.equal(Object.hasOwn(h.state.calls.at(-1)!.body, "plus_supporter_offer_admin_contract_version"), false);
 });
 

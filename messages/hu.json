@@ -11008,7 +11008,8 @@
       },
       "plusLock": {
         "title": "Az élő és közelgő eseményekhez PLUS kell",
-        "copy": "Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit. A PLUS tagok mindent látnak.",
+        "copy": "Bekapcsolva az élő és közelgő külső eseményekhez PLUS kell. A PLUS nélküli tagok azt látják, hány ilyen esemény van, de nem nyithatják meg őket. A tagok által szervezett programok, azok az események, amelyekhez a tag már csatlakozott vagy amelyeket megjelölt, és az elmúlt 30 nap mindenkinek nyitva maradnak. A PLUS tagok mindent látnak.",
+        "copyDays": "Bekapcsolva a PLUS nélküli tagok addig nyithatják meg az élő és közelgő külső eseményeket, amíg el nem használták az aktív napjaikat. Utána azt látják, hány ilyen esemény van, a megnyitásukhoz pedig PLUS kell. A tagok által szervezett programok, azok az események, amelyekhez a tag már csatlakozott vagy amelyeket megjelölt, és az elmúlt 30 nap mindenkinek nyitva maradnak. A PLUS tagok mindent látnak.",
         "countryHelp": "A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Azok a tagok, akiknek az országához nincs saját beállítás, a „Saját beállítás nélküli országok” értékét kapják.",
         "globalLabel": "Globális kapcsoló",
         "globalHint": "Ki: senkinek sem kell PLUS az élő és közelgő eseményekhez, bármit mondanak is az alábbi országbeállítások.",
@@ -11016,20 +11017,88 @@
         "fallbackHint": "Minden olyan országra vonatkozik, amely nem szerepel az „Országonként” listában, és azokra a tagokra, akiknek az országa nem ismert.",
         "overridesLabel": "Országonként",
         "overridesHint": "Az itt felsorolt ország a fenti helyett a saját értékét kapja.",
+        "overridesHintDays": "Az itt felsorolt országnak megadhatsz saját zárat, saját számot az aktív napokhoz, vagy mindkettőt. Ami alapértéken marad, az a fenti sort követi.",
         "overridesFieldLabel": "Országok (JSON)",
-        "overridesFieldHelp": "Nagybetűs, hárombetűs ISO-országkódokhoz (például USA, CAN, GBR) rendelj true (PLUS kell) vagy false (ingyenes) értéket. Üres objektummal egyetlen országot sem sorolsz fel. A kódokat a Core ellenőrzi.",
-        "overridesListed": "A listában: {values}",
         "unknownCountry": "{code} (ismeretlen kód)",
         "on": "Be",
         "off": "Ki",
         "needed": "PLUS kell",
         "free": "Ingyenes",
+        "buildLabel": "Minden ország egy adott alkalmazásbuildtől",
+        "buildHint": "Amíg a globális kapcsoló Be, ezen és az újabb alkalmazásbuildeken minden országban PLUS kell, az ingyenesre állított országokban is. Az aktív napok száma továbbra is a tag országa szerint alakul. Tájékoztató adat, itt nem módosítható.",
+        "buildHintNone": "Nincs buildszabály beállítva, ezért minden alkalmazásbuilden az országbeállítások döntenek. Tájékoztató adat, itt nem módosítható.",
+        "buildValue": "{build} és újabb buildek",
+        "buildNone": "Nincs beállítva",
+        "buildUnknown": "A Core nem közölte, melyik alkalmazásbuildtől kell PLUS minden országban. Az újabb buildekre lehet, hogy nem az országbeállítások vonatkoznak.",
+        "freeOlderOnly": "Csak a régebbi, {build} előtti alkalmazásbuildeken ingyenes. {build} és újabb buildeken itt is PLUS kell.",
+        "lockLabel": "Élő és közelgő események",
+        "lockDefault": "Alapérték ({value})",
+        "daysLabel": "Aktív napok a fizetési képernyő előtt",
+        "daysHint": "Egész szám {minimum} és {maximum} között. 0: a fizetési képernyő azonnal megjelenik.",
+        "daysDefault": "Alapérték ({days})",
+        "daysDefaultUnknown": "Alapérték",
+        "daysInvalid": "Egész számot adj meg {minimum} és {maximum} között, csak számjegyekkel.",
+        "daysInvalidCountry": "Egész számot adj meg {minimum} és {maximum} között, csak számjegyekkel, vagy hagyd üresen az alapértékhez.",
+        "daysAbsent": "Ez a Core nem szolgálja ki az aktív napok beállításait, ezért a kártya csak a kapcsolókat mutatja.",
+        "daysMapInvalid": "Az országok tárolt számai nem használhatók. Amíg nem mented őket újra, minden ismert ország tagjainál ennyi aktív nap érvényes, bármi is az alapérték: {days}.",
+        "daysUnreadable": "A Core olyan formában küldte az aktív napok beállításait, amelyet ez a konzol nem tud olvasni, ezért itt nem láthatók és nem módosíthatók. Az alábbi kapcsolókat ez nem érinti.",
+        "daysHelp": {
+          "day": "Ami számít: az a nap, amelyen a tag AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez. Egy napon több megnyitott esemény is csak egy aktív nap.",
+          "last": "Az utolsó aktív nap a végéig nyitva marad. Ha a szám 10, a tizedik aktív napon még minden megnyitható, a fizetési képernyő a következő naptól jelenik meg.",
+          "zero": "0 esetén a fizetési képernyő azonnal megjelenik, aktív napok nélkül.",
+          "zone": "A nap kezdetét és végét a tag eszközének időzónája adja meg, vagy az UTC, ha az nem ismert.",
+          "history": "A szám minden tagnál a teljes rögzített előzményt számolja, a PLUS-tagság napjait és azokat a napokat is, amikor a zár nem vonatkozott rá.",
+          "change": "Az új szám azonnal érvényes. Kisebb számnál a fizetési képernyő megjelenik azoknál a tagoknál, akiknek a mai nap előtt már volt ennyi aktív napjuk; nagyobb számnál az események újra megnyílnak."
+        },
+        "rowInherits": "Mindkét érték az alapérték. Állíts be legalább egyet, vagy távolítsd el az országot.",
+        "buildsAll": "Most",
+        "buildsBefore": "{build} előtti alkalmazásbuildek",
+        "buildsUnknown": "Országonként",
         "summaryOff": "Most: mindenhol ki (a globális kapcsoló Ki)",
-        "summaryEverywhere": "Most: mindenhol PLUS kell",
-        "summaryNowhere": "Most: mindenhol ingyenes (egyetlen országban sem kell PLUS)",
-        "summaryNeededIn": "Most: PLUS kell itt: {countries}; mindenhol máshol ingyenes",
-        "summaryFreeIn": "Most: ingyenes itt: {countries}; mindenhol máshol PLUS kell",
-        "unreadable": "A Core olyan formában küldte ezt a kapcsolót, amelyet ez a konzol nem tud olvasni, ezért az állapotát nem mutatjuk. Töltsd újra az oldalt; ha így marad, ellenőrizd a Core kiadását.",
+        "summaryGate": "{build} és újabb alkalmazásbuildek: minden országban PLUS kell",
+        "summaryEverywhere": "{builds}: mindenhol PLUS kell",
+        "summaryNowhere": "{builds}: mindenhol ingyenes (egyetlen országban sem kell PLUS)",
+        "summaryNeededIn": "{builds}: PLUS kell itt: {countries}; mindenhol máshol ingyenes",
+        "summaryFreeIn": "{builds}: ingyenes itt: {countries}; mindenhol máshol PLUS kell",
+        "summaryDays": "Aktív napok a fizetési képernyő előtt: {days, plural, =0 {0 (azonnal)} other {#}}.",
+        "summaryDaysCountries": "Eltérő számú országok: {countries}.",
+        "summaryDaysCountry": "{country}: {days, plural, =0 {0 (azonnal)} other {#}}",
+        "unreadable": "A Core olyan formában küldte ezt a kapcsolót, amelyet ez a konzol nem tud olvasni, ezért a jelenlegi állapota itt nem ismert. Töltsd újra az oldalt; ha így marad, ellenőrizd a Core kiadását.",
+        "invalidStored": "A Core szerint ezeknek a beállításoknak hibás a tárolt értéke: {settings}. A kártya azt mutatja, ami helyettük ténylegesen érvényben van; mentéskor a tárolt értéket felülírjuk.",
+        "rebased": "A tárolt beállítások közben megváltoztak. A nem mentett módosításaid megmaradtak; nézd át őket, majd ments újra.",
+        "vocabularyWarning": "Ezeket a tárolt országokat a Core nem ismeri; mentés előtt cseréld le vagy távolítsd el őket: {codes}.",
+        "countriesLoading": "Az országlista betöltése…",
+        "countriesError": "Az országlistát nem sikerült betölteni, ezért az országok sorai most nem módosíthatók.",
+        "country": "Ország",
+        "selectCountry": "Válassz országot",
+        "addCountry": "Ország hozzáadása",
+        "removeCountry": "Eltávolítás",
+        "emptyCountries": "Egyetlen országnak sincs saját beállítása.",
+        "settings": {
+          "dates_plus_lock_trigger_days": "az aktív napok alapértéke",
+          "dates_plus_lock_trigger_days_overrides": "az országok aktív napjai",
+          "dates_plus_lock_live_events_overrides": "az országok zárja",
+          "dates_plus_lock_live_events": "a saját beállítás nélküli országok zárja",
+          "dates_plus_lock_global": "a globális kapcsoló"
+        },
+        "saved": "A PLUS-zár beállításait elmentettük.",
+        "refused": "Nem mentettük: {setting} ({error}).",
+        "refusedStale": "Nem mentettük, mert közben valaki más módosította ezt: {setting}. A módosításaid megmaradtak; vesd össze őket az aktuális értékekkel, majd ments újra.",
+        "savedBefore": "Előtte már elmentettük: {settings}.",
+        "unknown": "A mentés eredménye ennél a beállításnál nem ismert: {setting}. A mezők ezért zárolva vannak, amíg ez el nem dől. A pontos kérést megőriztük: a „Mentés ellenőrzése / újrapróbálása” ugyanazt küldi el újra, a módosítás megduplázása nélkül, majd elmenti a többit. A másik kiút az „Újratöltés a szerverről”: megmutatja, mi van ténylegesen eltárolva, és eldobja a megőrzött kérést meg a helyi módosításaidat.",
+        "discard": "Elveted a PLUS-zár nem mentett módosításait, és betöltöd a tárolt beállításokat?",
+        "discardPending": "Újratöltöd a PLUS-zár beállításait a szerverről? A megőrzött mentési kérés és a helyi módosításaid elvesznek; amit a szerver eltárolt, az megmarad.",
+        "blockReason": "A mentéshez adj meg legalább {min} karakteres indokot.",
+        "block": {
+          "readOnly": "Nincs jogosultságod a PLUS-zár módosításához.",
+          "clean": "Nincs nem mentett módosítás.",
+          "country": "Minden sorhoz válassz országot.",
+          "duplicateCountry": "Egy országnak nem lehet két sora.",
+          "inherits": "Minden felsorolt országnak kell legalább egy saját érték. Állíts be egyet, vagy távolítsd el az országot.",
+          "days": "Mentés előtt javítsd ki az aktív napok alapértékét.",
+          "countryDays": "Mentés előtt javítsd ki az aktív napok minden megjelölt számát.",
+          "vocabulary": "Mentés előtt cserélj le vagy távolíts el minden megjelölt országot."
+        },
         "overridesInvalid": "Adj meg egy JSON-objektumot, amely nagybetűs, hárombetűs országkódokhoz true vagy false értéket rendel."
       },
       "runtimeHelp": {
@@ -11107,7 +11176,7 @@
           },
           "plusLock": {
             "title": "PLUS-zár az élő és közelgő eseményekre",
-            "copy": "Teljes egészében látják-e a PLUS nélküli tagok az élő és közelgő eseményeket: egy globális kapcsoló, egy érték a saját beállítás nélküli országokra és egy beállítás országonként. A szervezés ingyenes marad, és a Core biztonságosan olvassa a kapcsolókat: csak a tárolt true érték kapcsol be egyet."
+            "copy": "Mit nyithatnak meg a PLUS nélküli tagok: egy globális kapcsoló, egy érték a saját beállítás nélküli országokra, egy beállítás országonként, az az alkalmazásbuild, amelytől minden országban PLUS kell, és az aktív napok száma a fizetési képernyő előtt. A zár csak a külső eseményekre vonatkozik; a tagok által szervezett programok nyitva maradnak, és a szervezés ingyenes. A Core csak a tárolt true értékre kapcsol be egy kapcsolót."
           }
         },
         "settings": {
@@ -11414,20 +11483,38 @@
           "dates_plus_lock_global": {
             "title": "PLUS-zár: globális kapcsoló",
             "purpose": "Mindenhol be- vagy kikapcsolja a PLUS-zárat az élő és közelgő eseményekre. Ki: senkinek sem kell PLUS, bármit mondanak is az országbeállítások. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
-            "effect": "Bekapcsolva minden tag az országa saját beállítását kapja, saját beállítás nélküli ország esetén pedig a „Saját beállítás nélküli országok” értékét. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa.",
+            "effect": "Bekapcsolva a küszöbbuilden (plus_gates_from_build) és az újabb alkalmazásbuildeken minden országban PLUS kell. Régebbi buildeken minden tag az országa saját beállítását kapja, saját beállítás nélküli ország esetén pedig a „Saját beállítás nélküli országok” értékét. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Amíg a Core kiszolgálja az aktív napokat, a tag csak azok elhasználása után találkozik a zárral.",
             "caution": "Csak azután kapcsold be, hogy kint van a zárat elmagyarázó alkalmazásverzió (kiadási sorrend: Core, Webadmin, majd az iOS-alkalmazás). Kikapcsolva egyszerre minden feloldódik; az eseményadatok egyik irányban sem változnak."
           },
           "dates_plus_lock_live_events": {
             "title": "PLUS-zár: saját beállítás nélküli országok",
-            "purpose": "Kell-e PLUS az élő és közelgő eseményekhez azoknak a tagoknak, akiknek az országához nincs saját beállítás. Bekapcsolva a PLUS nélküli tagok az élő és közelgő eseményekből csak a darabszámokat látják, továbbá azokat az eseményeket, amelyeket ők szerveznek vagy amelyekhez csatlakoztak, és az elmúlt 30 nap eseményeit; a PLUS tagok mindent látnak. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
-            "effect": "Csak akkor hat, ha a globális kapcsoló Be. Azokra a tagokra is vonatkozik, akiknek az országa nem ismert. A listák darabszámai nem változnak, a zár csak az eseménysorokra vonatkozik. Egy megosztott eseménylink továbbra is megnyitja azt az egy eseményt.",
-            "caution": "Bekapcsolva minden olyan ország zárolva lesz, amely nem szerepel az országonkénti beállításban, azok is, ahol kevés tagunk van; ha egy ország maradjon ingyenes, ott false értékkel sorold fel."
+            "purpose": "Kell-e PLUS az élő és közelgő külső eseményekhez azoknak a tagoknak, akiknek az országához nincs saját beállítás. Ilyenkor a PLUS nélküli tagok azt látják, hány ilyen esemény van, de nem nyithatják meg őket; a tagok által szervezett programok, azok az események, amelyekhez már csatlakoztak vagy amelyeket megjelöltek, és az elmúlt 30 nap nyitva maradnak, a PLUS tagok pedig mindent látnak. Alapértéke KI; csak a pontosan true tárolt logikai érték kapcsolja be.",
+            "effect": "Csak akkor hat, ha a globális kapcsoló Be, és csak a küszöbbuildnél (plus_gates_from_build) régebbi alkalmazásbuildeken: a küszöbbuilden és az újabbakon minden országban PLUS kell. Azokra a tagokra is vonatkozik, akiknek az országa nem ismert. Egy megosztott eseménylink továbbra is megnyitja azt az egy eseményt.",
+            "caution": "Bekapcsolva minden saját beállítás nélküli ország zárolva lesz, azok is, ahol kevés tagunk van; ha egy ország ezeken a buildeken maradjon ingyenes, állítsd a kártyán Ingyenesre."
           },
           "dates_plus_lock_live_events_overrides": {
             "title": "PLUS-zár országonként",
-            "purpose": "Országonként állítja a PLUS-zárat: nagybetűs, hárombetűs ISO-országkódokhoz true (PLUS kell) vagy false (ingyenes) érték tartozik. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Ha nincs tárolt érték, Kanadában, az Egyesült Királyságban és az Egyesült Államokban kell PLUS.",
-            "effect": "A listában nem szereplő ország a „Saját beállítás nélküli országok” értékét kapja; üres objektummal egyetlen ország sincs felsorolva. Az érvénytelen lista úgy számít, mintha egy ország sem szerepelne benne. Amíg a globális kapcsoló Ki, ebből semmi sem hat.",
-            "caution": "Az értékek JSON-logikai értékek legyenek, ne szövegek. A helyet a tag eszköze jelenti: aki a helyét másik országba teszi át, annak az országnak a beállítását kapja. Jersey, Guernsey és a Man-sziget saját kóddal rendelkezik (JEY, GGY, IMN), és nem része a GBR-nek. Ehhez a sorhoz a Core nem ad vissza országonkénti eredményt: a kártya összefoglaló sorát olvasd."
+            "purpose": "Országonként állítja a PLUS-zárat: PLUS kell vagy ingyenes, az ország hárombetűs ISO-kódja alatt tárolva. A tag országa az alkalmazásban megadott jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa. Ha nincs tárolt érték, Kanadában, az Egyesült Királyságban és az Egyesült Államokban kell PLUS.",
+            "effect": "A saját zár nélküli ország a „Saját beállítás nélküli országok” értékét kapja. Az érvénytelen tárolt lista úgy számít, mintha egy ország sem szerepelne benne. Amíg a globális kapcsoló Ki, ebből semmi sem hat, a küszöbbuilden (plus_gates_from_build) és az újabbakon pedig az ingyenesre állított ország is zárolva van.",
+            "caution": "A helyet a tag eszköze jelenti: aki a helyét másik országba teszi át, annak az országnak a beállítását kapja. Jersey, Guernsey és a Man-sziget saját kóddal rendelkezik (JEY, GGY, IMN), és nem része a GBR-nek. Ehhez a sorhoz a Core nem ad vissza országonkénti eredményt: a kártya összefoglalóját olvasd."
+          },
+          "plus_gates_from_build": {
+            "title": "PLUS minden országban egy alkalmazásbuildtől",
+            "purpose": "Az az alkalmazásbuild, amelytől az élő és közelgő eseményekhez minden országban PLUS kell, bármit mondanak is az országbeállítások. Alapértéke 0: nincs buildszabály.",
+            "effect": "Amíg a zár globális kapcsolója Be, az ettől a buildtől érkező kérések minden országban zárolva vannak, a régebbi buildek pedig az országbeállításokat követik. Az aktív napok száma minden builden a tag országa szerint alakul. Az utazási PLUS-szabály ugyanezt a buildet használja.",
+            "caution": "Ez a konzol mutatja a buildet, de nem módosítja. A kártyán ingyenesre állított ország csak a régebbi buildeken ingyenes."
+          },
+          "dates_plus_lock_trigger_days": {
+            "title": "Aktív napok a fizetési képernyő előtt",
+            "purpose": "Hány aktív napja van egy PLUS nélküli tagnak, mielőtt az élő és közelgő eseményekhez PLUS kell, azokban az országokban, amelyeknek nincs saját számuk. Aktív nap az a nap, amelyen a tag AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez. 0 esetén a fizetési képernyő azonnal megjelenik.",
+            "effect": "Az utolsó aktív nap a végéig nyitva marad; a fizetési képernyő a tag egy későbbi napon küldött első kérésével kezdődik. A napot a tag eszközének időzónája adja meg (UTC, ha az nem ismert). A szám a tag teljes rögzített előzményét számolja, a PLUS-tagság napjait és azokat a napokat is, amikor a zár nem vonatkozott rá. Ahol a tagnak egyáltalán nem kell PLUS, ott a számnak nincs hatása.",
+            "caution": "Az új szám mindkét irányban azonnal érvényes: kisebb számnál a fizetési képernyő megjelenik azoknál, akiknek már volt ennyi aktív napjuk, nagyobbnál az események újra megnyílnak. Ha a tárolt értéket a Core nem tudja használni, a fenti alapérték érvényes."
+          },
+          "dates_plus_lock_trigger_days_overrides": {
+            "title": "Aktív napok a fizetési képernyő előtt, országonként",
+            "purpose": "Azok az országok, amelyeknél saját szám érvényes az aktív napokra, az ország hárombetűs ISO-kódja alatt tárolva. A saját szám nélküli ország az alapértéket követi, akkor is, ha az alapérték később változik.",
+            "effect": "A tag országának száma minden alkalmazásbuilden érvényes, azokon is, amelyeken minden országban PLUS kell. Amíg a tárolt lista érvénytelen, minden ismert országban a Core beépített száma (10) érvényes, nem a kártyán beállított alapérték.",
+            "caution": "Az itt megadott szám nem kapcsolja be a zárat az országban: azt a zár beállítása vagy a küszöbbuild teszi. Aki a helyét másik országba teszi át, annak az országnak a számát kapja, a már meglévő aktív napjaival együtt."
           }
         }
       },

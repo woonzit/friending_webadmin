@@ -1,35 +1,54 @@
 import { forcedStorefrontName, isForcedStorefront } from "@/lib/forcedVerification";
 
 /**
- * D-154 / D-154d (T-941, T-947): "Live and upcoming events need PLUS" (AreYouIn -> Configuration).
+ * "Live and upcoming events need PLUS" (AreYouIn -> Configuration): what Core stores and what is in effect.
+ * D-154 / D-154d (T-941, T-947) the switches; D-172 the gate build; D-173 (T-993) the active days
+ * (team/handoffs/areyouin-active-days-paywall.md, sections 2 and 4). The editor is lib/datesPlusLockEditor.ts,
+ * the card components/DatesPlusLockCard.tsx.
  *
- * Three rows of the Dates configuration (team/handoffs/areyouin-plus-lock-countries.md, "Console contract";
- * team/handoffs/areyouin-plus-lock-contract.md, section 8), in the order Core serves them:
- * - `dates_plus_lock_global` (`boolean`, default off): the global switch. Off = nobody is locked anywhere,
- *   whatever the two rows below say.
+ * Three switch rows:
+ * - `dates_plus_lock_global` (`boolean`, default off): off = nobody is locked anywhere, whatever the rows below say.
  * - `dates_plus_lock_live_events` (`boolean`, default off): the value of the countries without their own setting.
  * - `dates_plus_lock_live_events_overrides` (`storefront_overrides`, default `{"CAN":true,"GBR":true,"USA":true}`):
- *   per country, ISO alpha-3 -> On (PLUS needed) / Off (free).
+ *   per country, ISO alpha-3 -> on (PLUS needed) / off (free).
+ * One row this console only shows: `plus_gates_from_build` (`integer`, default 0 = no build rule). While the global
+ * switch is on, a request of that app build or a later one is locked in EVERY country: the two country rows above
+ * decide only for older builds.
+ * Two rows of the active days, D-173: when a member the switches lock really meets the lock.
+ * - `dates_plus_lock_trigger_days` (`integer`): active days before the paywall, 0 = at once.
+ * - `dates_plus_lock_trigger_days_overrides` (`storefront_integer_overrides`): the same number per country; it goes by
+ *   the member's country on every build, also on the builds that are locked in every country.
  * A member's country is their current location's, else their signup location's, else their App Store country
  * (D-154d); Core resolves it, the console only names it in the help.
  *
- * Core serves the rows only to a request carrying the intake selector AND the PLUS lock console selector `2`
- * (lib/datesAdminContract.ts), after the leaderboard's four rows. The page shows them as one control of their own,
- * each row with the generic editor and saved with the audited writer like every other row
- * (`dates_configuration_save`: expected revision, reason, idempotency key).
+ * Core serves the switches and the gate build to the lock console selector `3`, and the days only to a console that
+ * also sends the active-days selector (lib/datesAdminContract.ts). So a Core from before the active days, or one
+ * rolled back to it, still serves the switches: the card then has no days, and says nothing about them.
  *
- * A Core that does not know selector 2 serves none of the rows: the control is absent. A read this console cannot
- * vouch for (a row missing, a duplicate, another type, a value of the wrong shape) is "unreadable": shown as such,
- * never as Off.
+ * A read this console cannot vouch for (a switch row missing, a duplicate, another type, a value of the wrong shape)
+ * is "unreadable": shown as such, never as off. Days that cannot be read leave the switches as they are.
  */
 
 export const PLUS_LOCK_GLOBAL = "dates_plus_lock_global";
 export const PLUS_LOCK_LIVE_EVENTS = "dates_plus_lock_live_events";
 export const PLUS_LOCK_LIVE_EVENTS_OVERRIDES = "dates_plus_lock_live_events_overrides";
-export const PLUS_LOCK_SETTING_KEYS = [PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES] as const;
+export const PLUS_GATES_FROM_BUILD = "plus_gates_from_build";
+export const PLUS_LOCK_TRIGGER_DAYS = "dates_plus_lock_trigger_days";
+export const PLUS_LOCK_TRIGGER_DAYS_OVERRIDES = "dates_plus_lock_trigger_days_overrides";
+const PLUS_LOCK_SWITCH_KEYS = [PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES] as const;
+const PLUS_LOCK_DAYS_KEYS = [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES] as const;
+/** Every row that belongs to the lock card and to no other list of the page. */
+export const PLUS_LOCK_SETTING_KEYS = [...PLUS_LOCK_SWITCH_KEYS, PLUS_GATES_FROM_BUILD, ...PLUS_LOCK_DAYS_KEYS] as const;
 type PlusLockSettingKey = (typeof PLUS_LOCK_SETTING_KEYS)[number];
 export const isPlusLockSettingKey = (key: unknown): key is PlusLockSettingKey =>
   typeof key === "string" && (PLUS_LOCK_SETTING_KEYS as readonly string[]).includes(key);
+/**
+ * The rows the card saves, in the order a save writes them (D-173, section 5): the numbers before the switches and
+ * the global switch last, so that no country is locked with a number of days the operator has not saved yet.
+ */
+export const PLUS_LOCK_EDITABLE_KEYS = [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS_OVERRIDES,
+  PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_GLOBAL] as const;
+export type PlusLockEditableKey = (typeof PLUS_LOCK_EDITABLE_KEYS)[number];
 
 const MAX_OVERRIDES = 512;
 type CountrySwitchKeys = readonly [string, string, string];
@@ -37,48 +56,117 @@ export const SUPPORTER_OFFER_SETTING_KEYS = ["plus_supporter_offer_global", "plu
 export const isSupporterOfferSettingKey = (key: unknown): boolean =>
   typeof key === "string" && (SUPPORTER_OFFER_SETTING_KEYS as readonly string[]).includes(key);
 
-type PlusLockRow = { key: string; type: string; value: unknown; effective_value: unknown; valid: boolean; revision: number };
+type CountrySwitchRow = { key: string; type: string; value: unknown; effective_value: unknown; valid: boolean; revision: number };
 /** What is in effect: the global switch, the value of the countries without their own setting, and the per-country map. */
-export type PlusLockValues = { global: boolean; fallback: boolean; overrides: Readonly<Record<string, boolean>> };
-export type PlusLockRead<Row extends PlusLockRow = PlusLockRow> =
-  /** This Core serves none of the rows (a Core that does not know selector 2, or a request without the selector). */
+export type CountrySwitchValues = { global: boolean; fallback: boolean; overrides: Readonly<Record<string, boolean>> };
+export type CountrySwitchRead<Row extends CountrySwitchRow = CountrySwitchRow> =
+  /** This Core serves none of the rows (a Core that does not know the console selector, or a request without it). */
   | { status: "absent" }
   /** Something this console cannot read as the stored state. */
   | { status: "unreadable" }
   /** The three rows, as Core sent them (for the editors), and what is in effect. */
-  | { status: "ready"; global: Row; fallback: Row; overrides: Row; values: PlusLockValues };
+  | { status: "ready"; global: Row; fallback: Row; overrides: Row; values: CountrySwitchValues };
+
+/** The active days before the paywall: the number, the countries with their own, and the bounds Core serves. */
+export type PlusLockDays =
+  /** Core serves neither row: a Core from before the active days, or one rolled back to it. */
+  | { status: "absent" }
+  /** One of the two only, or a number this console cannot read: the days are not shown, the switches are. */
+  | { status: "unreadable" }
+  | { status: "ready"; fallback: number; overrides: Readonly<Record<string, number>>; minimum: number; maximum: number;
+      /**
+       * `null` normally. While the stored country map is invalid: the number Core uses for every known country instead,
+       * its built-in one and not `fallback` - Core cannot tell which countries had a number of their own.
+       */
+      mapInvalid: number | null };
+export type PlusLockAuthority = {
+  /** Of a row Core reports as invalid, what is in effect instead of the stored value; the same for the days. */
+  switches: CountrySwitchValues;
+  days: PlusLockDays;
+  /** From this app build on the lock applies in every country; 0: no build rule; `null`: Core did not say (readably). */
+  gateBuild: number | null;
+  /** The revision of each row the card can save; the days' only while they are `ready`. */
+  revisions: Readonly<Partial<Record<PlusLockEditableKey, number>>>;
+  /** The rows whose stored value Core reports as invalid: the next save writes them whatever else changed. */
+  invalid: readonly PlusLockEditableKey[];
+};
+export type PlusLockRead = { status: "absent" } | { status: "unreadable" } | { status: "ready"; authority: PlusLockAuthority };
 
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 const storefront = (code: string) => /^[A-Z]{3}$/.test(code) && code !== "ALL";
 
-/** A country map of booleans, keys sorted. Core's empty PHP map is `[]` on a read; what the editor sends is always an object. */
-function overridesMap(value: unknown, fromEditor: boolean): Record<string, boolean> | null {
-  if (Array.isArray(value)) return !fromEditor && value.length === 0 ? {} : null;
+const switchValue = (value: unknown): value is boolean => typeof value === "boolean";
+/** A number of days as JSON carries it. Core's bounds are the editor's to check, on what the operator types. */
+export const plusLockDayNumber = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+/** A country map, keys sorted. Core's empty PHP map is `[]` on a read; what the browser sends is always an object. */
+export function plusLockCountryMap<T>(value: unknown, item: (entry: unknown) => entry is T, fromBrowser: boolean): Record<string, T> | null {
+  if (Array.isArray(value)) return !fromBrowser && value.length === 0 ? {} : null;
   if (!record(value) || Object.keys(value).length > MAX_OVERRIDES) return null;
-  const map: Record<string, boolean> = {};
+  const map: Record<string, T> = {};
   for (const code of Object.keys(value).sort()) {
     const entry = value[code];
-    if (!storefront(code) || typeof entry !== "boolean") return null;
+    if (!storefront(code) || !item(entry)) return null;
     map[code] = entry;
   }
   return map;
 }
+const overridesMap = (value: unknown, fromEditor: boolean) => plusLockCountryMap(value, switchValue, fromEditor);
+
+/** Every row of one key, whatever its shape; what is done with a missing or a second one is the caller's. */
+const rowsOf = (settings: unknown[], keys: readonly string[]) => settings.filter((row): row is Record<string, unknown> => record(row) && typeof row.key === "string" && keys.includes(row.key));
+const rowBound = (row: Record<string, unknown>, type: string) => row.type === type && plusLockDayNumber(row.revision) && typeof row.valid === "boolean";
 
 /**
- * The three rows out of the configuration read's `settings` (the whole list, as Core served it). A row is bound on
+ * The lock's rows out of the configuration read's `settings` (the whole list, as Core served it). A row is bound on
  * its key, its type, its revision and the shape of its value. Of a row Core reports as not valid (`valid: false`, the
- * stored value is raw) the control shows `effective_value`, Core's fail-closed reading of it (off / no override),
- * which is what members get.
+ * stored value is raw) the card shows `effective_value`, Core's own reading of it (a switch off, no country listed,
+ * the default number of days), which is what members get.
  */
-export function plusLockSettings<Row extends PlusLockRow = PlusLockRow>(settings: unknown): PlusLockRead<Row> {
-  return countrySwitchSettings<Row>(settings, PLUS_LOCK_SETTING_KEYS, false);
+export function plusLockSettings(settings: unknown): PlusLockRead {
+  const switches = countrySwitchSettings(settings, PLUS_LOCK_SWITCH_KEYS, false);
+  if (switches.status === "unreadable" || !Array.isArray(settings)) return { status: "unreadable" };
+  // No Core serves the build or the days without the switches: such a read is not "no lock here".
+  if (switches.status === "absent") return { status: rowsOf(settings, PLUS_LOCK_SETTING_KEYS).length === 0 ? "absent" : "unreadable" };
+  const { days, rows: dayRows } = activeDays(settings);
+  const rows = new Map<string, Pick<CountrySwitchRow, "revision" | "valid">>([[PLUS_LOCK_GLOBAL, switches.global], [PLUS_LOCK_LIVE_EVENTS, switches.fallback],
+    [PLUS_LOCK_LIVE_EVENTS_OVERRIDES, switches.overrides], ...dayRows]);
+  return { status: "ready", authority: { switches: switches.values, days, gateBuild: gateBuild(settings),
+    revisions: Object.fromEntries([...rows].map(([key, row]) => [key, row.revision])),
+    invalid: PLUS_LOCK_EDITABLE_KEYS.filter((key) => rows.get(key)?.valid === false) } };
 }
 
-export function supporterOfferSettings<Row extends PlusLockRow = PlusLockRow>(settings: unknown): PlusLockRead<Row> {
+type DayRows = Array<[PlusLockEditableKey, Pick<CountrySwitchRow, "revision" | "valid">]>;
+function activeDays(settings: unknown[]): { days: PlusLockDays; rows: DayRows } {
+  const served = rowsOf(settings, PLUS_LOCK_DAYS_KEYS);
+  if (served.length === 0) return { days: { status: "absent" }, rows: [] };
+  const row = (key: string, type: string) => served.find((item) => item.key === key && rowBound(item, type));
+  const number = row(PLUS_LOCK_TRIGGER_DAYS, "integer"), countries = row(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, "storefront_integer_overrides");
+  if (served.length === 2 && number && countries) {
+    const inEffect = (item: Record<string, unknown>) => item.valid ? item.value : item.effective_value;
+    const fallback = inEffect(number), overrides = plusLockCountryMap(inEffect(countries), plusLockDayNumber, false), { minimum, maximum, default_value: builtIn } = number;
+    if (plusLockDayNumber(fallback) && overrides !== null && plusLockDayNumber(builtIn) && plusLockDayNumber(minimum) && plusLockDayNumber(maximum) && minimum <= maximum) {
+      const bound = (item: Record<string, unknown>) => ({ revision: item.revision as number, valid: item.valid as boolean });
+      return { days: { status: "ready", fallback, overrides, minimum, maximum, mapInvalid: countries.valid ? null : builtIn },
+        rows: [[PLUS_LOCK_TRIGGER_DAYS, bound(number)], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, bound(countries)]] };
+    }
+  }
+  return { days: { status: "unreadable" }, rows: [] };
+}
+
+/** The gate build in effect. Not served, served twice or not a build number: `null`, and the card says that it does not know. */
+function gateBuild(settings: unknown[]): number | null {
+  const rows = rowsOf(settings, [PLUS_GATES_FROM_BUILD]);
+  if (rows.length !== 1 || !rowBound(rows[0], "integer")) return null;
+  const build = rows[0].valid ? rows[0].value : rows[0].effective_value;
+  return plusLockDayNumber(build) ? build : null;
+}
+
+export function supporterOfferSettings<Row extends CountrySwitchRow = CountrySwitchRow>(settings: unknown): CountrySwitchRead<Row> {
   return countrySwitchSettings<Row>(settings, SUPPORTER_OFFER_SETTING_KEYS, true);
 }
 
-function countrySwitchSettings<Row extends PlusLockRow>(settings: unknown, keys: CountrySwitchKeys, requireValid: boolean): PlusLockRead<Row> {
+function countrySwitchSettings<Row extends CountrySwitchRow>(settings: unknown, keys: CountrySwitchKeys, requireValid: boolean): CountrySwitchRead<Row> {
   if (!Array.isArray(settings)) return { status: "unreadable" };
   const rows = settings.filter((row): row is Record<string, unknown> => record(row) && typeof row.key === "string" && keys.includes(row.key));
   if (rows.length === 0) return { status: "absent" };
@@ -109,24 +197,16 @@ function countrySwitchSettings<Row extends PlusLockRow>(settings: unknown, keys:
 }
 
 /**
- * The `value` of a `dates_configuration_save` of one of the three rows, from the generic editor's input: a switch as
- * a JSON boolean, the per-country map as the JSON text of an alpha-3 -> boolean map (keys sorted), as Core's writer
- * reads it. `null`: not a value of the row (nothing is sent). Core checks again, including that each code is a
- * country it knows.
+ * The `value` of a `dates_configuration_save` of one of the supporter offer's three rows, from the generic editor's
+ * input: a switch as a JSON boolean, the per-country map as the JSON text of an alpha-3 -> boolean map (keys sorted),
+ * as Core's writer reads it. `null`: not a value of the row (nothing is sent). Core checks again.
  */
-export function plusLockSaveValue(key: string, raw: string): boolean | string | null {
-  return countrySwitchSaveValue(key, raw, PLUS_LOCK_SETTING_KEYS);
-}
-
 export function supporterOfferSaveValue(key: string, raw: string): boolean | string | null {
-  return countrySwitchSaveValue(key, raw, SUPPORTER_OFFER_SETTING_KEYS, true);
-}
-
-function countrySwitchSaveValue(key: string, raw: string, [globalKey, fallbackKey, overridesKey]: CountrySwitchKeys, knownCountries = false): boolean | string | null {
+  const [globalKey, fallbackKey, overridesKey] = SUPPORTER_OFFER_SETTING_KEYS;
   if (key === globalKey || key === fallbackKey) return raw === "true" ? true : raw === "false" ? false : null;
   if (key !== overridesKey || raw.length > 16000) return null;
   const map = editorOverrides(raw);
-  return map === null || (knownCountries && Object.keys(map).some((code) => !isForcedStorefront(code))) ? null : JSON.stringify(map);
+  return map === null || Object.keys(map).some((code) => !isForcedStorefront(code)) ? null : JSON.stringify(map);
 }
 
 function editorOverrides(raw: string): Record<string, boolean> | null {
@@ -141,31 +221,46 @@ function countryNames(codes: readonly string[], locale: string): string[] {
   return codes.map((code) => forcedStorefrontName(code, locale)).sort((left, right) => collator.compare(left, right));
 }
 
-/** The message of the card's one-line summary ("Now: ...") under `datesAdmin.configuration.plusLock`, and its countries. */
-export type PlusLockSummary = {
-  message: "summaryOff" | "summaryEverywhere" | "summaryNowhere" | "summaryNeededIn" | "summaryFreeIn";
-  /** The countries the message names, localized and comma-separated ("" for the messages without countries). */
-  countries: string;
-};
+/** One line of the card's summary: a message under `datesAdmin.configuration.plusLock` and what it names. */
+export type PlusLockSummaryLine =
+  | { message: "summaryOff" }
+  | { message: "summaryGate"; build: number }
+  /** `builds`: the app builds the line is about - all of them, those before the gate build, or (`null`) Core did not say. */
+  | { message: "summaryEverywhere" | "summaryNowhere" | "summaryNeededIn" | "summaryFreeIn"; builds: "all" | { before: number } | null;
+    /** The countries the message names, localized and comma-separated ("" for the messages without countries). */
+    countries: string }
+  | { message: "summaryDays"; days: number; countries: Array<{ name: string; days: number }> };
 
 /**
- * What is in effect, in one line: off everywhere (global switch Off); otherwise the countries whose own setting
- * differs from the value of the countries without one, and that value for everywhere else. An override equal to that
- * value changes nothing for anyone, so it is not named.
+ * What is stored and in effect, in up to three lines.
+ * - The global switch off: off everywhere, and nothing else matters.
+ * - The gate build and later: every country, also one that is set to free. No line without a build rule.
+ * - The builds before it (every build without a rule): the countries whose own setting differs from the value of the
+ *   countries without one, and that value for everywhere else. An override equal to that value changes nothing for
+ *   anyone, so it is not named.
+ * - The active days, which go by the member's country on every build: the number, and the countries where it differs.
+ *   Only when Core serves them, and only where somebody can meet the lock.
  */
-export function plusLockSummary(values: PlusLockValues, locale: string): PlusLockSummary {
-  if (!values.global) return { message: "summaryOff", countries: "" };
-  const exceptions = Object.keys(values.overrides).filter((code) => values.overrides[code] !== values.fallback);
-  if (exceptions.length === 0) return { message: values.fallback ? "summaryEverywhere" : "summaryNowhere", countries: "" };
-  return { message: values.fallback ? "summaryFreeIn" : "summaryNeededIn", countries: countryNames(exceptions, locale).join(", ") };
+export function plusLockSummary({ switches, days, gateBuild: build }: Pick<PlusLockAuthority, "switches" | "days" | "gateBuild">, locale: string): PlusLockSummaryLine[] {
+  if (!switches.global) return [{ message: "summaryOff" }];
+  const lines: PlusLockSummaryLine[] = build ? [{ message: "summaryGate", build }] : [];
+  const exceptions = Object.keys(switches.overrides).filter((code) => switches.overrides[code] !== switches.fallback);
+  const message = exceptions.length === 0 ? switches.fallback ? "summaryEverywhere" : "summaryNowhere" : switches.fallback ? "summaryFreeIn" : "summaryNeededIn";
+  lines.push({ message, builds: build === null ? null : build === 0 ? "all" : { before: build }, countries: countryNames(exceptions, locale).join(", ") });
+  if (days.status !== "ready" || (build === 0 && message === "summaryNowhere")) return lines;
+  const collator = new Intl.Collator(locale === "hu" ? "hu" : "en", { sensitivity: "base" });
+  if (days.mapInvalid !== null) return [...lines, { message: "summaryDays", days: days.mapInvalid, countries: [] }];
+  lines.push({ message: "summaryDays", days: days.fallback, countries: Object.entries(days.overrides).filter(([, own]) => own !== days.fallback)
+    .map(([code, own]) => ({ name: forcedStorefrontName(code, locale), days: own })).sort((left, right) => collator.compare(left.name, right.name)) });
+  return lines;
 }
 
 /**
- * The countries the per-country editor's text lists, each with its name beside its code, in the order of the codes;
+ * The countries the supporter offer's per-country text lists, each with its name beside its code, in the order of the codes;
  * `null` while the text is not a map this console would send (the save says why). `known: false` marks a code the
  * ISO table does not know (Core refuses it).
  */
-export function plusLockOverridesListed(raw: string, locale: string): Array<{ code: string; name: string; known: boolean; on: boolean }> | null {
+export function supporterOfferListed(raw: string, locale: string): Array<{ code: string; name: string; known: boolean; on: boolean }> | null {
   if (raw.length > 16000) return null;
   const map = editorOverrides(raw);
   if (map === null) return null;
@@ -176,7 +271,7 @@ export function plusLockOverridesListed(raw: string, locale: string): Array<{ co
 }
 
 /** Count only countries where the effective invitation differs from the country default. */
-export function supporterOfferSummary(values: PlusLockValues): { message: "everywhere" | "nowhere" | "offIn" | "onIn"; count: number } {
+export function supporterOfferSummary(values: CountrySwitchValues): { message: "everywhere" | "nowhere" | "offIn" | "onIn"; count: number } {
   const count = values.global ? Object.values(values.overrides).filter((value) => value !== values.fallback).length : 0;
   if (count === 0) return { message: values.global && values.fallback ? "everywhere" : "nowhere", count };
   return { message: values.fallback ? "offIn" : "onIn", count };

@@ -14664,6 +14664,25 @@ fieldset.dates-external-fields {
   .dates-leaderboard-row { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) { .dates-leaderboard-body { padding: 16px; } }
+
+/* "Live and upcoming events need PLUS" (components/DatesPlusLockCard.tsx): laid out by the leaderboard's rules above. Its
+   rows have a number of active days where the leaderboard has a scope, and notes of their own under the fields. */
+.dates-plus-lock-row { grid-template-columns: minmax(200px, 1.3fr) minmax(170px, 0.8fr) minmax(170px, 0.7fr) 112px; }
+.dates-plus-lock-row > .dates-leaderboard-switch, .dates-plus-lock-build { grid-column: 2 / span 2; }
+.dates-plus-lock-row > button { grid-column: 4; }
+.dates-plus-lock-build { align-self: center; margin: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dates-plus-lock-note { grid-column: 1 / -1; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.dates-plus-lock-row > .field-error { color: #f68a96; font-size: 12px; line-height: 1.4; }
+.dates-plus-lock-row input[aria-invalid="true"] { border-color: var(--danger); }
+.dates-plus-lock-row input:disabled { cursor: not-allowed; opacity: 0.6; }
+.dates-plus-lock-now { display: grid; gap: 4px; }
+.dates-plus-lock-now p { margin: 0; }
+@container leaderboard (max-width: 720px) {
+  .dates-plus-lock-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dates-plus-lock-row > .dates-leaderboard-switch, .dates-plus-lock-build { grid-column: 1 / -1; }
+  .dates-plus-lock-row > button { grid-column: 1; }
+}
+@container leaderboard (max-width: 400px) { .dates-plus-lock-row { grid-template-columns: minmax(0, 1fr); } }
 .dates-wall-evidence-media img,
 .dates-wall-evidence-media video {
   display: block;

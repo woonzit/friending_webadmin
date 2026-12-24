@@ -4,54 +4,37 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 import { createTranslator } from "next-intl";
-import { configurationInputValue, createAdminIdempotencyKey, datesConfigurationRawValue, datesSettingEffectiveText, datesSettingStorefrontEffective } from "../lib/datesAdmin.ts";
+import { configurationInputValue, createAdminIdempotencyKey } from "../lib/datesAdmin.ts";
 import { DATES_ADMIN_PLUS_LOCK_ROUTES, datesAdminPlusLockContractParams, withDatesAdminContract } from "../lib/datesAdminContract.ts";
 import { projectDatesAdminBody } from "../lib/datesAdminProjection.ts";
 import { datesSettingSaveReceipt } from "../lib/datesCommandReceipts.ts";
 import { datesCommandOutcome } from "../lib/datesExternalAdmin.ts";
 import {
-  SUPPORTER_OFFER_SETTING_KEYS, isSupporterOfferSettingKey, supporterOfferSaveValue, supporterOfferSettings, supporterOfferSummary,
-  PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_SETTING_KEYS, isPlusLockSettingKey, plusLockOverridesListed, plusLockSaveValue,
-  plusLockSettings, plusLockSummary, type PlusLockValues,
+  SUPPORTER_OFFER_SETTING_KEYS, isSupporterOfferSettingKey, supporterOfferListed, supporterOfferSaveValue, supporterOfferSettings, supporterOfferSummary,
+  PLUS_GATES_FROM_BUILD, PLUS_LOCK_EDITABLE_KEYS, PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_SETTING_KEYS, PLUS_LOCK_TRIGGER_DAYS,
+  PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, isPlusLockSettingKey, plusLockSettings, plusLockSummary, type CountrySwitchValues, type PlusLockAuthority, type PlusLockDays,
 } from "../lib/datesPlusLock.ts";
 import { isLeaderboardSettingKey } from "../lib/datesSuggestionLeaderboard.ts";
+import { CODE_DEFAULT_OVERRIDES, CONFIGURATION, buildRow, dayRows, lockRows, readWith, switchRows } from "./support/plusLockRows.mts";
 
-// D-154 / D-154d (T-941, T-947): "Live and upcoming events need PLUS" in AreYouIn -> Configuration
-// (team/handoffs/areyouin-plus-lock-countries.md, "Console contract" and "Webadmin card";
-// team/handoffs/areyouin-plus-lock-contract.md, section 8).
-//
-// GENUINE: Core's configuration read with the intake selector (54 rows, the leaderboard's four last) and without it
-// (33 rows). DERIVED: the card's three rows as the countries specification defines them, until Core's corpus captures
-// them: the same row shape as the leaderboard's switch and its overrides (`boolean` default false,
-// `storefront_overrides`, `effective_by_storefront: null`), appended after the leaderboard's four, in the order of the
-// specification: the global switch, the value of the countries without their own setting, the per-country map (whose
-// code default is Canada, the United Kingdom and the United States).
-const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/dates_event_intake_admin_wire/${name}.json`, import.meta.url), "utf8"));
-const CONFIGURATION = fixture("admin-configuration");
-const RELEASED = fixture("admin-configuration-released-console");
-const genuine = (key: string) => (CONFIGURATION.settings as Array<Record<string, unknown>>).find((row) => row.key === key)!;
-const CODE_DEFAULT_OVERRIDES = { CAN: true, GBR: true, USA: true };
-type Triple<T> = [T, T, T];
-const rows = (global: unknown = false, fallback: unknown = false, overrides: unknown = CODE_DEFAULT_OVERRIDES, revisions: Triple<number> = [0, 0, 0],
-  valid: Triple<boolean> = [true, true, true], effective: Triple<unknown> = [global, fallback, overrides]) => [
-  { ...genuine("dates_suggestion_leaderboard_enabled"), key: PLUS_LOCK_GLOBAL, value: global, effective_value: effective[0], valid: valid[0], revision: revisions[0] },
-  { ...genuine("dates_suggestion_leaderboard_enabled"), key: PLUS_LOCK_LIVE_EVENTS, value: fallback, effective_value: effective[1], valid: valid[1], revision: revisions[1] },
-  { ...genuine("dates_suggestion_leaderboard_enabled_overrides"), key: PLUS_LOCK_LIVE_EVENTS_OVERRIDES, value: overrides, effective_value: effective[2],
-    default_value: CODE_DEFAULT_OVERRIDES, valid: valid[2], revision: revisions[2] },
-];
-/** The configuration read as the browser receives it (the bridge's projection), with the given rows after Core's 54. */
-const readWith = (extra: unknown[]) => (projectDatesAdminBody("dates_configuration", { ...CONFIGURATION, settings: [...CONFIGURATION.settings, ...extra] }) as { settings: any[] }).settings;
+// "Live and upcoming events need PLUS" in AreYouIn -> Configuration: what this console reads and says
+// (D-154 / D-154d / D-172; the active days: D-173, team/handoffs/areyouin-active-days-paywall.md, sections 2 to 5).
+// The card and its saves: tests/datesPlusLockCard.test.mts. What the rows of these tests are: tests/support/plusLockRows.mts.
+const RELEASED = JSON.parse(readFileSync(new URL("./fixtures/dates_event_intake_admin_wire/admin-configuration-released-console.json", import.meta.url), "utf8"));
 const page = readFileSync(new URL("../app/(dashboard)/dates/configuration/page.tsx", import.meta.url), "utf8");
 const messages = Object.fromEntries(["en", "hu"].map((locale) => [locale, JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"))]));
+const authorityOf = (settings: unknown): PlusLockAuthority => { const read = plusLockSettings(settings); assert.equal(read.status, "ready"); return (read as { authority: PlusLockAuthority }).authority; };
 
-test("the PLUS lock console selector 2 goes with the configuration read and save only, and only beside the intake selector", () => {
+test("lock selector 3 and active-days selector 1 go with the configuration read and save only, and only beside the intake selector", () => {
   assert.deepEqual([...DATES_ADMIN_PLUS_LOCK_ROUTES], ["dates_configuration", "dates_configuration_save"]);
   for (const action of DATES_ADMIN_PLUS_LOCK_ROUTES) {
-    assert.deepEqual(datesAdminPlusLockContractParams(action), { dates_plus_lock_admin_contract_version: 2 }, action);
-    // Written last by the server: a browser value under the name does not survive.
-    const sent = withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test", dates_plus_lock_admin_contract_version: 1 }));
-    assert.deepEqual({ ...sent }, { admin_email: "operator@example.test", dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 2, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 }, action);
-    // Core serves the rows only with both selectors: without the intake one this one asks for nothing and is not sent.
+    assert.deepEqual(datesAdminPlusLockContractParams(action), { dates_plus_lock_admin_contract_version: 3, dates_plus_free_days_admin_contract_version: 1 }, action);
+    // Written last by the server: a browser value under either name does not survive.
+    const sent = withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test", dates_plus_lock_admin_contract_version: 1,
+      dates_plus_free_days_admin_contract_version: 7 }));
+    assert.deepEqual({ ...sent }, { admin_email: "operator@example.test", dates_event_intake_admin_contract_version: 1, dates_plus_lock_admin_contract_version: 3,
+      dates_plus_free_days_admin_contract_version: 1, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 }, action);
+    // Core serves the rows only beside the intake selector: without it these ask for nothing and are not sent.
     assert.deepEqual(datesAdminPlusLockContractParams(action, null), {}, action);
     assert.deepEqual({ ...withDatesAdminContract(action, Object.assign(Object.create(null), { admin_email: "operator@example.test" }), null) }, { admin_email: "operator@example.test" });
   }
@@ -59,140 +42,176 @@ test("the PLUS lock console selector 2 goes with the configuration read and save
     "users_list", "admin_me"]) assert.deepEqual(datesAdminPlusLockContractParams(action), {}, action);
 });
 
-test("a Core that serves none of the rows (one that does not know selector 2): the control is absent, and nothing else changes", () => {
+test("a Core that serves none of the rows: no card, and nothing else changes; the rows never reach the generic list", () => {
   for (const body of [CONFIGURATION, RELEASED]) {
     const settings = (projectDatesAdminBody("dates_configuration", body) as { settings: unknown[] }).settings;
     assert.deepEqual(plusLockSettings(settings), { status: "absent" });
   }
   assert.deepEqual(plusLockSettings([]), { status: "absent" });
-  assert.equal(PLUS_LOCK_SETTING_KEYS.some((key) => (CONFIGURATION.settings as Array<{ key: string }>).some((row) => row.key === key)), false);
+  assert.deepEqual([...PLUS_LOCK_SETTING_KEYS], ["dates_plus_lock_global", "dates_plus_lock_live_events", "dates_plus_lock_live_events_overrides", "plus_gates_from_build",
+    "dates_plus_lock_trigger_days", "dates_plus_lock_trigger_days_overrides"]);
   // The page reads them out of the whole list and keeps them out of the generic list, like the leaderboard's.
   assert.match(page, /datesRuntimeSettingVisible\(setting\?\.key\) && !isLeaderboardSettingKey\(setting\?\.key\) && !isPlusLockSettingKey\(setting\?\.key\)/);
-  assert.match(page, /setPlusLock\(plusLockSettings<Setting>\(configuration\.settings\)\);/);
-  assert.match(page, /\{plusLock\.status !== "absent" && <section className="panel dates-section"/);
-});
-
-test("the three rows decode at Core's defaults and with stored values; the bridge forwards them as served", () => {
-  assert.deepEqual([...PLUS_LOCK_SETTING_KEYS], ["dates_plus_lock_global", "dates_plus_lock_live_events", "dates_plus_lock_live_events_overrides"]);
-  const served = readWith(rows());
-  assert.equal(served.length, 57);
-  assert.deepEqual(served.slice(54).map((row) => row.key), [...PLUS_LOCK_SETTING_KEYS]);
-  assert.deepEqual(served.slice(54), JSON.parse(JSON.stringify(rows())), "the projection keeps every field of the three rows");
-  const read = plusLockSettings(served);
-  assert.equal(read.status, "ready");
-  if (read.status !== "ready") return;
-  // Nothing stored: the global switch is Off (nobody is locked), the countries without their own setting are free,
-  // and the per-country map is the code default.
-  assert.deepEqual(read.values, { global: false, fallback: false, overrides: CODE_DEFAULT_OVERRIDES });
-  assert.equal(read.global, served[54]); assert.equal(read.fallback, served[55]); assert.equal(read.overrides, served[56]);
-  // The generic list gets the 50 rows before the leaderboard's (the page hides the section switch among them), not these.
+  assert.match(page, /setPlusLock\(plusLockSettings\(configuration\.settings\)\);/);
+  const served = readWith(lockRows());
+  assert.equal(served.length, 60);
+  assert.deepEqual(served.slice(54), JSON.parse(JSON.stringify(lockRows())), "the bridge's projection keeps every field of the six rows");
   assert.equal(served.filter((row) => !isLeaderboardSettingKey(row.key) && !isPlusLockSettingKey(row.key)).length, 50);
-  // The generic editors read them: Off, Off, and the map as JSON text.
-  assert.equal(datesConfigurationRawValue("boolean", read.global.value), "false");
-  assert.equal(datesConfigurationRawValue("boolean", read.fallback.value), "false");
-  assert.equal(datesConfigurationRawValue("storefront_overrides", read.overrides.value), '{\n  "CAN": true,\n  "GBR": true,\n  "USA": true\n}');
-  assert.equal(datesSettingEffectiveText("boolean", read.global.effective_value, { on: "On", off: "Off" }), "Off");
-  for (const row of [read.global, read.fallback, read.overrides]) assert.deepEqual(datesSettingStorefrontEffective(row), { status: "notApplicable" });
-
-  // Stored: global On, the rest free, the US on and Hungary off; the map's codes come back sorted.
-  const stored = plusLockSettings(readWith(rows(true, false, { USA: true, HUN: false }, [2, 3, 5])));
-  assert.equal(stored.status, "ready");
-  if (stored.status !== "ready") return;
-  assert.deepEqual(stored.values, { global: true, fallback: false, overrides: { HUN: false, USA: true } });
-  assert.deepEqual(Object.keys(stored.values.overrides), ["HUN", "USA"]);
-  assert.deepEqual([stored.global.revision, stored.fallback.revision, stored.overrides.revision], [2, 3, 5]);
-  // Core's empty map is `[]`: no country listed.
-  const empty = plusLockSettings(readWith(rows(true, true, [])));
-  assert.equal(empty.status, "ready");
-  if (empty.status === "ready") assert.deepEqual(empty.values, { global: true, fallback: true, overrides: {} });
-  // The rows in another order are still the same three rows.
-  const [global, fallback, overrides] = rows(true);
-  const shuffled = plusLockSettings([overrides, global, fallback]);
-  assert.equal(shuffled.status, "ready");
-  if (shuffled.status === "ready") assert.equal(shuffled.values.global, true);
-
-  // A row Core reports as not valid: the control shows Core's fail-closed reading (effective_value), never the raw value.
-  const invalid = plusLockSettings(readWith(rows("yes", 1, { usa: 1 }, [1, 1, 1], [false, false, false], [false, false, []])));
-  assert.equal(invalid.status, "ready");
-  if (invalid.status === "ready") assert.deepEqual(invalid.values, { global: false, fallback: false, overrides: {} });
 });
 
-test("a read this console cannot vouch for is unreadable, never Off", () => {
-  const [global, fallback, overrides] = rows();
+test("the rows decode at Core's defaults and with stored values", () => {
+  assert.deepEqual(authorityOf(readWith(lockRows())), {
+    switches: { global: false, fallback: false, overrides: CODE_DEFAULT_OVERRIDES }, gateBuild: 0,
+    days: { status: "ready", fallback: 10, overrides: {}, minimum: 0, maximum: 100, mapInvalid: null }, invalid: [],
+    revisions: { [PLUS_LOCK_GLOBAL]: 0, [PLUS_LOCK_LIVE_EVENTS]: 0, [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: 0, [PLUS_LOCK_TRIGGER_DAYS]: 0, [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: 0 },
+  });
+  // Stored, in another order of the rows: the maps' countries come back sorted, 0 is a number like another.
+  const stored = authorityOf([...lockRows({ global: true, overrides: { USA: true, HUN: false }, build: 252, days: 0, countryDays: { USA: 3, HUN: 0 }, revisions: [2, 3, 5, 1, 7, 4] })].reverse());
+  assert.deepEqual([stored.switches, stored.gateBuild], [{ global: true, fallback: false, overrides: { HUN: false, USA: true } }, 252]);
+  assert.deepEqual(stored.days, { status: "ready", fallback: 0, overrides: { HUN: 0, USA: 3 }, minimum: 0, maximum: 100, mapInvalid: null });
+  assert.deepEqual(Object.keys(stored.days.status === "ready" ? stored.days.overrides : {}), ["HUN", "USA"]);
+  assert.deepEqual(PLUS_LOCK_EDITABLE_KEYS.map((key) => stored.revisions[key]), [7, 4, 5, 3, 2]);
+  assert.equal(Object.hasOwn(stored.revisions, PLUS_GATES_FROM_BUILD), false, "the gate build is shown, not saved");
+  // Core's empty map is `[]`: no country listed.
+  assert.deepEqual(authorityOf(readWith(lockRows({ overrides: [] }))).switches.overrides, {});
+});
+
+test("an invalid stored value shows what Core says is in effect, and is named", () => {
+  const rows = [...switchRows({ global: "yes", fallback: 1, overrides: { usa: 1 } }).map((row, at) => ({ ...row, valid: false, effective_value: [false, false, []][at] })),
+    { ...buildRow("252"), valid: false, effective_value: 0 },
+    ...dayRows("ten", "broken").map((row, at) => ({ ...row, valid: false, effective_value: [10, []][at] }))];
+  const read = authorityOf(readWith(rows));
+  assert.deepEqual([read.switches, read.gateBuild], [{ global: false, fallback: false, overrides: {} }, 0]);
+  assert.deepEqual(read.days, { status: "ready", fallback: 10, overrides: {}, minimum: 0, maximum: 100, mapInvalid: 10 });
+  assert.deepEqual([...read.invalid], [...PLUS_LOCK_EDITABLE_KEYS]);
+  // Only the number of days is broken: only it is named, and 10 is what counts.
+  const [bad, countries] = dayRows("5 days", { USA: 3 });
+  const one = authorityOf(readWith([...switchRows({ global: true }), buildRow(252), { ...bad, valid: false, effective_value: 10 }, countries]));
+  assert.deepEqual([[...one.invalid], one.days.status === "ready" && one.days.fallback], [[PLUS_LOCK_TRIGGER_DAYS], 10]);
+  // Only the country map is broken: Core then uses its built-in number for every known country, and the summary says that number, not the default.
+  const [number, broken] = dayRows(5, { USA: "3" });
+  const map = authorityOf(readWith([...switchRows({ global: true }), buildRow(252), number, { ...broken, valid: false, effective_value: [] }]));
+  assert.deepEqual([[...map.invalid], map.days.status === "ready" && [map.days.fallback, map.days.mapInvalid]], [[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES], [5, 10]]);
+  assert.deepEqual(plusLockSummary(map, "en").at(-1), { message: "summaryDays", days: 10, countries: [] });
+});
+
+test("switch rows this console cannot vouch for are unreadable, never Off", () => {
+  const [global, fallback, overrides] = switchRows();
   const cases: Array<[string, unknown]> = [
-    ["not a list", { settings: [] }],
+    ["not a list", { settings: [] }], ["null", null],
     ["the global row missing (two rows, as selector 1 serves them)", [fallback, overrides]], ["the countries without a setting missing", [global, overrides]],
     ["the per-country map missing", [global, fallback]], ["the global row alone", [global]],
+    ["the days without the switches", dayRows()], ["the build without the switches", [buildRow(252)]],
     ["a duplicate global row", [global, fallback, overrides, global]], ["a duplicate map", [global, fallback, overrides, overrides]],
-    ["the global row typed enum", [{ ...global, type: "enum" }, fallback, overrides]], ["the global row typed storefront_overrides", [{ ...global, type: "storefront_overrides" }, fallback, overrides]],
-    ["the fallback typed string", [global, { ...fallback, type: "string" }, overrides]], ["the map typed boolean", [global, fallback, { ...overrides, type: "boolean" }]],
+    ["the global row typed enum", [{ ...global, type: "enum" }, fallback, overrides]], ["the map typed boolean", [global, fallback, { ...overrides, type: "boolean" }]],
     ["a negative revision", [{ ...global, revision: -1 }, fallback, overrides]], ["a revision as text", [global, fallback, { ...overrides, revision: "1" }]],
     ["valid not a boolean", [{ ...global, valid: 1 }, fallback, overrides]], ["a global switch as text", [{ ...global, value: "true" }, fallback, overrides]],
     ["a global switch as null", [{ ...global, value: null }, fallback, overrides]], ["a fallback as a number", [global, { ...fallback, value: 1 }, overrides]],
     ["an invalid global switch without a boolean effective value", [{ ...global, valid: false, effective_value: "off" }, fallback, overrides]],
     ["a lower-case code", [global, fallback, { ...overrides, value: { usa: true } }]], ["ALL", [global, fallback, { ...overrides, value: { ALL: true } }]],
-    ["a code of two letters", [global, fallback, { ...overrides, value: { US: true } }]], ["a value as text", [global, fallback, { ...overrides, value: { USA: "true" } }]],
-    ["a non-empty list", [global, fallback, { ...overrides, value: [true] }]], ["null", [global, fallback, { ...overrides, value: null }]],
+    ["a value as text", [global, fallback, { ...overrides, value: { USA: "true" } }]], ["a non-empty list", [global, fallback, { ...overrides, value: [true] }]],
     ["a map as JSON text", [global, fallback, { ...overrides, value: '{"USA":true}' }]],
   ];
   for (const [name, settings] of cases) assert.deepEqual(plusLockSettings(settings), { status: "unreadable" }, name);
-  // Rendered as a notice, not as a control showing Off.
-  assert.match(page, /plusLock\.status === "unreadable" \? <p className="alert alert-error" role="status">\{t\("plusLock\.unreadable"\)\}<\/p>/);
 });
 
-test("the card's summary line says what is in effect, with the countries by name, in both languages", () => {
-  const line = (locale: string, values: PlusLockValues) => {
-    const t = createTranslator({ locale, messages: messages[locale], namespace: "datesAdmin.configuration.plusLock", onError: (error) => { throw error; } });
-    const summary = plusLockSummary(values, locale);
-    return t(summary.message, { countries: summary.countries });
-  };
-  const usCaGb = { CAN: true, GBR: true, USA: true };
-  // Global Off: off everywhere, whatever the rows below say.
-  for (const values of [{ global: false, fallback: false, overrides: usCaGb }, { global: false, fallback: true, overrides: { HUN: false } }]) {
-    assert.equal(line("en", values), "Now: off everywhere (global switch Off)");
-    assert.equal(line("hu", values), "Most: mindenhol ki (a globális kapcsoló Ki)");
-  }
-  // The owner's default: PLUS needed in the US, Canada and the UK, free everywhere else (alphabetical by name).
-  assert.equal(line("en", { global: true, fallback: false, overrides: usCaGb }), "Now: PLUS needed in Canada, United Kingdom, United States; free everywhere else");
-  assert.equal(line("hu", { global: true, fallback: false, overrides: usCaGb }), "Most: PLUS kell itt: Egyesült Államok, Egyesült Királyság, Kanada; mindenhol máshol ingyenes");
-  // The default On with Hungary Off; an override equal to the default changes nothing and is not named.
-  assert.equal(line("en", { global: true, fallback: true, overrides: { HUN: false, USA: true } }), "Now: free in Hungary; PLUS needed everywhere else");
-  assert.equal(line("hu", { global: true, fallback: true, overrides: { HUN: false, USA: true } }), "Most: ingyenes itt: Magyarország; mindenhol máshol PLUS kell");
-  // No exception either way.
-  assert.equal(line("en", { global: true, fallback: true, overrides: { USA: true } }), "Now: PLUS needed everywhere");
-  assert.equal(line("en", { global: true, fallback: false, overrides: { HUN: false } }), "Now: free everywhere (no country needs PLUS)");
-  assert.equal(line("hu", { global: true, fallback: false, overrides: {} }), "Most: mindenhol ingyenes (egyetlen országban sem kell PLUS)");
+test("active days that are not served or not readable leave the switches as they are", () => {
+  const switches = switchRows({ global: true }), build = buildRow(252), [number, countries] = dayRows(10, { USA: 3 });
+  const days = (rows: unknown[]) => { const read = authorityOf([...switches, build, ...rows]); assert.equal(read.switches.global, true); assert.equal(read.gateBuild, 252);
+    assert.equal(Object.keys(read.revisions).length, read.days.status === "ready" ? 5 : 3); return read.days.status; };
+  assert.equal(days([]), "absent", "a Core from before the active days, or rolled back to it");
+  assert.equal(days([number, countries]), "ready");
+  for (const [name, rows] of [["the number alone", [number]], ["the countries alone", [countries]], ["the number twice", [number, number]], ["three rows", [number, countries, countries]],
+    ["the number typed boolean", [{ ...number, type: "boolean" }, countries]], ["the map typed storefront_overrides", [number, { ...countries, type: "storefront_overrides" }]],
+    ["a number as text", [{ ...number, value: "10" }, countries]], ["a fraction", [{ ...number, value: 1.5 }, countries]], ["a negative number", [{ ...number, value: -1 }, countries]],
+    ["null", [{ ...number, value: null }, countries]], ["no built-in number", [{ ...number, default_value: null }, countries]], ["no bounds", [{ ...number, minimum: null, maximum: null }, countries]], ["bounds upside down", [{ ...number, minimum: 5, maximum: 4 }, countries]],
+    ["a switch map", [number, { ...countries, value: { USA: true } }]], ["a country's number as text", [number, { ...countries, value: { USA: "3" } }]],
+    ["a lower-case code", [number, { ...countries, value: { usa: 3 } }]], ["a list", [number, { ...countries, value: [3] }]], ["no revision", [{ ...number, revision: null }, countries]],
+    ["an invalid number without one in effect", [{ ...number, valid: false, effective_value: null }, countries]]] as const) assert.equal(days([...rows]), "unreadable", name);
+});
+
+test("the gate build is known only from one readable row", () => {
+  const read = (rows: unknown[]) => authorityOf([...switchRows({ global: true }), ...rows, ...dayRows()]).gateBuild;
+  assert.equal(read([buildRow(252)]), 252);
+  assert.equal(read([buildRow(0)]), 0);
+  assert.equal(read([{ ...buildRow("x"), valid: false, effective_value: 0 }]), 0, "Core applies no rule for a stored value it cannot use");
+  for (const rows of [[], [buildRow(252), buildRow(252)], [buildRow("252")], [buildRow(-1)], [{ ...buildRow(252), type: "string" }], [{ ...buildRow(252), valid: "yes" }]]) assert.equal(read(rows), null, JSON.stringify(rows));
+});
+
+const READY = (fallback: number, overrides: Record<string, number> = {}): PlusLockDays => ({ status: "ready", fallback, overrides, minimum: 0, maximum: 100, mapInvalid: null });
+const usCaGb = { CAN: true, GBR: true, USA: true };
+
+test("the summary says what is in effect: every country from the gate build, the country rows before it, and the active days", () => {
+  const lines = (switches: CountrySwitchValues, gateBuild: number | null, days: PlusLockDays, locale = "en") => plusLockSummary({ switches, gateBuild, days }, locale);
+  // Global Off: off everywhere, whatever the build, the rows and the days say.
+  assert.deepEqual(lines({ global: false, fallback: true, overrides: usCaGb }, 252, READY(10)), [{ message: "summaryOff" }]);
+  // Live since D-172: from build 252 every country; before it Canada, the United Kingdom and the United States (alphabetical by name).
+  assert.deepEqual(lines({ global: true, fallback: false, overrides: { ...usCaGb, HUN: false } }, 252, READY(10, { USA: 3, CAN: 10, HUN: 0 })), [
+    { message: "summaryGate", build: 252 },
+    { message: "summaryNeededIn", builds: { before: 252 }, countries: "Canada, United Kingdom, United States" },
+    { message: "summaryDays", days: 10, countries: [{ name: "Hungary", days: 0 }, { name: "United States", days: 3 }] },
+  ]);
+  // No country needs PLUS on older builds: with a build rule the days still matter, without one nobody meets the lock.
+  assert.deepEqual(lines({ global: true, fallback: false, overrides: {} }, 252, READY(10)).map((line) => line.message), ["summaryGate", "summaryNowhere", "summaryDays"]);
+  assert.deepEqual(lines({ global: true, fallback: false, overrides: { HUN: false } }, 0, READY(10)), [{ message: "summaryNowhere", builds: "all", countries: "" }]);
+  // Without a build rule there is one line about the countries, and it is about every build.
+  assert.deepEqual(lines({ global: true, fallback: true, overrides: { HUN: false, USA: true } }, 0, READY(5), "hu"), [
+    { message: "summaryFreeIn", builds: "all", countries: "Magyarország" }, { message: "summaryDays", days: 5, countries: [] }]);
+  // Core did not say the gate build: the line does not claim to be about every build.
+  assert.deepEqual(lines({ global: true, fallback: true, overrides: {} }, null, READY(10)).map((line) => [line.message, "builds" in line ? line.builds : undefined]),
+    [["summaryEverywhere", null], ["summaryDays", undefined]]);
+  // Days that are not served or not readable are not spoken of.
+  for (const status of ["absent", "unreadable"] as const) assert.deepEqual(lines({ global: true, fallback: true, overrides: {} }, 252, { status }).map((line) => line.message), ["summaryGate", "summaryEverywhere"]);
   // A code the ISO table does not know is named by its code.
-  assert.deepEqual(plusLockSummary({ global: true, fallback: false, overrides: { XKX: true } }, "en"), { message: "summaryNeededIn", countries: "XKX" });
-  assert.match(page, /plusLockSummary\(plusLock\.values, locale\)/);
-  assert.match(page, /t\(`plusLock\.\$\{plusLockSummaryNow\.message\}`, \{ countries: plusLockSummaryNow\.countries \}\)/);
+  assert.deepEqual(lines({ global: true, fallback: false, overrides: { XKX: true } }, 0, { status: "absent" }), [{ message: "summaryNeededIn", builds: "all", countries: "XKX" }]);
 });
 
-test("the per-country editor names each listed code in the operator's language", () => {
-  assert.deepEqual(plusLockOverridesListed('{\n  "USA": true,\n  "CAN": true,\n  "HUN": false\n}', "en"), [
+test("the supporter offer's per-country text names each listed code in the operator's language", () => {
+  assert.deepEqual(supporterOfferListed('{\n  "USA": true,\n  "CAN": true,\n  "HUN": false\n}', "en"), [
     { code: "CAN", name: "Canada", known: true, on: true }, { code: "HUN", name: "Hungary", known: true, on: false }, { code: "USA", name: "United States", known: true, on: true }]);
-  assert.deepEqual(plusLockOverridesListed('{"GBR":true}', "hu"), [{ code: "GBR", name: "Egyesült Királyság", known: true, on: true }]);
-  assert.deepEqual(plusLockOverridesListed('{"XKX":true}', "en"), [{ code: "XKX", name: "XKX", known: false, on: true }]);
-  assert.deepEqual(plusLockOverridesListed("{}", "en"), []);
-  for (const raw of ["", "not json", '{"usa":true}', '{"USA":"true"}', "[]"]) assert.equal(plusLockOverridesListed(raw, "en"), null, raw);
-  assert.match(page, /after: plusLockListed/);
+  assert.deepEqual(supporterOfferListed('{"GBR":true}', "hu"), [{ code: "GBR", name: "Egyesült Királyság", known: true, on: true }]);
+  assert.deepEqual(supporterOfferListed('{"XKX":true}', "en"), [{ code: "XKX", name: "XKX", known: false, on: true }]);
+  assert.deepEqual(supporterOfferListed("{}", "en"), []);
+  for (const raw of ["", "not json", '{"usa":true}', '{"USA":"true"}', "[]"]) assert.equal(supporterOfferListed(raw, "en"), null, raw);
 });
 
-test("a save sends each row's closed value: a switch as a boolean, the map as the JSON text of an alpha-3 -> boolean map", () => {
-  for (const key of [PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS]) {
-    assert.equal(plusLockSaveValue(key, "true"), true, key);
-    assert.equal(plusLockSaveValue(key, "false"), false, key);
-    for (const raw of ["on", "1", "", "TRUE", "{}"]) assert.equal(plusLockSaveValue(key, raw), null, `${key} ${raw}`);
+/** Every text of a message tree with its key path. */
+const texts = (tree: unknown, path = ""): Array<[string, string]> => typeof tree === "string" ? [[path, tree]]
+  : Object.entries(tree as Record<string, unknown>).flatMap(([key, value]) => texts(value, path ? `${path}.${key}` : key));
+
+test("the copy is true for the active days, exists in both languages, and keeps the Hungarian number rule", () => {
+  const en = messages.en.datesAdmin.configuration, hu = messages.hu.datesAdmin.configuration;
+  assert.deepEqual(texts(hu.plusLock).map(([key]) => key), texts(en.plusLock).map(([key]) => key));
+  assert.equal(en.plusLock.title, "Live and upcoming events need PLUS");
+  assert.deepEqual(["off", "on", "needed", "free"].map((key) => [en.plusLock[key], hu.plusLock[key]]), [["Off", "Ki"], ["On", "Be"], ["PLUS needed", "PLUS kell"], ["Free", "Ingyenes"]]);
+  for (const [locale, configuration] of [["en", en], ["hu", hu]] as const) {
+    const help = Object.fromEntries(PLUS_LOCK_SETTING_KEYS.map((key) => [key, configuration.runtimeHelp.settings[key]]));
+    for (const key of PLUS_LOCK_SETTING_KEYS) for (const field of ["title", "purpose", "effect", "caution"]) assert.ok(help[key][field].length > 3, `${locale}.${key}.${field}`);
+    const all = texts([configuration.plusLock, configuration.runtimeHelp.groups.plusLock, help]);
+    for (const [path, text] of all) {
+      // The App Store country only stands in for a location (D-154d); the console's word for the map is "country".
+      assert.doesNotMatch(text, /storefront|App Store purchase|App Store-vásárlás/i, `${locale}.${path}`);
+      if (locale === "hu") {
+        assert.doesNotMatch(text, /(^|[^\p{L}])(a|az) \{(days|build|minimum|maximum|min)[},]/iu, `an article before a number: ${path}`);
+        assert.doesNotMatch(text, /\{(days|build|minimum|maximum|min)\}[-\p{L}]/u, `a suffix on a number: ${path}`);
+      }
+      // D-172: with a gate build no text may promise that a country set to free is free everywhere.
+      assert.doesNotMatch(text, /^Now: PLUS needed in|^Most: PLUS kell itt/, path);
+    }
   }
-  assert.equal(plusLockSaveValue(PLUS_LOCK_LIVE_EVENTS_OVERRIDES, '{\n  "USA": true,\n  "HUN": false\n}'), '{"HUN":false,"USA":true}');
-  assert.equal(plusLockSaveValue(PLUS_LOCK_LIVE_EVENTS_OVERRIDES, "{}"), "{}");
-  assert.equal(plusLockSaveValue(PLUS_LOCK_LIVE_EVENTS_OVERRIDES, datesConfigurationRawValue("storefront_overrides", [])), "{}", "the editor's text of Core's empty map");
-  for (const raw of ["[]", "null", "true", '{"usa":true}', '{"ALL":true}', '{"USA":"true"}', '{"USA":1}', '{"US":true}', "{USA: true}", "", `{${'"USA":true,'.repeat(1500)}"HUN":true}`])
-    assert.equal(plusLockSaveValue(PLUS_LOCK_LIVE_EVENTS_OVERRIDES, raw), null, raw.slice(0, 40));
-  assert.equal(plusLockSaveValue("dates_external_events_enabled_overrides", "{}"), null, "another setting is not this function's");
-  // Core's writer for the overrides reads the JSON text (DatesConfigurationAdminService::storefrontOverrides); the
-  // generic editor's other rows keep their encoding.
-  assert.equal(configurationInputValue("storefront_overrides", '{"USA":true}', "dates_external_events_enabled_overrides"), '{"USA":true}');
+  // What the card has to say (section 5): which day counts, that the last one stays open, what 0 means, whose time zone, the whole history.
+  const [day, last, zero, zone, history] = ["day", "last", "zero", "zone", "history"].map((key) => [en.plusLock.daysHelp[key], hu.plusLock.daysHelp[key]]);
+  assert.match(day[0], /got an AreYouIn list and opened an upcoming or ongoing event that no member hosts/); assert.match(day[1], /AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez/);
+  assert.match(last[0], /stays open to its end/); assert.match(last[1], /a végéig nyitva marad/);
+  assert.match(zero[0], /^0 means the paywall at once/); assert.match(zero[1], /^0 esetén a fizetési képernyő azonnal/);
+  assert.match(zone[0], /time zone of the member's device/); assert.match(zone[1], /a tag eszközének időzónája/);
+  assert.match(history[0], /whole recorded history/); assert.match(history[1], /teljes rögzített előzményt/);
+  assert.match(en.plusLock.countryHelp, /current location in the app; without one, their signup location; without that, their App Store country/);
+  assert.match(hu.plusLock.countryHelp, /jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa/);
+  assert.match(en.runtimeHelp.settings.dates_plus_lock_global.purpose, /default is OFF/); assert.match(hu.runtimeHelp.settings.dates_plus_lock_global.purpose, /Alapértéke KI/);
+  // The Hungarian plural picks the "at once" wording for 0 only.
+  const t = createTranslator({ locale: "hu", messages: messages.hu, namespace: "datesAdmin.configuration.plusLock", onError: (error) => { throw error; } });
+  assert.deepEqual([0, 1, 10].map((days) => t("summaryDays", { days })), ["0 (azonnal)", "1", "10"].map((value) => `Aktív napok a fizetési képernyő előtt: ${value}.`));
 });
 
 // The production editor's save, run with a controlled transport (as in tests/datesCommandOutcome.test.mts).
@@ -205,9 +224,9 @@ const saveCode = ts.transpileModule(`${saveSource.getText(tree)}\nexports.save =
 
 async function editorSave(setting: { key: string; type: string; revision: number }, value: string) {
   const sent: Array<Record<string, unknown>> = [], problems: string[] = [], errors: unknown[] = [], unknown: Array<string | null> = []; let saved = 0;
-  const context: any = { exports: {}, editable: true, reason: "PLUS lock for the US launch", busy: false, value, items: [], setting,
+  const context: any = { exports: {}, editable: true, reason: "Supporter offer in Canada", busy: false, value, items: [], setting,
     DATES_AI_MODEL_SETTING_KEYS: [], datesModelIdValid: () => true, datesStringListProblem: () => null, configurationInputValue,
-    DATES_CONSENT_VERSION_SETTING: "dates_event_suggestion_consent_version", isSupporterOfferSettingKey, supporterOfferSaveValue, isPlusLockSettingKey, plusLockSaveValue,
+    DATES_CONSENT_VERSION_SETTING: "dates_event_suggestion_consent_version", isSupporterOfferSettingKey, supporterOfferSaveValue,
     datesCommandOutcome, datesSettingSaveReceipt, createAdminIdempotencyKey, t: (key: string) => key,
     setProblem: (text: string) => { if (text !== "") problems.push(text); }, setBusy: () => {},
     adminCall: async (action: string, body: Record<string, unknown>) => {
@@ -221,62 +240,6 @@ async function editorSave(setting: { key: string; type: string; revision: number
   await context.exports.save({ preventDefault() {} });
   return { sent, problems, errors, unknown, saved };
 }
-
-test("the production setting editor saves the three rows with the audited writer: key, closed value, expected revision, reason, request key", async () => {
-  // The global switch saves exactly like the switch of the countries without their own setting.
-  for (const [key, revision] of [[PLUS_LOCK_GLOBAL, 0], [PLUS_LOCK_LIVE_EVENTS, 3]] as const) {
-    const on = await editorSave({ key, type: "boolean", revision }, "true");
-    assert.deepEqual({ ...on.sent[0], idempotency_key: null }, { action: "dates_configuration_save", key, value: true, expected_revision: revision,
-      reason: "PLUS lock for the US launch", idempotency_key: null }, key);
-    assert.match(String(on.sent[0].idempotency_key), /^dates-configuration-save:[0-9a-f-]{36}$/);
-    assert.deepEqual([on.problems, on.errors, on.unknown, on.saved], [[], [], [], 1], key);
-    const off = await editorSave({ key, type: "boolean", revision: revision + 1 }, "false");
-    assert.deepEqual([off.sent[0].value, off.sent[0].expected_revision, off.saved], [false, revision + 1, 1], key);
-  }
-
-  const map = await editorSave({ key: PLUS_LOCK_LIVE_EVENTS_OVERRIDES, type: "storefront_overrides", revision: 4 }, '{\n  "USA": true,\n  "HUN": false\n}');
-  assert.deepEqual({ ...map.sent[0], idempotency_key: null }, { action: "dates_configuration_save", key: PLUS_LOCK_LIVE_EVENTS_OVERRIDES, value: '{"HUN":false,"USA":true}',
-    expected_revision: 4, reason: "PLUS lock for the US launch", idempotency_key: null });
-  assert.deepEqual([map.problems, map.errors, map.unknown, map.saved], [[], [], [], 1]);
-
-  // A map Core would refuse is said beside the field and never sent.
-  for (const raw of ['{"usa":true}', '{"USA":"yes"}', "not json"]) {
-    const refused = await editorSave({ key: PLUS_LOCK_LIVE_EVENTS_OVERRIDES, type: "storefront_overrides", revision: 4 }, raw);
-    assert.deepEqual([refused.sent, refused.problems, refused.saved], [[], ["plusLock.overridesInvalid"], 0], raw);
-  }
-  // Another row of the generic list keeps its own encoding.
-  const other = await editorSave({ key: "dates_external_events_enabled_overrides", type: "storefront_overrides", revision: 1 }, '{"usa":true}');
-  assert.equal(other.sent[0].value, '{"usa":true}', "Core validates the external-events map; this console does not change how it is sent");
-});
-
-test("the card's copy exists in both languages, with the owner's wording in English and the D-154d country rule in the help", () => {
-  const en = messages.en.datesAdmin.configuration.plusLock;
-  const hu = messages.hu.datesAdmin.configuration.plusLock;
-  assert.deepEqual(Object.keys(hu), Object.keys(en));
-  assert.equal(en.title, "Live and upcoming events need PLUS");
-  assert.equal(en.copy, "When on, members without PLUS see only the counts of live and upcoming events, the events they host or joined, and the past 30 days. PLUS members see everything.");
-  assert.equal(en.globalLabel, "Global switch");
-  assert.equal(en.globalHint, "Off: nobody needs PLUS for live and upcoming events, whatever the countries below say.");
-  assert.equal(en.fallbackLabel, "Countries without their own setting");
-  assert.equal(en.overridesLabel, "Per country");
-  assert.deepEqual([en.off, en.on, en.needed, en.free, hu.off, hu.on, hu.needed, hu.free], ["Off", "On", "PLUS needed", "Free", "Ki", "Be", "PLUS kell", "Ingyenes"]);
-  for (const key of Object.keys(en)) assert.ok(typeof en[key] === "string" && typeof hu[key] === "string" && hu[key].length > 1, key);
-  assert.notEqual(hu.title, en.title); assert.notEqual(hu.copy, en.copy);
-  assert.match(hu.copy, /PLUS nélküli tagok/);
-  // The D-154b wording (overrides reach only App Store-verified storefronts) is gone; the country rule replaces it.
-  for (const locale of ["en", "hu"]) {
-    const configuration = messages[locale].datesAdmin.configuration;
-    const text = JSON.stringify([configuration.plusLock, configuration.runtimeHelp.groups.plusLock,
-      ...PLUS_LOCK_SETTING_KEYS.map((key) => configuration.runtimeHelp.settings[key])]);
-    assert.doesNotMatch(text, locale === "en" ? /storefront|App Store purchase/i : /storefront|App Store-vásárlás/i, locale);
-  }
-  assert.match(en.countryHelp, /current location in the app; without one, their signup location; without that, their App Store country/);
-  assert.match(hu.countryHelp, /jelenlegi helyének országa; ha ilyen nincs, a regisztrációkor megadott helyé; ha az sincs, az App Store-országa/);
-  assert.match(messages.en.datesAdmin.configuration.runtimeHelp.settings.dates_plus_lock_global.purpose, /default is OFF/);
-  assert.match(messages.hu.datesAdmin.configuration.runtimeHelp.settings.dates_plus_lock_global.purpose, /Alapértéke KI/);
-  for (const key of ["title", "copy", "countryHelp", "globalLabel", "globalHint", "fallbackLabel", "fallbackHint", "overridesLabel", "overridesHint", "overridesFieldLabel",
-    "overridesFieldHelp", "on", "off", "needed", "free"]) assert.ok(page.includes(`t("plusLock.${key}")`), key);
-});
 
 test("the supporter offer is absent on released Core and requires three consistent, readable rows", () => {
   const [global, fallback, overrides] = SUPPORTER_OFFER_SETTING_KEYS;
@@ -293,7 +256,7 @@ test("the supporter offer is absent on released Core and requires three consiste
     assert.equal(supporterOfferSettings(bad).status, "unreadable", JSON.stringify(bad));
   }
   assert.equal(supporterOfferSettings([a, b, { ...c, value: [], effective_value: {} }]).status, "ready");
-  assert.ok(page.indexOf('aria-labelledby="supporter-offer-title"') > page.indexOf('aria-labelledby="dates-plus-lock-title"'));
+  assert.ok(page.indexOf('aria-labelledby="supporter-offer-title"') > page.indexOf("<DatesPlusLockCard "));
 });
 
 test("the supporter offer summary follows the global switch, default and effective country exceptions in both languages", () => {
@@ -301,7 +264,7 @@ test("the supporter offer summary follows the global switch, default and effecti
     ["hu", ["Mindenhol bekapcsolva", "Mindenhol kikapcsolva", "2 országban kikapcsolva", "1 országban bekapcsolva"]]] as const) {
     const t = createTranslator({ locale, messages: messages[locale], namespace: "datesAdmin.configuration.supporterOffer",
       onError: (error) => { throw error; } });
-    const cases: PlusLockValues[] = [
+    const cases: CountrySwitchValues[] = [
       { global: true, fallback: true, overrides: { CAN: true } }, { global: false, fallback: true, overrides: { CAN: true } },
       { global: true, fallback: true, overrides: { CAN: false, USA: false, HUN: true } }, { global: true, fallback: false, overrides: { HUN: true } },
     ];

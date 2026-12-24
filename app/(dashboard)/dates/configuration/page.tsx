@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import DatesAdminTabs from "@/components/DatesAdminTabs";
 import DatesEventIconsConfiguration from "@/components/DatesEventIconsConfiguration";
 import DatesExternalPinsConfiguration from "@/components/DatesExternalPinsConfiguration";
+import DatesPlusLockCard from "@/components/DatesPlusLockCard";
 import DatesTravelGateCard from "@/components/DatesTravelGateCard";
 import { TRAVEL_GATE_KEY, readTravelGate, type TravelGateRead } from "@/lib/datesTravelGate";
 import DatesRuntimeSettingsHelp from "@/components/DatesRuntimeSettingsHelp";
@@ -43,8 +44,8 @@ import {
   datesLiveRetentionUnset,
 } from "@/lib/datesRuntimeHelp";
 import { isLeaderboardSettingKey, leaderboardSettings, type LeaderboardRead } from "@/lib/datesSuggestionLeaderboard";
-import { isPlusLockSettingKey, plusLockOverridesListed, plusLockSaveValue, plusLockSettings, plusLockSummary,
-  isSupporterOfferSettingKey, supporterOfferSaveValue, supporterOfferSettings, supporterOfferSummary, type PlusLockRead } from "@/lib/datesPlusLock";
+import { isPlusLockSettingKey, plusLockSettings, isSupporterOfferSettingKey, supporterOfferListed, supporterOfferSaveValue, supporterOfferSettings, supporterOfferSummary,
+  type CountrySwitchRead, type PlusLockRead } from "@/lib/datesPlusLock";
 import { formatDate } from "@/lib/format";
 import { projectDatesAdminReasons, datesReasonSaveReceipt, type DatesReasonDisplayRow as Reason, type DatesReasonUnreadableRow } from "@/lib/datesReasons";
 
@@ -101,15 +102,18 @@ export default function DatesConfigurationPage() {
   const [runtimeHelpOpen, setRuntimeHelpOpen] = useState(false);
   // Whether the icon editor holds unsaved edits or a save whose outcome is not known (it reports this itself).
   const [iconHold, setIconHold] = useState(false);
-  // The same of the third-party pin editor and of the leaderboard card.
+  // The same of the third-party pin editor, of the leaderboard card and of the PLUS lock card.
   const [pinHold, setPinHold] = useState(false);
   const [leaderboardHold, setLeaderboardHold] = useState(false);
+  const [plusLockHold, setPlusLockHold] = useState(false);
   // The four leaderboard settings of the last configuration that was read; they are edited in their own card only.
   const [leaderboard, setLeaderboard] = useState<LeaderboardRead>({ status: "absent" });
-  // D-154 / D-154d: the three rows of "Live and upcoming events need PLUS", shown as one control of their own; absent on an older Core.
   const [travelGate, setTravelGate] = useState<TravelGateRead>({ status: "absent" });
-  const [supporterOffer, setSupporterOffer] = useState<PlusLockRead<Setting>>({ status: "absent" });
-  const [plusLock, setPlusLock] = useState<PlusLockRead<Setting>>({ status: "absent" });
+  const [supporterOffer, setSupporterOffer] = useState<CountrySwitchRead<Setting>>({ status: "absent" });
+  // D-154 / D-172 / D-173: the rows of "Live and upcoming events need PLUS", edited in their own card only; absent on an older Core.
+  const [plusLock, setPlusLock] = useState<PlusLockRead>({ status: "absent" });
+  // The same rows as Core served them, for the runtime help.
+  const [plusLockRows, setPlusLockRows] = useState<Setting[]>([]);
 
   const load = useCallback(async () => {
     if (settings.length === 0) setState("loading");
@@ -130,7 +134,8 @@ export default function DatesConfigurationPage() {
     ));
     setLeaderboard(leaderboardSettings(configuration.settings));
     setTravelGate(readTravelGate(configuration));
-    setPlusLock(plusLockSettings<Setting>(configuration.settings));
+    setPlusLock(plusLockSettings(configuration.settings));
+    setPlusLockRows((configuration.settings as Setting[]).filter((setting) => isPlusLockSettingKey(setting?.key)));
     setSupporterOffer(supporterOfferSettings<Setting>(configuration.settings));
     setActivityTypes(configuration.activity_types as ActivityType[]);
     setReasons(nextReasons.reasons); setUnreadableReasons(nextReasons.unreadable_rows);
@@ -165,19 +170,10 @@ export default function DatesConfigurationPage() {
     const storefronts = datesSettingStorefrontEffective(row);
     return row.effective_value === true || (storefronts.status === "ready" && storefronts.rows.some((storefront) => storefront.effective));
   }, [settings]);
-  // D-154d: what the PLUS lock's three rows put in effect, in one line, and the countries the per-country text lists, by name.
-  const plusLockSummaryNow = plusLock.status === "ready" ? plusLockSummary(plusLock.values, locale) : null;
-  function plusLockListed(value: string) {
-    const listed = plusLockOverridesListed(value, locale);
-    if (listed === null || listed.length === 0) return null;
-    return <p className="field-hint">{t("plusLock.overridesListed", { values: listed.map(({ code, name, known, on }) =>
-      `${known ? `${name} (${code})` : t("plusLock.unknownCountry", { code })}: ${t(on ? "plusLock.needed" : "plusLock.free")}`).join(" · ") })}</p>;
-  }
-
   const offerSummary = supporterOffer.status === "ready" ? supporterOfferSummary(supporterOffer.values) : null;
   const offerLabels = { on: t("plusLock.on"), off: t("plusLock.off") };
   function offerListed(value: string) {
-    const listed = plusLockOverridesListed(value, locale);
+    const listed = supporterOfferListed(value, locale);
     if (!listed?.length) return null;
     return <p className="field-hint">{listed.map(({ code, name, known, on }) =>
       `${known ? `${name} (${code})` : t("plusLock.unknownCountry", { code })} · ${on ? offerLabels.on : offerLabels.off}`).join(" / ")}</p>;
@@ -187,8 +183,8 @@ export default function DatesConfigurationPage() {
       onSaved={async () => { success(t("settingSaved")); await load(); }} onError={failure} onUnknown={unknown} />;
   }
 
-  // The icon editor, the third-party pin editor and the leaderboard card each keep one place in this tree in every
-  // state of the page. While one holds unsaved edits or a save in doubt, a failed page reload shows its error above
+  // The PLUS lock card, the icon editor, the third-party pin editor and the leaderboard card each keep one place in this
+  // tree in every state of the page. While one holds unsaved edits or a save in doubt, a failed page reload shows its error above
   // it instead of unmounting it; it is read-only until the page (and with it the operator's capabilities) is read again.
   return (
     <>
@@ -209,21 +205,11 @@ export default function DatesConfigurationPage() {
         </div>
       </section>
 
-      {plusLock.status !== "absent" && <section className="panel dates-section" aria-labelledby="dates-plus-lock-title">
-        <div className="panel-header"><div><h2 id="dates-plus-lock-title">{t("plusLock.title")}</h2><p>{t("plusLock.copy")}</p><p>{t("plusLock.countryHelp")}</p></div></div>
-        {plusLock.status === "unreadable" ? <p className="alert alert-error" role="status">{t("plusLock.unreadable")}</p> : <>
-          {plusLockSummaryNow && <p className="alert alert-info" role="status">{t(`plusLock.${plusLockSummaryNow.message}`, { countries: plusLockSummaryNow.countries })}</p>}
-          <div className="dates-setting-list">
-            {[
-              { setting: plusLock.global, label: t("plusLock.globalLabel"), hint: t("plusLock.globalHint"), booleanLabels: { on: t("plusLock.on"), off: t("plusLock.off") } },
-              { setting: plusLock.fallback, label: t("plusLock.fallbackLabel"), hint: t("plusLock.fallbackHint"), booleanLabels: { on: t("plusLock.needed"), off: t("plusLock.free") } },
-              { setting: plusLock.overrides, label: t("plusLock.overridesLabel"), hint: t("plusLock.overridesHint"), booleanLabels: { on: t("plusLock.needed"), off: t("plusLock.free") },
-                overridesCopy: { label: t("plusLock.overridesFieldLabel"), help: t("plusLock.overridesFieldHelp") }, after: plusLockListed },
-            ].map(countryEditor)}
-          </div>
-        </>}
-      </section>}
+      </>}
 
+      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready && canManageConfiguration} onReload={() => void load()} onHoldChange={setPlusLockHold} />}
+
+      {ready && <>
       <DatesTravelGateCard read={travelGate} operator={principal.email} reload={load} saved={() => success(t("settingSaved"))} />
 
       {supporterOffer.status !== "absent" && <section className="panel dates-section" aria-labelledby="supporter-offer-title">
@@ -272,7 +258,7 @@ export default function DatesConfigurationPage() {
           </div>)}
         </div>
       </section>
-      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={[...settings, ...(plusLock.status === "ready" ? [plusLock.global, plusLock.fallback, plusLock.overrides] : []), ...(travelGate.status === "ready" ? [travelGate.row] : [])]} onClose={() => setRuntimeHelpOpen(false)} />}
+      {runtimeHelpOpen && <DatesRuntimeSettingsHelp settings={[...settings, ...(plusLock.status === "ready" ? plusLockRows : []), ...(travelGate.status === "ready" ? [travelGate.row] : [])]} onClose={() => setRuntimeHelpOpen(false)} />}
       </>}
     </>
   );
@@ -282,7 +268,7 @@ function SettingEditor({ setting, label, hint, booleanLabels, overridesCopy, aft
   setting: Setting; label?: string; hint?: string; booleanLabels?: { on: string; off: string };
   /** The label and help of a `storefront_overrides` text box, where the shared external-events wording does not fit. */
   overridesCopy?: { label: string; help: string };
-  /** Drawn under the control from its current text (the PLUS lock's countries by name). */
+  /** Drawn under the control from its current text (the supporter offer's countries by name). */
   after?: (value: string) => React.ReactNode;
   canManage: boolean; onSaved: () => Promise<void>; onError: (error: unknown) => void; onUnknown: (error: string | null) => void;
 }) {
@@ -310,9 +296,8 @@ function SettingEditor({ setting, label, hint, booleanLabels, overridesCopy, aft
     }
     const listProblem = setting.type === "string_list" ? datesStringListProblem(setting, items) : null;
     if (listProblem) { setProblem(t(`stringListProblems.${listProblem}`, { minimum: setting.minimum ?? 0, maximum: setting.maximum ?? 0 })); return; }
-    // D-154: a PLUS lock row is sent in its closed form (a switch as a boolean, the per-country map as the JSON text of an alpha-3 -> boolean map).
-    const countryValue = isPlusLockSettingKey(setting.key) ? plusLockSaveValue(setting.key, value)
-      : isSupporterOfferSettingKey(setting.key) ? supporterOfferSaveValue(setting.key, value) : undefined;
+    // A supporter offer row is sent in its closed form (a switch as a boolean, the per-country map as the JSON text of an alpha-3 -> boolean map).
+    const countryValue = isSupporterOfferSettingKey(setting.key) ? supporterOfferSaveValue(setting.key, value) : undefined;
     if (countryValue === null) { setProblem(t("plusLock.overridesInvalid")); return; }
     setProblem("");
     setBusy(true);

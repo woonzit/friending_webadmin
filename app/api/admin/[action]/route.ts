@@ -41,6 +41,7 @@ import { eventContentProxyAuthorized, normalizeEventContentBody } from "@/lib/da
 import { normalizeDatesExternalPinsProxyBody } from "@/lib/datesExternalPins";
 import { normalizeDatesTravelGateProxyBody } from "@/lib/datesTravelGate";
 import { normalizeDatesLeaderboardProxyBody } from "@/lib/datesSuggestionLeaderboard";
+import { normalizeDatesPlusLockProxyBody } from "@/lib/datesPlusLockEditor";
 import {
   featureSwitchesProxyCapabilityAuthorized,
   normalizeFeatureSwitchesProxyBody,
@@ -283,6 +284,10 @@ export async function POST(
   const leaderboardBody = normalizeDatesLeaderboardProxyBody(action, body);
   if (leaderboardBody === null) return bridgeError("invalid-input", 400);
   if (leaderboardBody !== undefined) body = leaderboardBody;
+  // A PLUS lock setting likewise: a switch, a number of active days, or a country map of them. The gate build is read-only here.
+  const plusLockBody = normalizeDatesPlusLockProxyBody(action, body);
+  if (plusLockBody === null) return bridgeError("invalid-input", 400);
+  if (plusLockBody !== undefined) body = plusLockBody;
   const externalResolution = normalizeDatesExternalResolutionProxyBody(action, body);
   if (externalResolution === null) return bridgeError("invalid-input", 400);
   if (externalResolution !== undefined && !datesExternalResolutionAuthorized(membership.data)) {
