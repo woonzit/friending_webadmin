@@ -9,7 +9,7 @@ import { createAdminIdempotencyKey } from "@/lib/datesAdmin";
 import { PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSummary, type PlusLockAuthority, type PlusLockRead, type PlusLockSummaryLine } from "@/lib/datesPlusLock";
 import {
   PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEditorReducer, plusLockHold, plusLockSaveBlock, plusLockSaveQueue,
-  plusLockTypedDays, plusLockVerdict,
+  plusLockTypedDays, plusLockVerdict, plusLockWithNewRow,
   type PlusLockChoice, type PlusLockDraft, type PlusLockEditorState, type PlusLockRow,
 } from "@/lib/datesPlusLockEditor";
 
@@ -127,7 +127,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     const { gateBuild } = stored, days = stored.days.status === "ready" ? stored.days : null;
     const used = new Set(draft.rows.map((row) => row.country).filter(Boolean));
     const unknown = known === null ? [] : [...used].filter((code) => !known.has(code)).sort();
-    const patchRow = (index: number, patch: Partial<PlusLockRow>) => change({ ...draft, rows: draft.rows.map((row, at) => at === index ? { ...row, ...patch } : row) });
+    const patchRow = (row: PlusLockRow, patch: Partial<PlusLockRow>) => change({ ...draft, rows: draft.rows.map((item) => item === row ? { ...item, ...patch } : item) });
     const outcome = loaded.outcome;
     const settingName = (key: string) => t(`settings.${key}`);
     const savedBefore = (keys: readonly string[]) => keys.length > 0 ? ` ${t("savedBefore", { settings: keys.map(settingName).join(", ") })}` : "";
@@ -149,7 +149,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
         {stored.days.status === "unreadable" && <p className="alert alert-error" role="alert">{t("daysUnreadable")}</p>}
         {stored.invalid.length > 0 && <p className="alert alert-warning" role="status">{t("invalidStored", { settings: stored.invalid.map(settingName).join(", ") })}</p>}
         {stored.invalid.includes(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES) && <p className="alert alert-warning" role="status">{t("daysMapInvalid")}</p>}
-        {loaded.rebased && <p className="alert alert-warning" role="status">{t("rebased")}</p>}
+        {loaded.rebased !== null && <p className="alert alert-warning" role="status">{t(loaded.rebased === "kept" ? "rebased" : "rebasedDaysGone")}</p>}
         {unknown.length > 0 && <p className="alert alert-error" role="alert">{t("vocabularyWarning", { codes: unknown.join(", ") })}</p>}
         {vocabulary.status === "loading" && draft.rows.length > 0 && <p className="page-subtitle" role="status">{t("countriesLoading")}</p>}
         {vocabulary.status === "error" && (
@@ -181,9 +181,9 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
             </div>
           )}
 
-          <div className="dates-leaderboard-row dates-plus-lock-row default">
+          <div className="dates-leaderboard-row dates-plus-lock-row default" role="group" aria-labelledby={field("fallback")}>
             <div className="dates-leaderboard-name">
-              <strong>{t("fallbackLabel")}</strong>
+              <strong id={field("fallback")}>{t("fallbackLabel")}</strong>
               <small>{t("fallbackHint")}</small>
             </div>
             <label className="dates-leaderboard-select">
@@ -210,23 +210,24 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
             <div><h3>{t("overridesLabel")}</h3><p>{t(days ? "overridesHintDays" : "overridesHint")}</p></div>
             <button type="button" className="button button-secondary button-small"
               disabled={rowsLocked || draft.rows.some((row) => !row.country) || countries.every((country) => used.has(country.alpha3))}
-              onClick={() => change({ ...draft, rows: [...draft.rows, { country: "", lock: "default", days: "" }] })}>
+              onClick={() => change(plusLockWithNewRow(draft))}>
               {t("addCountry")}
             </button>
           </div>
           {draft.rows.length === 0 ? <p className="auth-policy-empty">{t("emptyCountries")}</p> : (
             <div className="dates-leaderboard-rows">
-              {draft.rows.map((row, index) => {
+              {draft.rows.map((row) => {
                 const isKnown = !row.country || known === null || known.has(row.country);
                 const name = countries.find((country) => country.alpha3 === row.country)?.name;
+                const label = name ?? (row.country || t("newCountry"));
                 const daysBad = days !== null && row.days !== "" && plusLockTypedDays(row.days, days) === null;
                 const inherits = row.lock === "default" && (days === null || row.days === "");
                 return (
-                  <div className="dates-leaderboard-row dates-plus-lock-row" key={`${row.country}-${index}`}>
+                  <div className="dates-leaderboard-row dates-plus-lock-row" role="group" aria-label={label} key={row.id}>
                     <label className="dates-leaderboard-select country">
                       <span>{t("country")}</span>
                       <select value={row.country} disabled={rowsLocked} aria-invalid={!row.country || !isKnown}
-                        aria-describedby={isKnown ? undefined : field(`unknown-${index}`)} onChange={(event) => patchRow(index, { country: event.target.value })}>
+                        aria-describedby={isKnown ? undefined : field(`unknown-${row.id}`)} onChange={(event) => patchRow(row, { country: event.target.value })}>
                         <option value="">{t("selectCountry")}</option>
                         {/* A stored country stays what it is while the list of countries is not here, or does not have it. */}
                         {row.country && name === undefined && <option value={row.country}>{isKnown ? row.country : t("unknownCountry", { code: row.country })}</option>}
@@ -239,7 +240,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
                     </label>
                     <label className="dates-leaderboard-select">
                       <span>{t("lockLabel")}</span>
-                      <select value={row.lock} disabled={rowsLocked} onChange={(event) => patchRow(index, { lock: event.target.value as PlusLockChoice })}>
+                      <select value={row.lock} disabled={rowsLocked} onChange={(event) => patchRow(row, { lock: event.target.value as PlusLockChoice })}>
                         {PLUS_LOCK_CHOICES.map((choice) => (
                           <option key={choice} value={choice}>{choice === "default" ? t("lockDefault", { value: lockText(draft.fallback) }) : lockText(choice === "needed")}</option>
                         ))}
@@ -250,13 +251,13 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
                         <span>{t("daysLabel")}</span>
                         <input type="text" inputMode="numeric" autoComplete="off" maxLength={12} value={row.days} disabled={rowsLocked} aria-invalid={daysBad}
                           placeholder={defaultDays === null ? t("daysDefaultUnknown") : t("daysDefault", { days: defaultDays })}
-                          aria-describedby={daysBad ? field(`days-${index}`) : undefined} onChange={(event) => patchRow(index, { days: event.target.value })} />
+                          aria-describedby={daysBad ? field(`days-${row.id}`) : undefined} onChange={(event) => patchRow(row, { days: event.target.value })} />
                       </label>
                     )}
                     <button type="button" className="button button-ghost button-danger button-small" disabled={rowsLocked}
-                      onClick={() => change({ ...draft, rows: draft.rows.filter((_, at) => at !== index) })}>{t("removeCountry")}</button>
-                    {!isKnown && <small id={field(`unknown-${index}`)} className="field-error" role="alert">{t("unknownCountry", { code: row.country })}</small>}
-                    {daysBad && <small id={field(`days-${index}`)} className="field-error" role="alert">{t("daysInvalidCountry", { minimum: days.minimum, maximum: days.maximum })}</small>}
+                      aria-label={row.country ? t("removeCountryNamed", { country: label }) : undefined} onClick={() => change({ ...draft, rows: draft.rows.filter((item) => item !== row) })}>{t("removeCountry")}</button>
+                    {!isKnown && <small id={field(`unknown-${row.id}`)} className="field-error" role="alert">{t("unknownCountry", { code: row.country })}</small>}
+                    {daysBad && <small id={field(`days-${row.id}`)} className="field-error" role="alert">{t("daysInvalidCountry", { minimum: days.minimum, maximum: days.maximum })}</small>}
                     {inherits && row.country && <small className="dates-plus-lock-note">{t("rowInherits")}</small>}
                     {freeNote(row.lock === "free")}
                   </div>

@@ -22,7 +22,9 @@ import {
  * - what a save has already written is taken into the stored values at once, so the rest of the edits stay visible as
  *   what they are: not saved yet. As a country may hold one answer only, every point a save can stop at is a state the
  *   card shows exactly as it is stored;
- * - a configuration read never replaces unsaved edits or a retained command unless the operator asked for that.
+ * - a configuration read never replaces unsaved edits or a retained command unless the operator asked for that; and the
+ *   edits that stay are the operator's own: every answer nobody touched here comes from the new read (`rebasedDraft`), so
+ *   that a save cannot put back what somebody else has changed in the meantime.
  */
 
 export const PLUS_LOCK_REASON_MIN = 3;
@@ -31,8 +33,11 @@ export const PLUS_LOCK_REASON_MAX = 1000;
 /** A country's own lock, or `default`: the country has none and follows the row of the countries without one. */
 export const PLUS_LOCK_CHOICES = ["default", "needed", "free"] as const;
 export type PlusLockChoice = (typeof PLUS_LOCK_CHOICES)[number];
-/** One country of the card. `country: ""`: a new row without a country yet. `days`: what is typed; blank = the default number. */
-export type PlusLockRow = { country: string; lock: PlusLockChoice; days: string };
+/**
+ * One country of the card. `country: ""`: a new row without a country yet. `days`: what is typed; blank = the default
+ * number. `id` names the row on the page and stays the same while its country is chosen, so that the focus stays too.
+ */
+export type PlusLockRow = { id: string; country: string; lock: PlusLockChoice; days: string };
 /** `days` is what is typed, not a number: a text that is not one must stay visible, never be read as something else. */
 export type PlusLockDraft = { global: boolean; fallback: boolean; days: string; rows: PlusLockRow[] };
 
@@ -52,15 +57,62 @@ export function plusLockDraft({ switches, days }: PlusLockAuthority): PlusLockDr
   const own: Readonly<Record<string, number>> = days.status === "ready" ? days.overrides : {};
   const codes = [...new Set([...Object.keys(switches.overrides), ...Object.keys(own)])].sort();
   return { global: switches.global, fallback: switches.fallback, days: days.status === "ready" ? String(days.fallback) : "",
-    rows: codes.map((code) => ({ country: code, lock: Object.hasOwn(switches.overrides, code) ? switches.overrides[code] ? "needed" : "free" : "default",
+    rows: codes.map((code) => ({ id: code, country: code, lock: Object.hasOwn(switches.overrides, code) ? switches.overrides[code] ? "needed" : "free" : "default",
       days: Object.hasOwn(own, code) ? String(own[code]) : "" })) };
 }
+
+function freeId(rows: readonly PlusLockRow[], wanted: string): string {
+  let id = wanted;
+  for (let at = 2; rows.some((row) => row.id === id); at++) id = `${wanted}-${at}`;
+  return id;
+}
+/** The draft with one more row, for a country that is still to be chosen. */
+export const plusLockWithNewRow = (draft: PlusLockDraft): PlusLockDraft => ({ ...draft, rows: [...draft.rows, { id: freeId(draft.rows, "new"), country: "", lock: "default", days: "" }] });
+
+/** A row that says nothing: both answers are on the default. */
+const silent = (row: Pick<PlusLockRow, "lock" | "days">) => row.lock === "default" && row.days === "";
+/** What a draft says, whatever the order and the ids of its rows. */
+const meaning = ({ global, fallback, days, rows }: PlusLockDraft) =>
+  JSON.stringify([global, fallback, days, rows.map(({ country, lock, days: own }) => [country, lock, own].join(" ")).sort()]);
+
+/**
+ * The operator's edits on a newer read. An answer is theirs when it differs from what was stored when they gave it
+ * (`stored`): the global switch, the default lock, the default number, and of each country the lock and the number
+ * apart. It stays as it was typed, also when somebody else has changed the same answer; every other answer is the new
+ * read's (`live`). A country the operator removed has both its answers changed, a country nobody touched comes and goes
+ * with the read. Without served days there is nothing to say about them: what was typed for them is not kept, and a row
+ * that held only a number goes.
+ */
+function rebasedDraft(stored: PlusLockDraft, draft: PlusLockDraft, live: PlusLockDraft, daysServed: boolean): PlusLockDraft {
+  const own = <T>(was: T, typed: T, now: T): T => typed === was ? now : typed;
+  const nothing = { lock: "default" as PlusLockChoice, days: "" };
+  const of = ({ rows }: PlusLockDraft, country: string) => rows.find((row) => row.country === country) ?? nothing;
+  const answers = (country: string, typed: Pick<PlusLockRow, "lock" | "days">) => {
+    const was = of(stored, country), now = of(live, country);
+    return { lock: own(was.lock, typed.lock, now.lock), days: daysServed ? own(was.days, typed.days, now.days) : "" };
+  };
+  const rows = draft.rows.flatMap((row) => {
+    const next = row.country === "" ? { ...row, days: daysServed ? row.days : "" } : { ...row, ...answers(row.country, row) };
+    return silent(next) && !silent(row) ? [] : [next];
+  });
+  for (const { country } of live.rows) {
+    const next = answers(country, nothing);
+    if (!draft.rows.some((row) => row.country === country) && !silent(next)) rows.push({ id: freeId(rows, country), country, ...next });
+  }
+  return { global: own(stored.global, draft.global, live.global), fallback: own(stored.fallback, draft.fallback, live.fallback),
+    days: daysServed ? own(stored.days, draft.days, live.days) : "", rows };
+}
+/** The operator changed a number of days that is not saved. */
+const daysTyped = (stored: PlusLockDraft, draft: PlusLockDraft): boolean => {
+  const only = (rows: readonly PlusLockRow[]) => rows.filter((row) => row.days !== "").map((row) => ({ ...row, lock: "default" as const }));
+  return meaning({ ...draft, global: false, fallback: false, rows: only(draft.rows) }) !== meaning({ ...stored, global: false, fallback: false, rows: only(stored.rows) });
+};
 
 type PlusLockDraftIssue = "country" | "duplicateCountry" | "inherits" | "days" | "countryDays" | "vocabulary";
 const countryCode = (code: string) => /^[A-Z]{3}$/.test(code) && code !== "ALL";
 /**
  * Why the draft cannot be saved, or `null`. While Core serves no days, the card has no field for them and nothing
- * here is about them. `known` is Core's country vocabulary; without it (`null`: it could not be read) a country
+ * here is about them: a number that is still in the draft neither blocks the save nor is part of it. `known` is Core's country vocabulary; without it (`null`: it could not be read) a country
  * cannot be checked - the card then does not let a country row be added or changed.
  */
 export function plusLockDraftIssue(draft: PlusLockDraft, days: PlusLockDays, known: ReadonlySet<string> | null): PlusLockDraftIssue | null {
@@ -74,7 +126,7 @@ export function plusLockDraftIssue(draft: PlusLockDraft, days: PlusLockDays, kno
     if (plusLockTypedDays(draft.days, days) === null) return "days";
     if (draft.rows.some((row) => row.days !== "" && plusLockTypedDays(row.days, days) === null)) return "countryDays";
   }
-  if (draft.rows.some((row) => row.lock === "default" && (days.status !== "ready" || row.days === ""))) return "inherits";
+  if (draft.rows.some(silent)) return "inherits";
   return known !== null && draft.rows.some((row) => !known.has(row.country)) ? "vocabulary" : null;
 }
 
@@ -153,11 +205,14 @@ export type PlusLockEditorState = {
   /** The rows the running save has written so far. */
   saved: readonly PlusLockEditableKey[];
   outcome: PlusLockOutcome | null;
-  /** The stored values changed under unsaved edits; the edits were kept and are to be reviewed. */
-  rebased: boolean;
+  /**
+   * The stored values changed under unsaved edits, which are to be reviewed: `kept` - they are still here; `daysGone` -
+   * the numbers of days among them are not, because Core no longer serves the active days.
+   */
+  rebased: "kept" | "daysGone" | null;
 };
 export const PLUS_LOCK_EDITOR_INITIAL: PlusLockEditorState = {
-  authority: null, draft: null, reason: "", busy: false, queue: [], attempts: 0, saved: [], outcome: null, rebased: false,
+  authority: null, draft: null, reason: "", busy: false, queue: [], attempts: 0, saved: [], outcome: null, rebased: null,
 };
 
 export type PlusLockEditorAction =
@@ -168,41 +223,33 @@ export type PlusLockEditorAction =
   | { type: "saveStarted"; queue: readonly PlusLockCommand[] }
   | { type: "commandAnswered"; response: unknown };
 
-/** The operator's hand is on the card: it no longer shows what the stored values show. Includes a new row without a country, which is nothing to save. */
+/** The operator's hand is on the card: it no longer says what the stored values say. Includes a new row without a country, which is nothing to save. */
 export const plusLockEdited = (state: PlusLockEditorState): boolean => state.authority !== null && state.draft !== null
-  && JSON.stringify(state.draft) !== JSON.stringify(plusLockDraft(state.authority));
+  && meaning(state.draft) !== meaning(plusLockDraft(state.authority));
 /** Unsaved edits or a command in doubt: what a reload must not silently replace. */
 export const plusLockHold = (state: PlusLockEditorState): boolean => state.queue.length > 0 || plusLockEdited(state);
 const identity = ({ switches, days, gateBuild, revisions, invalid }: PlusLockAuthority) => JSON.stringify([storedValues({ switches, days }), days.status,
   days.status === "ready" ? [days.minimum, days.maximum] : null, gateBuild, PLUS_LOCK_EDITABLE_KEYS.map((key) => revisions[key] ?? null), invalid]);
 
-/**
- * Unsaved edits that began while Core served no days, now that it does: the edits have no answer about the days, and a
- * blank one would read as "remove this country's number". So the days are taken as they are stored.
- */
-function adoptDays(draft: PlusLockDraft, authority: PlusLockAuthority): PlusLockDraft {
-  const stored = plusLockDraft(authority);
-  const rows = draft.rows.map((row) => ({ ...row, days: stored.rows.find((item) => item.country === row.country)?.days ?? "" }));
-  return { ...draft, days: stored.days, rows: [...rows, ...stored.rows.filter((item) => item.days !== "" && !rows.some((row) => row.country === item.country))
-    .map((item) => ({ ...item, lock: "default" as const }))] };
+/** The state after a read (`authority`) of other stored values than those the card had (`before`), under `draft`. */
+function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusLockDraft, authority: PlusLockAuthority): PlusLockEditorState {
+  const stored = plusLockDraft(before), live = plusLockDraft(authority), daysServed = authority.days.status === "ready";
+  const next = { ...state, authority, draft: rebasedDraft(stored, draft, live, daysServed) };
+  const daysGone = before.days.status === "ready" && !daysServed && daysTyped(stored, draft);
+  // Nothing of the operator's is left: what is stored replaces what was shown. A refusal that was shown is over.
+  if (!plusLockEdited(next)) return { ...next, draft: live, rebased: daysGone ? "daysGone" : null, outcome: state.outcome?.kind === "saved" ? state.outcome : null };
+  return { ...next, rebased: daysGone ? "daysGone" : "kept" };
 }
 
 export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLockEditorAction): PlusLockEditorState {
   switch (action.type) {
     case "authority": {
-      const stored = { authority: action.authority, draft: plusLockDraft(action.authority), rebased: false };
       // The operator asked for what is stored: the edits, the reason and a command in doubt are dropped.
-      if (action.force || state.authority === null || state.draft === null) return { ...PLUS_LOCK_EDITOR_INITIAL, ...stored };
+      if (action.force || state.authority === null || state.draft === null) return { ...PLUS_LOCK_EDITOR_INITIAL, authority: action.authority, draft: plusLockDraft(action.authority) };
       // A command in doubt carries its own revision: nothing moves until it is settled.
       if (state.queue.length > 0) return state;
       if (identity(state.authority) === identity(action.authority)) return state;
-      // Unsaved edits stay; they now stand against the newer stored values.
-      if (plusLockHold(state)) {
-        const daysArrived = state.authority.days.status !== "ready" && action.authority.days.status === "ready";
-        return { ...state, authority: action.authority, draft: daysArrived ? adoptDays(state.draft, action.authority) : state.draft, rebased: true };
-      }
-      // Nothing was being edited: what is stored replaces what was shown. A refusal that was shown is over.
-      return { ...state, ...stored, outcome: state.outcome?.kind === "saved" ? state.outcome : null };
+      return met(state, state.authority, state.draft, action.authority);
     }
     case "edited":
       if (state.busy || state.queue.length > 0 || state.authority === null) return state;
@@ -211,7 +258,7 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
     case "saveStarted": {
       if (state.busy || action.queue.length === 0) return state;
       const retained = state.queue.length > 0 && state.queue[0] === action.queue[0];
-      return { ...state, busy: true, outcome: null, rebased: false, queue: action.queue, attempts: retained ? state.attempts + 1 : 1, saved: retained ? state.saved : [] };
+      return { ...state, busy: true, outcome: null, rebased: null, queue: action.queue, attempts: retained ? state.attempts + 1 : 1, saved: retained ? state.saved : [] };
     }
     case "commandAnswered": {
       const [command, ...rest] = state.queue;

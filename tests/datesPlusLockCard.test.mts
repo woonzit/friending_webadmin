@@ -43,7 +43,7 @@ const opened = (authority: PlusLockAuthority) => reduce(PLUS_LOCK_EDITOR_INITIAL
 const edit = (state: PlusLockEditorState, patch: Partial<PlusLockDraft>) => reduce(state, { type: "edited", draft: { ...state.draft!, ...patch } });
 const minter = () => { let at = 0; return () => `plus-lock-request-${String(++at).padStart(4, "0")}`; };
 const noMint = () => { throw new Error("a retained command keeps its request key"); };
-const row = (country: string, lock: PlusLockRow["lock"] = "default", days = ""): PlusLockRow => ({ country, lock, days });
+const row = (country: string, lock: PlusLockRow["lock"] = "default", days = "", id = country || "new"): PlusLockRow => ({ id, country, lock, days });
 /** Live since D-172: on, locked in three countries on older builds and everywhere from build 252. */
 const LIVE: Rows = { global: true, build: 252, revisions: [4, 0, 2, 1, 0, 0] };
 
@@ -89,7 +89,8 @@ test("what cannot be saved is named: a number, a country, a row that says nothin
   assert.equal(issue({ rows: [row("QQQ", "needed")] }), "vocabulary"); assert.equal(issue({ rows: [row("QQQ", "needed")] }, null), null, "without the list a stored country is not doubted");
   // Without served days nothing is asked about them, and a country has to have a lock.
   assert.equal(plusLockDraftIssue(draft({ days: "" }), { status: "absent" }, KNOWN), null);
-  assert.equal(plusLockDraftIssue(draft({ rows: [row("USA", "default", "3")] }), { status: "absent" }, KNOWN), "inherits");
+  assert.equal(plusLockDraftIssue(draft({ rows: [row("USA")] }), { status: "absent" }, KNOWN), "inherits");
+  assert.equal(plusLockDraftIssue(draft({ rows: [row("USA", "default", "3")] }), { status: "absent" }, KNOWN), null, "a number that is no longer served blocks nothing");
 });
 
 const EVERYTHING = (state: PlusLockEditorState) => reduce(edit(state, { global: true, fallback: true, days: "5", rows: [row("HUN", "free"), row("USA", "needed", "0")] }), { type: "reason", value: "  Trial for the launch  " });
@@ -163,20 +164,42 @@ test("lost response: the command in doubt and the ones after it are re-sent as t
   assert.deepEqual([forced.queue.length, forced.reason, forced.draft], [0, "", plusLockDraft(authorityOf(LIVE))]);
 });
 
-test("a read never replaces unsaved edits; days that begin to be served under them are taken as stored", () => {
+test("a read never replaces what the operator edited, answer by answer; days that begin or cease to be served under the edits", () => {
   const edits = edit(opened(authorityOf(LIVE)), { days: "7" });
   const rebased = reduce(edits, { type: "authority", authority: authorityOf({ ...LIVE, days: 20, revisions: [4, 0, 2, 1, 1, 0] }), force: false });
-  assert.deepEqual([rebased.rebased, rebased.draft!.days, rebased.authority!.revisions[PLUS_LOCK_TRIGGER_DAYS]], [true, "7", 1]);
+  assert.deepEqual([rebased.rebased, rebased.draft!.days, rebased.authority!.revisions[PLUS_LOCK_TRIGGER_DAYS]], ["kept", "7", 1]);
   // Without edits the new values are simply shown.
   assert.equal(reduce(opened(authorityOf(LIVE)), { type: "authority", authority: authorityOf({ ...LIVE, days: 20, revisions: [4, 0, 2, 1, 1, 0] }), force: false }).draft!.days, "20");
   // Webadmin was open before Core served the days: the edits have no answer about them, so nothing of them is changed.
   const before = edit(opened(authorityOf({ ...LIVE, days: null, overrides: { USA: true } })), { rows: [row("USA", "free"), row("HUN", "needed")] });
   const arrived = reduce(before, { type: "authority", authority: authorityOf({ ...LIVE, overrides: { USA: true }, days: 10, countryDays: { DEU: 0, USA: 3 } }), force: false });
-  assert.deepEqual(arrived.draft, { global: true, fallback: false, days: "10", rows: [row("USA", "free", "3"), row("HUN", "needed"), row("DEU", "default", "0")] });
+  assert.deepEqual(copy(arrived.draft), { global: true, fallback: false, days: "10", rows: [row("USA", "free", "3"), row("HUN", "needed"), row("DEU", "default", "0")] });
   assert.deepEqual(plusLockChangedKeys(arrived.authority!, arrived.draft!), [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]);
-  // Rolled back under edits: the days are no longer part of the save.
-  const gone = reduce(edit(opened(authorityOf(LIVE)), { days: "7", fallback: true }), { type: "authority", authority: authorityOf({ ...LIVE, days: null }), force: false });
-  assert.deepEqual(plusLockChangedKeys(gone.authority!, gone.draft!), [PLUS_LOCK_LIVE_EVENTS]);
+  // The lock and the number of a country are two answers: each is kept only where the operator gave it.
+  const stored = opened(authorityOf({ ...LIVE, overrides: { CAN: true, HUN: false, USA: true }, countryDays: { DEU: 0, USA: 3 } }));
+  const mine = edit(stored, { rows: [row("CAN", "needed", "8"), row("DEU", "default", "0"), row("USA", "free", "3"), row("FRA", "needed")] });
+  const theirs = reduce(mine, { type: "authority", force: false, authority: authorityOf({ ...LIVE, global: false, overrides: { AUT: true, CAN: false, HUN: true, USA: true }, countryDays: { CAN: 1, HUN: 6, USA: 5 }, revisions: [5, 0, 3, 1, 0, 1] }) });
+  assert.deepEqual(copy(theirs.draft), { global: false, fallback: false, days: "10", rows: [
+    row("CAN", "free", "8"), // the number is the operator's, the lock is the new one
+    row("USA", "free", "5"), // the other way round
+    row("FRA", "needed"), // the operator's new country
+    row("AUT", "needed"), // a new country of the other operator; Germany, which nobody touched here, is gone with its number
+    row("HUN", "default", "6")] }); // removed here: its lock stays removed, the number it got since is not the operator's to drop
+  assert.deepEqual(plusLockChangedKeys(theirs.authority!, theirs.draft!), [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS_OVERRIDES]);
+  // The same edit made by both, or an edit taken back, is no edit any more: the card just shows what is stored.
+  for (const days of ["7", "10"]) {
+    const met = reduce(edit(opened(authorityOf(LIVE)), { days }), { type: "authority", force: false, authority: authorityOf({ ...LIVE, global: false, days: 7, revisions: [5, 0, 2, 1, 1, 0] }) });
+    assert.deepEqual([met.rebased, met.draft, plusLockHold(met)], [null, plusLockDraft(met.authority!), false]);
+  }
+  // Rolled back under edits: the days are no longer part of the save, and a country that held only a number blocks nothing.
+  const holding = opened(authorityOf({ ...LIVE, overrides: { USA: true }, countryDays: { DEU: 0, USA: 3 } }));
+  const gone = reduce(edit(holding, { global: false, days: "7" }), { type: "reason", value: "Off" }, { type: "authority", authority: authorityOf({ ...LIVE, overrides: { USA: true }, days: null }), force: false });
+  assert.deepEqual([copy(gone.draft), gone.rebased], [{ global: false, fallback: false, days: "", rows: [row("USA", "needed")] }, "daysGone"]);
+  assert.equal(plusLockSaveBlock(gone, true, KNOWN), null);
+  assert.deepEqual(plusLockSaveQueue(gone, true, KNOWN, minter()).map(({ key, value }) => [key, value]), [[PLUS_LOCK_GLOBAL, false]]);
+  // Only numbers were typed: nothing is left to save, and it is said that they are gone.
+  const numbers = reduce(edit(holding, { days: "7" }), { type: "authority", authority: authorityOf({ ...LIVE, overrides: { USA: true }, days: null }), force: false });
+  assert.deepEqual([numbers.rebased, plusLockHold(numbers)], ["daysGone", false]);
 });
 
 test("an invalid stored number shows the one in effect and is written again by the next save", () => {
@@ -305,48 +328,146 @@ test("the card names what is wrong, and offers the exits of a save in doubt", ()
   }
 });
 
-function text(node: ReactTestInstance): string { return node.children.map((child) => typeof child === "string" ? child : text(child)).join(""); }
+const text = (node: ReactTestInstance): string => node.children.map((child) => typeof child === "string" ? child : text(child)).join("");
+const EN = messagesOf("en");
+const say = createTranslator({ locale: "en", messages: EN, namespace: "datesAdmin.configuration.plusLock" }) as (key: string, values?: Record<string, string | number>) => string;
 
-test("typed, saved, reloaded: the commands leave the browser in order, stop at the refused one, and the edits stay", async () => {
-  const sent: Array<Record<string, unknown>> = [];
-  let reloads = 0;
+/** What the browser gets for a command: Core's answer, nothing although Core has answered it, or a refusal. */
+type Fate = "answered" | "lost" | "refused";
+/** A Core for the mounted card: the lock's rows with a revision each, a stale refusal, and replays by request key. */
+function fakeCore(values: Rows, fate: (command: PlusLockCommand, at: number) => Fate = () => "answered") {
+  const rows = copy(lockRows(values)) as Array<Record<string, any>>, receipts = new Map<string, Record<string, unknown>>(), sent: PlusLockCommand[] = [];
+  const write = (key: string, value: unknown) => { const row = rows.find((item) => item.key === key)!; Object.assign(row, { value, effective_value: value, valid: true, revision: row.revision + 1 }); };
+  return { rows, sent, /** Another operator's save. */ write, read: (): PlusLockRead => plusLockSettings(readWith(copy(rows))),
+    async command(command: PlusLockCommand): Promise<Response> {
+      sent.push(command);
+      const does = fate(command, sent.length - 1);
+      if (does === "refused") return Response.json(VALUE_INVALID, { status: 422 });
+      const before = receipts.get(command.idempotency_key), row = rows.find((item) => item.key === command.key)!;
+      if (!before && row.revision !== command.expected_revision) return Response.json(STALE, { status: 409 });
+      if (!before) { write(command.key, typeof command.value === "string" ? JSON.parse(command.value) : command.value); receipts.set(command.idempotency_key, receiptOf(command)); }
+      if (does === "lost") throw new TypeError("connection lost");
+      return Response.json(before ? { ...before, idempotency_replayed: true } : receipts.get(command.idempotency_key));
+    } };
+}
+type FakeCore = ReturnType<typeof fakeCore>;
+
+/** The card on a page that reads its configuration from `core`, as the configuration page does, and the operator's hand on it. */
+async function mounted(core: FakeCore, run: (card: ReturnType<typeof hand>) => Promise<void>, reads: { answer: () => PlusLockRead | null } = { answer: core.read }) {
   const original = Object.fromEntries(["window", "document", "fetch"].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   const setGlobal = (key: string, value: unknown) => Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
-  setGlobal("window", { setTimeout, clearTimeout, confirm: () => true });
+  const holds: boolean[] = [], asked: string[] = [], page = { reads: 0, reload: async (): Promise<PlusLockRead | null> => null };
+  setGlobal("window", { setTimeout, clearTimeout, confirm: (question: string) => { asked.push(question); return true; } });
   setGlobal("document", { addEventListener() {}, removeEventListener() {} });
   setGlobal("fetch", async (input: string, init: RequestInit) => {
     assert.equal(input, "/api/admin/dates_configuration_save");
-    const body = JSON.parse(String(init.body)) as PlusLockCommand; sent.push(body as unknown as Record<string, unknown>);
+    const body = JSON.parse(String(init.body)) as PlusLockCommand;
     assert.deepEqual(normalizeDatesPlusLockProxyBody("dates_configuration_save", copy(body) as unknown as Record<string, unknown>), body, "the bridge takes what the card sends");
-    return body.key === PLUS_LOCK_GLOBAL ? Response.json(STALE, { status: 409 }) : Response.json(receiptOf(body));
+    return core.command(body);
   });
+  function Page() {
+    const [read, setRead] = React.useState(core.read);
+    page.reload = async () => { page.reads += 1; const next = reads.answer(); if (next !== null) setRead(next); return next; };
+    return createElement(DatesPlusLockCard, { read, canManage: true, onReload: () => page.reload(), onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
+  }
   let tree: ReactTestRenderer | undefined;
-  const card = (read: PlusLockRead) => createElement(NextIntlClientProvider, { locale: "en", messages: messagesOf("en"), timeZone: "UTC" },
-    createElement(DatesPlusLockCard, { read, canManage: true, onReload: () => { reloads += 1; }, initialVocabulary: VOCABULARY }));
   try {
-    await act(async () => { tree = create(card(ready({ overrides: { USA: true } }))); });
-    const root = tree!.root, en = messagesOf("en");
-    const button = (label: string) => root.findAllByType("button").find((item) => text(item) === label)!;
-    const days = () => root.findAll((item) => item.type === "input" && item.props.inputMode === "numeric");
-    const type = (at: number, value: string) => act(async () => { days()[at].props.onChange({ target: { value } }); });
-    const reason = () => root.findAll((item) => item.type === "input" && item.props["aria-required"] === "true")[0];
-    await act(async () => { reason().props.onChange({ target: { value: "Three free days in the US" } }); });
-    await type(0, "1e2");
-    assert.equal(button(en.common.save).props.disabled, true); assert.equal(days()[0].props.value, "1e2", "the text stays as it was typed");
-    await act(async () => { await button(en.common.save).props.onClick(); });
-    assert.equal(sent.length, 0);
-    await type(0, "5"); await type(1, "3");
-    await act(async () => { root.findAllByProps({ type: "checkbox" })[0].props.onChange({ target: { checked: true } }); });
-    await act(async () => { await button(en.common.save).props.onClick(); });
-    assert.deepEqual(sent.map(({ key, value, expected_revision }) => [key, value, expected_revision]), [[PLUS_LOCK_TRIGGER_DAYS, 5, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":3}', 0], [PLUS_LOCK_GLOBAL, true, 0]]);
-    assert.equal(reloads, 1, "the page reads its configuration again");
-    // The read that follows shows the global switch as somebody else left it; the unsaved edit is still there.
-    await act(async () => { tree!.update(card(ready({ overrides: { USA: true }, days: 5, countryDays: { USA: 3 }, revisions: [1, 0, 0, 0, 1, 1] }))); });
-    assert.equal(root.findAllByProps({ type: "checkbox" })[0].props.checked, true);
-    assert.match(text(root), /Not saved: someone else changed the global switch in the meantime/);
-    assert.match(text(root), /Your unsaved changes were kept/);
+    await act(async () => { tree = create(createElement(NextIntlClientProvider, { locale: "en", messages: EN, timeZone: "UTC" }, createElement(Page))); });
+    await run(hand(tree!.root, page, holds, asked));
   } finally {
     await act(async () => { tree?.unmount(); });
     for (const [key, descriptor] of Object.entries(original)) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete (globalThis as Record<string, unknown>)[key]; }
   }
+}
+function hand(root: ReactTestInstance, page: { reads: number; reload: () => Promise<unknown> }, holds: boolean[], asked: string[]) {
+  const button = (label: string) => root.findAllByType("button").find((item) => text(item) === label)!;
+  /** The row of a country, or the default row, found as a screen reader names it. */
+  const group = (name: string) => root.findAll((item) => item.type === "div" && item.props.role === "group"
+    && (item.props["aria-label"] ?? (item.props["aria-labelledby"] ? text(root.findAll((label) => label.props.id === item.props["aria-labelledby"])[0]) : "")) === name)[0];
+  const fields = (name: string, type: "input" | "select") => group(name).findAll((item) => item.type === type);
+  const change = (node: ReactTestInstance, target: Record<string, unknown>) => act(async () => { node.props.onChange({ target }); });
+  return { root, button, group, page, holds, asked, says: () => text(root), press: (label: string) => act(async () => { await button(label).props.onClick(); }),
+    days: (name: string) => fields(name, "input")[0], setDays: (name: string, value: string) => change(fields(name, "input")[0], { value }),
+    lock: (name: string) => fields(name, "select").at(-1)!, setLock: (name: string, value: string) => change(fields(name, "select").at(-1)!, { value }),
+    setCountry: (name: string, value: string) => change(fields(name, "select")[0], { value }),
+    global: () => root.findAllByProps({ type: "checkbox" })[0], setGlobal: (checked: boolean) => change(root.findAllByProps({ type: "checkbox" })[0], { checked }),
+    reason: (value: string) => change(root.findAll((item) => item.type === "input" && item.props["aria-required"] === "true")[0], { value }) };
+}
+const DEFAULT = EN.datesAdmin.configuration.plusLock.fallbackLabel as string, SAVE = EN.common.save as string;
+const written = (commands: PlusLockCommand[]) => commands.map(({ key, value, expected_revision }) => [key, value, expected_revision]);
+
+test("typed, saved, reloaded: the commands leave the browser in order, stop at the refused one, and the edits stay", async () => {
+  // Somebody else turned the global switch on and off again after the page was read: only that row has moved on.
+  const core = fakeCore({ overrides: { USA: true } });
+  await mounted(core, async (card) => {
+    core.write(PLUS_LOCK_GLOBAL, true); core.write(PLUS_LOCK_GLOBAL, false);
+    await card.reason("Three free days in the US");
+    await card.setDays(DEFAULT, "1e2");
+    assert.equal(card.button(SAVE).props.disabled, true); assert.equal(card.days(DEFAULT).props.value, "1e2", "the text stays as it was typed");
+    await card.press(SAVE);
+    assert.equal(core.sent.length, 0);
+    await card.setDays(DEFAULT, "5"); await card.setDays("United States", "3");
+    await card.setGlobal(true);
+    await card.press(SAVE);
+    assert.deepEqual(written(core.sent), [[PLUS_LOCK_TRIGGER_DAYS, 5, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":3}', 0], [PLUS_LOCK_GLOBAL, true, 0]]);
+    assert.equal(card.page.reads, 1, "the page reads its configuration again");
+    // The read that follows shows the global switch as somebody else left it; the unsaved edit is still there.
+    assert.equal(card.global().props.checked, true);
+    assert.match(card.says(), /Not saved: someone else changed the global switch in the meantime/);
+    assert.match(card.says(), /Your unsaved changes were kept/);
+  });
+});
+
+test("a read under unsaved edits: what nobody touched here comes from the read, so a save sends the operator's own change only", async () => {
+  const core = fakeCore({ ...LIVE, overrides: { HUN: true, USA: true }, countryDays: { USA: 3 } });
+  await mounted(core, async (card) => {
+    await card.setDays(DEFAULT, "7"); await card.reason("A week");
+    // Another operator switches the lock off, frees the other countries and Hungary, gives the USA 4 and Germany 2.
+    core.write(PLUS_LOCK_GLOBAL, false); core.write(PLUS_LOCK_LIVE_EVENTS, true);
+    core.write(PLUS_LOCK_LIVE_EVENTS_OVERRIDES, { HUN: false, USA: true }); core.write(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, { DEU: 2, USA: 4 });
+    await act(async () => { await card.page.reload(); });
+    assert.deepEqual([card.global().props.checked, card.lock(DEFAULT).props.value, card.lock("Hungary").props.value, card.days("United States").props.value, card.days("Germany").props.value, card.days(DEFAULT).props.value],
+      [false, "needed", "free", "4", "2", "7"]);
+    assert.ok(card.says().includes(say("rebased")));
+    await card.press(SAVE);
+    assert.deepEqual(written(core.sent), [[PLUS_LOCK_TRIGGER_DAYS, 7, 0]], "only the days are sent");
+    assert.equal(core.rows.find((item) => item.key === PLUS_LOCK_GLOBAL)!.value, false, "the lock stays off");
+  });
+});
+
+test("Refresh asks before it drops edits, replaces them with what is stored, and the page is told when there is something to hold", async () => {
+  const core = fakeCore(LIVE);
+  await mounted(core, async (card) => {
+    assert.deepEqual(card.holds, [false]);
+    await card.setDays(DEFAULT, "7");
+    assert.deepEqual(card.holds, [false, true], "unsaved edits: the page must not unmount the card");
+    core.write(PLUS_LOCK_TRIGGER_DAYS, 20);
+    await card.press(EN.common.refresh);
+    assert.deepEqual(card.asked, [say("discard")]);
+    assert.deepEqual([card.days(DEFAULT).props.value, card.page.reads, card.holds.at(-1)], ["20", 1, false]);
+    assert.equal(card.says().includes(say("rebased")), false);
+  });
+});
+
+test("a country row is a group with the country's name, and stays the same row while its country is chosen", async () => {
+  await mounted(fakeCore({ ...LIVE, overrides: { USA: true } }), async (card) => {
+    await card.press(say("addCountry"));
+    const fresh = card.group(say("newCountry")), select = fresh.findAllByType("select")[0];
+    assert.equal(fresh.findAllByType("button")[0].props["aria-label"], undefined, "a row without a country is just removed");
+    await card.setCountry(say("newCountry"), "HUN");
+    // The same element, so the browser keeps the focus in it (arrow keys on a closed select go on choosing).
+    assert.equal(card.group("Hungary"), fresh); assert.equal(card.group("Hungary").findAllByType("select")[0], select);
+    assert.equal(fresh.findAllByType("button")[0].props["aria-label"], say("removeCountryNamed", { country: "Hungary" }));
+    await card.press(say("addCountry")); await card.setCountry(say("newCountry"), "DEU");
+    // An error belongs to its own field, by id.
+    await card.setDays("Germany", "1e2");
+    const { "aria-invalid": invalid, "aria-describedby": described } = card.days("Germany").props;
+    assert.equal(invalid, true); assert.equal(text(card.root.findAll((item) => item.type === "small" && item.props.id === described)[0]), say("daysInvalidCountry", { minimum: 0, maximum: 100 }));
+    assert.deepEqual([card.days("Hungary").props["aria-invalid"], card.days("Hungary").props["aria-describedby"]], [false, undefined]);
+    await card.setDays(DEFAULT, "");
+    const general = card.days(DEFAULT).props;
+    assert.equal(general["aria-invalid"], true); assert.equal(text(card.root.findAll((item) => item.type === "small" && item.props.id === general["aria-describedby"])[0]), say("daysInvalid", { minimum: 0, maximum: 100 }));
+    await act(async () => { card.group("Germany").findAllByType("button")[0].props.onClick(); });
+    assert.equal(card.group("Germany"), undefined); assert.ok(card.group("Hungary") && card.group("United States"));
+  });
 });
