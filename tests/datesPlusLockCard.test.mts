@@ -186,16 +186,16 @@ test("an invalid stored number shows the one in effect and is written again by t
   const state = opened(read.authority);
   assert.equal(state.draft!.days, "10");
   assert.deepEqual(plusLockPlan(read.authority, state.draft!, "Repair", minter()).map(({ key, value, expected_revision }) => [key, value, expected_revision]), [[PLUS_LOCK_TRIGGER_DAYS, 10, 4]]);
-  // A broken country map: written again as what the card shows, after which the default number holds again.
+  // A broken country map: it counts as empty and is written again as what the card shows.
   const [five, broken] = dayRows(5, "x");
   const damaged = plusLockSettings(readWith([...switchRows({ global: true }), five, { ...broken, valid: false, effective_value: [], revision: 2 }]));
   assert.ok(damaged.status === "ready");
   const held = reduce(opened(damaged.authority), { type: "reason", value: "Repair" }), queue = plusLockSaveQueue(held, true, KNOWN, minter());
   assert.deepEqual(queue.map(({ key, value, expected_revision }) => [key, value, expected_revision]), [[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, "{}", 2]]);
-  assert.deepEqual(plusLockSummary(held.authority!, "en").at(-1), { message: "summaryDays", days: 10, countries: [] });
+  assert.deepEqual(plusLockSummary(held.authority!, "en").at(-1), { message: "summaryDays", days: 5, countries: [] });
   const saved = reduce(held, { type: "saveStarted", queue }, { type: "commandAnswered", response: receiptOf(queue[0]) });
   assert.deepEqual([saved.outcome, saved.authority!.invalid.length, plusLockSummary(saved.authority!, "en").at(-1)], [{ kind: "saved" }, 0, { message: "summaryDays", days: 5, countries: [] }]);
-  for (const locale of ["en", "hu"]) assert.ok(render(locale, { read: damaged }).has("daysMapInvalid", { days: 10 }));
+  for (const locale of ["en", "hu"]) assert.ok(render(locale, { read: damaged }).has("daysMapInvalid"));
 });
 
 test("what blocks a save is named: no permission, nothing changed, a value to correct, no reason", () => {

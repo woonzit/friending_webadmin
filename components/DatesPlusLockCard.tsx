@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { adminCall } from "@/lib/adminClient";
 import { authPolicyVocabularyResponse, localizedAuthPolicyStorefronts, type AuthPolicyVocabulary } from "@/lib/authPolicyConfiguration";
 import { createAdminIdempotencyKey } from "@/lib/datesAdmin";
-import { plusLockSummary, type PlusLockAuthority, type PlusLockRead, type PlusLockSummaryLine } from "@/lib/datesPlusLock";
+import { PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSummary, type PlusLockAuthority, type PlusLockRead, type PlusLockSummaryLine } from "@/lib/datesPlusLock";
 import {
   PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEditorReducer, plusLockHold, plusLockSaveBlock, plusLockSaveQueue,
   plusLockTypedDays, plusLockVerdict,
@@ -148,7 +148,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
         {stored.days.status === "absent" && <p className="alert alert-info" role="status">{t("daysAbsent")}</p>}
         {stored.days.status === "unreadable" && <p className="alert alert-error" role="alert">{t("daysUnreadable")}</p>}
         {stored.invalid.length > 0 && <p className="alert alert-warning" role="status">{t("invalidStored", { settings: stored.invalid.map(settingName).join(", ") })}</p>}
-        {days !== null && days.mapInvalid !== null && <p className="alert alert-warning" role="status">{t("daysMapInvalid", { days: days.mapInvalid })}</p>}
+        {stored.invalid.includes(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES) && <p className="alert alert-warning" role="status">{t("daysMapInvalid")}</p>}
         {loaded.rebased && <p className="alert alert-warning" role="status">{t("rebased")}</p>}
         {unknown.length > 0 && <p className="alert alert-error" role="alert">{t("vocabularyWarning", { codes: unknown.join(", ") })}</p>}
         {vocabulary.status === "loading" && draft.rows.length > 0 && <p className="page-subtitle" role="status">{t("countriesLoading")}</p>}

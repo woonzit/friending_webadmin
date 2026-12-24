@@ -11041,7 +11041,7 @@
         "daysInvalid": "Enter a whole number from {minimum} to {maximum}, digits only.",
         "daysInvalidCountry": "Enter a whole number from {minimum} to {maximum}, digits only, or leave it blank for the default.",
         "daysAbsent": "This Core does not serve the active-day settings, so this card shows the switches only.",
-        "daysMapInvalid": "The stored numbers of the countries can't be used. Until they are saved again, members of every known country get this many active days, whatever the default number is: {days}.",
+        "daysMapInvalid": "The stored numbers of the countries can't be used. Until they are saved again, every country uses the default number of active days.",
         "daysUnreadable": "Core sent the active-day settings in a shape this console cannot read, so they are not shown and can't be changed here. The switches below are not affected.",
         "daysHelp": {
           "day": "What counts: a day on which the member got an AreYouIn list and opened an upcoming or ongoing event that no member hosts. Several events on the same day still make one active day.",
@@ -11514,7 +11514,7 @@
           "dates_plus_lock_trigger_days_overrides": {
             "title": "Active days before the paywall, by country",
             "purpose": "The countries with a number of active days of their own, stored under the country's three-letter ISO code. A country without one follows the default number, also after the default changes.",
-            "effect": "The number of the member's country applies on every app build, also on the builds that need PLUS in every country. While the stored map does not validate, every known country gets Core's built-in number (10), not the default number set in the card.",
+            "effect": "The number of the member's country applies on every app build, also on the builds that need PLUS in every country. A stored map that does not validate counts as empty: every country then uses the default number.",
             "caution": "A number here does not turn the lock on for the country: that is the lock setting's job, or the gate build's. A member who moves their location to another country gets that country's number, with the active days they already had."
           }
         }

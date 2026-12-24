@@ -62,13 +62,13 @@ test("a Core that serves none of the rows: no card, and nothing else changes; th
 test("the rows decode at Core's defaults and with stored values", () => {
   assert.deepEqual(authorityOf(readWith(lockRows())), {
     switches: { global: false, fallback: false, overrides: CODE_DEFAULT_OVERRIDES }, gateBuild: 0,
-    days: { status: "ready", fallback: 10, overrides: {}, minimum: 0, maximum: 100, mapInvalid: null }, invalid: [],
+    days: { status: "ready", fallback: 10, overrides: {}, minimum: 0, maximum: 100 }, invalid: [],
     revisions: { [PLUS_LOCK_GLOBAL]: 0, [PLUS_LOCK_LIVE_EVENTS]: 0, [PLUS_LOCK_LIVE_EVENTS_OVERRIDES]: 0, [PLUS_LOCK_TRIGGER_DAYS]: 0, [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: 0 },
   });
   // Stored, in another order of the rows: the maps' countries come back sorted, 0 is a number like another.
   const stored = authorityOf([...lockRows({ global: true, overrides: { USA: true, HUN: false }, build: 252, days: 0, countryDays: { USA: 3, HUN: 0 }, revisions: [2, 3, 5, 1, 7, 4] })].reverse());
   assert.deepEqual([stored.switches, stored.gateBuild], [{ global: true, fallback: false, overrides: { HUN: false, USA: true } }, 252]);
-  assert.deepEqual(stored.days, { status: "ready", fallback: 0, overrides: { HUN: 0, USA: 3 }, minimum: 0, maximum: 100, mapInvalid: null });
+  assert.deepEqual(stored.days, { status: "ready", fallback: 0, overrides: { HUN: 0, USA: 3 }, minimum: 0, maximum: 100 });
   assert.deepEqual(Object.keys(stored.days.status === "ready" ? stored.days.overrides : {}), ["HUN", "USA"]);
   assert.deepEqual(PLUS_LOCK_EDITABLE_KEYS.map((key) => stored.revisions[key]), [7, 4, 5, 3, 2]);
   assert.equal(Object.hasOwn(stored.revisions, PLUS_GATES_FROM_BUILD), false, "the gate build is shown, not saved");
@@ -82,17 +82,17 @@ test("an invalid stored value shows what Core says is in effect, and is named", 
     ...dayRows("ten", "broken").map((row, at) => ({ ...row, valid: false, effective_value: [10, []][at] }))];
   const read = authorityOf(readWith(rows));
   assert.deepEqual([read.switches, read.gateBuild], [{ global: false, fallback: false, overrides: {} }, 0]);
-  assert.deepEqual(read.days, { status: "ready", fallback: 10, overrides: {}, minimum: 0, maximum: 100, mapInvalid: 10 });
+  assert.deepEqual(read.days, { status: "ready", fallback: 10, overrides: {}, minimum: 0, maximum: 100 });
   assert.deepEqual([...read.invalid], [...PLUS_LOCK_EDITABLE_KEYS]);
   // Only the number of days is broken: only it is named, and 10 is what counts.
   const [bad, countries] = dayRows("5 days", { USA: 3 });
   const one = authorityOf(readWith([...switchRows({ global: true }), buildRow(252), { ...bad, valid: false, effective_value: 10 }, countries]));
   assert.deepEqual([[...one.invalid], one.days.status === "ready" && one.days.fallback], [[PLUS_LOCK_TRIGGER_DAYS], 10]);
-  // Only the country map is broken: Core then uses its built-in number for every known country, and the summary says that number, not the default.
+  // Only the country map is broken: it counts as empty, so every country uses the default number.
   const [number, broken] = dayRows(5, { USA: "3" });
   const map = authorityOf(readWith([...switchRows({ global: true }), buildRow(252), number, { ...broken, valid: false, effective_value: [] }]));
-  assert.deepEqual([[...map.invalid], map.days.status === "ready" && [map.days.fallback, map.days.mapInvalid]], [[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES], [5, 10]]);
-  assert.deepEqual(plusLockSummary(map, "en").at(-1), { message: "summaryDays", days: 10, countries: [] });
+  assert.deepEqual([[...map.invalid], map.days.status === "ready" && [map.days.fallback, map.days.overrides]], [[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES], [5, {}]]);
+  assert.deepEqual(plusLockSummary(map, "en").at(-1), { message: "summaryDays", days: 5, countries: [] });
 });
 
 test("switch rows this console cannot vouch for are unreadable, never Off", () => {
@@ -124,7 +124,7 @@ test("active days that are not served or not readable leave the switches as they
   for (const [name, rows] of [["the number alone", [number]], ["the countries alone", [countries]], ["the number twice", [number, number]], ["three rows", [number, countries, countries]],
     ["the number typed boolean", [{ ...number, type: "boolean" }, countries]], ["the map typed storefront_overrides", [number, { ...countries, type: "storefront_overrides" }]],
     ["a number as text", [{ ...number, value: "10" }, countries]], ["a fraction", [{ ...number, value: 1.5 }, countries]], ["a negative number", [{ ...number, value: -1 }, countries]],
-    ["null", [{ ...number, value: null }, countries]], ["no built-in number", [{ ...number, default_value: null }, countries]], ["no bounds", [{ ...number, minimum: null, maximum: null }, countries]], ["bounds upside down", [{ ...number, minimum: 5, maximum: 4 }, countries]],
+    ["null", [{ ...number, value: null }, countries]], ["no bounds", [{ ...number, minimum: null, maximum: null }, countries]], ["bounds upside down", [{ ...number, minimum: 5, maximum: 4 }, countries]],
     ["a switch map", [number, { ...countries, value: { USA: true } }]], ["a country's number as text", [number, { ...countries, value: { USA: "3" } }]],
     ["a lower-case code", [number, { ...countries, value: { usa: 3 } }]], ["a list", [number, { ...countries, value: [3] }]], ["no revision", [{ ...number, revision: null }, countries]],
     ["an invalid number without one in effect", [{ ...number, valid: false, effective_value: null }, countries]]] as const) assert.equal(days([...rows]), "unreadable", name);
@@ -138,7 +138,7 @@ test("the gate build is known only from one readable row", () => {
   for (const rows of [[], [buildRow(252), buildRow(252)], [buildRow("252")], [buildRow(-1)], [{ ...buildRow(252), type: "string" }], [{ ...buildRow(252), valid: "yes" }]]) assert.equal(read(rows), null, JSON.stringify(rows));
 });
 
-const READY = (fallback: number, overrides: Record<string, number> = {}): PlusLockDays => ({ status: "ready", fallback, overrides, minimum: 0, maximum: 100, mapInvalid: null });
+const READY = (fallback: number, overrides: Record<string, number> = {}): PlusLockDays => ({ status: "ready", fallback, overrides, minimum: 0, maximum: 100 });
 const usCaGb = { CAN: true, GBR: true, USA: true };
 
 test("the summary says what is in effect: every country from the gate build, the country rows before it, and the active days", () => {

@@ -131,7 +131,7 @@ function applied(authority: PlusLockAuthority, { key, value, expected_revision }
   if (key === PLUS_LOCK_GLOBAL) switches.global = value as boolean;
   else if (key === PLUS_LOCK_LIVE_EVENTS) switches.fallback = value as boolean;
   else if (key === PLUS_LOCK_LIVE_EVENTS_OVERRIDES) switches.overrides = JSON.parse(value as string);
-  else if (days.status === "ready") days = key === PLUS_LOCK_TRIGGER_DAYS ? { ...days, fallback: value as number } : { ...days, overrides: JSON.parse(value as string), mapInvalid: null };
+  else if (days.status === "ready") days = key === PLUS_LOCK_TRIGGER_DAYS ? { ...days, fallback: value as number } : { ...days, overrides: JSON.parse(value as string) };
   return { ...authority, switches, days, revisions: { ...authority.revisions, [key]: expected_revision + 1 }, invalid: authority.invalid.filter((item) => item !== key) };
 }
 

@@ -23,7 +23,7 @@ import { forcedStorefrontName, isForcedStorefront } from "@/lib/forcedVerificati
  *
  * Core serves the switches and the gate build to the lock console selector `3`, and the days only to a console that
  * also sends the active-days selector (lib/datesAdminContract.ts). So a Core from before the active days, or one
- * rolled back to it, still serves the switches: the card then has no days, and says nothing about them.
+ * rolled back to it, still serves the switches: the card then has no days, and says that the lock closes at once.
  *
  * A read this console cannot vouch for (a switch row missing, a duplicate, another type, a value of the wrong shape)
  * is "unreadable": shown as such, never as off. Days that cannot be read leave the switches as they are.
@@ -43,8 +43,8 @@ type PlusLockSettingKey = (typeof PLUS_LOCK_SETTING_KEYS)[number];
 export const isPlusLockSettingKey = (key: unknown): key is PlusLockSettingKey =>
   typeof key === "string" && (PLUS_LOCK_SETTING_KEYS as readonly string[]).includes(key);
 /**
- * The rows the card saves, in the order a save writes them (D-173, section 5): the numbers before the switches and
- * the global switch last, so that no country is locked with a number of days the operator has not saved yet.
+ * The rows the card saves, in the order a save prefers (D-173, section 5): the numbers before the switches, the global
+ * switch last. Which order a save really takes depends on what it changes: `plusLockSaveOrder`.
  */
 export const PLUS_LOCK_EDITABLE_KEYS = [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, PLUS_LOCK_LIVE_EVENTS_OVERRIDES,
   PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_GLOBAL] as const;
@@ -73,12 +73,7 @@ export type PlusLockDays =
   | { status: "absent" }
   /** One of the two only, or a number this console cannot read: the days are not shown, the switches are. */
   | { status: "unreadable" }
-  | { status: "ready"; fallback: number; overrides: Readonly<Record<string, number>>; minimum: number; maximum: number;
-      /**
-       * `null` normally. While the stored country map is invalid: the number Core uses for every known country instead,
-       * its built-in one and not `fallback` - Core cannot tell which countries had a number of their own.
-       */
-      mapInvalid: number | null };
+  | { status: "ready"; fallback: number; overrides: Readonly<Record<string, number>>; minimum: number; maximum: number };
 export type PlusLockAuthority = {
   /** Of a row Core reports as invalid, what is in effect instead of the stored value; the same for the days. */
   switches: CountrySwitchValues;
@@ -120,8 +115,8 @@ const rowBound = (row: Record<string, unknown>, type: string) => row.type === ty
 /**
  * The lock's rows out of the configuration read's `settings` (the whole list, as Core served it). A row is bound on
  * its key, its type, its revision and the shape of its value. Of a row Core reports as not valid (`valid: false`, the
- * stored value is raw) the card shows `effective_value`, Core's own reading of it (a switch off, no country listed,
- * the default number of days), which is what members get.
+ * stored value is raw) the card shows `effective_value`, Core's own reading of it (a switch off, no country listed so
+ * that every country has the general value, the built-in number of days), which is what members get.
  */
 export function plusLockSettings(settings: unknown): PlusLockRead {
   const switches = countrySwitchSettings(settings, PLUS_LOCK_SWITCH_KEYS, false);
@@ -144,10 +139,10 @@ function activeDays(settings: unknown[]): { days: PlusLockDays; rows: DayRows } 
   const number = row(PLUS_LOCK_TRIGGER_DAYS, "integer"), countries = row(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, "storefront_integer_overrides");
   if (served.length === 2 && number && countries) {
     const inEffect = (item: Record<string, unknown>) => item.valid ? item.value : item.effective_value;
-    const fallback = inEffect(number), overrides = plusLockCountryMap(inEffect(countries), plusLockDayNumber, false), { minimum, maximum, default_value: builtIn } = number;
-    if (plusLockDayNumber(fallback) && overrides !== null && plusLockDayNumber(builtIn) && plusLockDayNumber(minimum) && plusLockDayNumber(maximum) && minimum <= maximum) {
+    const fallback = inEffect(number), overrides = plusLockCountryMap(inEffect(countries), plusLockDayNumber, false), { minimum, maximum } = number;
+    if (plusLockDayNumber(fallback) && overrides !== null && plusLockDayNumber(minimum) && plusLockDayNumber(maximum) && minimum <= maximum) {
       const bound = (item: Record<string, unknown>) => ({ revision: item.revision as number, valid: item.valid as boolean });
-      return { days: { status: "ready", fallback, overrides, minimum, maximum, mapInvalid: countries.valid ? null : builtIn },
+      return { days: { status: "ready", fallback, overrides, minimum, maximum },
         rows: [[PLUS_LOCK_TRIGGER_DAYS, bound(number)], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, bound(countries)]] };
     }
   }
@@ -249,7 +244,6 @@ export function plusLockSummary({ switches, days, gateBuild: build }: Pick<PlusL
   lines.push({ message, builds: build === null ? null : build === 0 ? "all" : { before: build }, countries: countryNames(exceptions, locale).join(", ") });
   if (days.status !== "ready" || (build === 0 && message === "summaryNowhere")) return lines;
   const collator = new Intl.Collator(locale === "hu" ? "hu" : "en", { sensitivity: "base" });
-  if (days.mapInvalid !== null) return [...lines, { message: "summaryDays", days: days.mapInvalid, countries: [] }];
   lines.push({ message: "summaryDays", days: days.fallback, countries: Object.entries(days.overrides).filter(([, own]) => own !== days.fallback)
     .map(([code, own]) => ({ name: forcedStorefrontName(code, locale), days: own })).sort((left, right) => collator.compare(left.name, right.name)) });
   return lines;

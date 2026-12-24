@@ -11040,7 +11040,7 @@
         "daysInvalid": "Egész számot adj meg {minimum} és {maximum} között, csak számjegyekkel.",
         "daysInvalidCountry": "Egész számot adj meg {minimum} és {maximum} között, csak számjegyekkel, vagy hagyd üresen az alapértékhez.",
         "daysAbsent": "Ez a Core nem szolgálja ki az aktív napok beállításait, ezért a kártya csak a kapcsolókat mutatja.",
-        "daysMapInvalid": "Az országok tárolt számai nem használhatók. Amíg nem mented őket újra, minden ismert ország tagjainál ennyi aktív nap érvényes, bármi is az alapérték: {days}.",
+        "daysMapInvalid": "Az országok tárolt számai nem használhatók. Amíg nem mented őket újra, az aktív napoknál minden országban az alapérték érvényes.",
         "daysUnreadable": "A Core olyan formában küldte az aktív napok beállításait, amelyet ez a konzol nem tud olvasni, ezért itt nem láthatók és nem módosíthatók. Az alábbi kapcsolókat ez nem érinti.",
         "daysHelp": {
           "day": "Ami számít: az a nap, amelyen a tag AreYouIn-listát kapott, és megnyitott egy közelgő vagy éppen zajló eseményt, amelyet nem tag szervez. Egy napon több megnyitott esemény is csak egy aktív nap.",
@@ -11513,7 +11513,7 @@
           "dates_plus_lock_trigger_days_overrides": {
             "title": "Aktív napok a fizetési képernyő előtt, országonként",
             "purpose": "Azok az országok, amelyeknél saját szám érvényes az aktív napokra, az ország hárombetűs ISO-kódja alatt tárolva. A saját szám nélküli ország az alapértéket követi, akkor is, ha az alapérték később változik.",
-            "effect": "A tag országának száma minden alkalmazásbuilden érvényes, azokon is, amelyeken minden országban PLUS kell. Amíg a tárolt lista érvénytelen, minden ismert országban a Core beépített száma (10) érvényes, nem a kártyán beállított alapérték.",
+            "effect": "A tag országának száma minden alkalmazásbuilden érvényes, azokon is, amelyeken minden országban PLUS kell. Az érvénytelen tárolt lista üresnek számít: ilyenkor minden országban az alapérték érvényes.",
             "caution": "Az itt megadott szám nem kapcsolja be a zárat az országban: azt a zár beállítása vagy a küszöbbuild teszi. Aki a helyét másik országba teszi át, annak az országnak a számát kapja, a már meglévő aktív napjaival együtt."
           }
         }
