@@ -1,5 +1,5 @@
 import test from "node:test";
-import assert from "node:assert/strict";
+import strict from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import React, { createElement } from "react";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
@@ -22,6 +22,8 @@ import { dayRows, lockRows, readWith, switchRows } from "./support/plusLockRows.
 // The card "Live and upcoming events need PLUS" (D-173, T-993; team/handoffs/areyouin-active-days-paywall.md, section 5):
 // the editor's rules and the card itself. What the rows of these tests are: tests/support/plusLockRows.mts.
 Object.assign(globalThis, { React });
+/** For an `ok` that fails without a message Node reads this whole file back to write one, which takes minutes: every `ok` has one. */
+const assert = { ...strict, ok: (value: unknown, message = "the condition of this line does not hold") => strict.ok(value, message) } as typeof strict;
 const fixture = (path: string) => JSON.parse(readFileSync(new URL(`./fixtures/${path}`, import.meta.url), "utf8"));
 const messagesOf = (locale: string) => JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
@@ -423,11 +425,13 @@ async function mounted(core: FakeCore, run: (card: ReturnType<typeof hand>) => P
   const holds: boolean[] = [], asked: string[] = [], page = { reads: 0, reload: async (): Promise<PlusLockRead | null> => null };
   setGlobal("window", { setTimeout, clearTimeout, confirm: (question: string) => { asked.push(question); return true; } });
   setGlobal("document", { addEventListener() {}, removeEventListener() {} });
+  // A request that is not a save, or that the bridge would not take, is refused and named at the end: a throw here would only be a lost answer.
+  const unexpected: string[] = [];
   setGlobal("fetch", async (input: string, init: RequestInit) => {
-    assert.equal(input, "/api/admin/dates_configuration_save");
     const body = JSON.parse(String(init.body)) as PlusLockCommand;
-    assert.deepEqual(normalizeDatesPlusLockProxyBody("dates_configuration_save", copy(body) as unknown as Record<string, unknown>), body, "the bridge takes what the card sends");
-    return core.command(body);
+    if (input === "/api/admin/dates_configuration_save" && JSON.stringify(normalizeDatesPlusLockProxyBody("dates_configuration_save", copy(body) as unknown as Record<string, unknown>)) === JSON.stringify(body)) return core.command(body);
+    unexpected.push(`${input} ${init.body}`);
+    return Response.json({ success: false, status_code: 400, error: "invalid-input" }, { status: 400 });
   });
   function Page() {
     const [read, setRead] = React.useState(core.read);
@@ -440,8 +444,10 @@ async function mounted(core: FakeCore, run: (card: ReturnType<typeof hand>) => P
     await run(hand(tree!.root, page, holds, asked));
   } finally {
     await act(async () => { tree?.unmount(); });
+    if (unexpected.length > 0) console.error(`Not a request the bridge takes: ${unexpected.join("; ")}`);
     for (const [key, descriptor] of Object.entries(original)) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete (globalThis as Record<string, unknown>)[key]; }
   }
+  assert.deepEqual(unexpected, [], "the bridge takes everything the card sends");
 }
 function hand(root: ReactTestInstance, page: { reads: number; reload: () => Promise<unknown> }, holds: boolean[], asked: string[]) {
   const button = (label: string) => root.findAllByType("button").find((item) => text(item) === label)!;
