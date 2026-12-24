@@ -1,0 +1,125 @@
+{
+    "schema_version": 1,
+    "contract": "dates-active-days-v1",
+    "source_commit": "89ea1b412d6da40b26faccd83bd804b5df60a2cb",
+    "generator": "tests/dates_active_days_storage_test.php",
+    "generator_sha256": "1dad2a479ff00e770610139d98007b8c071cd2cd4b5dbc076363a2646f1aff4b",
+    "provenance": {
+        "source_paths": [
+            "config/routes.php",
+            "src/Http/Controllers/DatesController.php",
+            "src/Services/DatesActiveDayService.php",
+            "src/Services/DatesActivityDetailService.php",
+            "src/Services/DatesConfigurationAdminService.php",
+            "src/Services/DatesDiscoveryRepository.php",
+            "src/Services/DatesDiscoveryService.php",
+            "src/Services/DatesDiscoveryV1Service.php",
+            "src/Services/DatesMapService.php",
+            "src/Services/DatesPlusLock.php",
+            "src/Services/DatesSafetyService.php",
+            "src/Services/StorefrontSwitchSettings.php",
+            "src/Support/DatesPlusFreeDaysPolicy.php",
+            "src/Support/DatesPlusLockContract.php",
+            "src/Support/DatesPlusLockPolicy.php",
+            "src/Support/DatesPlusLockTeasers.php",
+            "src/Support/PlusGateBuildPolicy.php"
+        ]
+    },
+    "reference_clock": 1794700800,
+    "viewer_uid": 200,
+    "normalization": "server_now is replaced by reference_clock; other time fields are shifted from the capture clock to reference_clock; cursors are <cursor>; map pin date labels are recomputed. Viewer 200 is free, in the US, the lock is on for everyone and the free days are the default 10: three used in the free-days bodies, ten before today in the locked ones. Lock selector 2 everywhere but discover-sections-free-days-lock-selector1. External events 1 (live), 2, 3 (upcoming) and 4 (ended three days earlier) share one venue; 5 is a member-hosted hangout. The console bodies are captured through the Webadmin routes with lock selector 3 and the free days selector: server_now and updated_at are reference_clock, the audit id is zeroed, and the read keeps only the rows of the lock.",
+    "fixtures": [
+        {
+            "file": "console-configuration-read.json",
+            "sha256": "36d17886819949c59ad77f80ab4d0943219b212d907b4d25f27307465696ab1c"
+        },
+        {
+            "file": "console-save-days-invalid-denied.json",
+            "sha256": "2aaf938fdc64fb48c076f885e8f36b7e069c6af37a30155291441e70a985924d"
+        },
+        {
+            "file": "console-save-days-replay.json",
+            "sha256": "5162596651c458384dc2ff01b573b2650a6b600003dad73a0d4e0418aff13f4c"
+        },
+        {
+            "file": "console-save-days.json",
+            "sha256": "3be217deeda87a9634ee9f0f9059c42c21d497315df1aa67307fade25a5ba0c9"
+        },
+        {
+            "file": "console-save-overrides-invalid-denied.json",
+            "sha256": "2aaf938fdc64fb48c076f885e8f36b7e069c6af37a30155291441e70a985924d"
+        },
+        {
+            "file": "console-save-overrides.json",
+            "sha256": "00dddfecc81d49834d20efc7240b6956e1cd4fd72c9bbec9b761ada38ed1154c"
+        },
+        {
+            "file": "console-save-released-console-denied.json",
+            "sha256": "6ed083b21a5d88e1ed5f8dc8883a0a9d13853564e7ef1db6aa6f316c77dd8c81"
+        },
+        {
+            "file": "console-save-stale-denied.json",
+            "sha256": "984a8beeed2f59fd49636435d2acafc353e776cb4968549ff37fe6207564e9b6"
+        },
+        {
+            "file": "detail-past-free-days.json",
+            "sha256": "0e1fac7a83cb296d2f726a8e4c1010532081a6f602b24cd7d467a3a3efe24f0e"
+        },
+        {
+            "file": "detail-past-locked-free-days.json",
+            "sha256": "cba368272e9c7c1a7eb1fe0eba5a40dc88e39e03c76a13c5a56ab67e3a07ff06"
+        },
+        {
+            "file": "detail-refusal-free-days.json",
+            "sha256": "050b9fca3a1f5d064556da7d585c5add0e7f103b88407881b5f091c0634a879b"
+        },
+        {
+            "file": "detail-refusal-no-selector.json",
+            "sha256": "b1f220e1754d902881bb13492bc8747b5167046a7bcfbdd1bf8a81f57addd8dd"
+        },
+        {
+            "file": "discover-sections-free-days-lock-selector1.json",
+            "sha256": "7d2dc4ada94c5bd0d6ed857716701078ad5cf158d20d05e308b0afca725e37f4"
+        },
+        {
+            "file": "discover-sections-free-days.json",
+            "sha256": "5f231c0531dcc9652a622c27bb13333302dce461c2300256fa955ed06a97cd3c"
+        },
+        {
+            "file": "discover-sections-locked-free-days.json",
+            "sha256": "1fad3e6bdffa92f2f5b236a39aab19abc83a2e74e05b31e356a8390eae721410"
+        },
+        {
+            "file": "discover-v1-free-days.json",
+            "sha256": "bf1e8647473322f137b34e755e5f48bcc88f69da791740f7ac07a03ab0df8370"
+        },
+        {
+            "file": "discover-v1-locked-free-days.json",
+            "sha256": "8c8fbe2403eedcccddf757af0b03352fa311c647142734d7e1fd6b0fa1fd7969"
+        },
+        {
+            "file": "discover-v1-locked-no-selector.json",
+            "sha256": "1b5b187a98d50c823b5eb8f4661d8d47589be51df2bb936212ad4dbc64b7662d"
+        },
+        {
+            "file": "discover-v1-no-selector.json",
+            "sha256": "6e78fc544114a5c92d036cab963003053d571c3b79f1e413a0581f69975fa7ad"
+        },
+        {
+            "file": "filter-count-free-days.json",
+            "sha256": "f784268bd50679ab18acf6c759dd5f5aa2869aa90bfd0c48ca4c9276cc6372d0"
+        },
+        {
+            "file": "hide-refusal-free-days.json",
+            "sha256": "944fb7822d00e86dad29a930f121c737db79a2ddba70e7c52278e00090d0477b"
+        },
+        {
+            "file": "map-free-days.json",
+            "sha256": "024823e7c6af54d8b2cbb33c1e9d778df5f148300a6c36fe2c63ef07f2343235"
+        },
+        {
+            "file": "map-locked-free-days.json",
+            "sha256": "ef41562710c61bd9e1048bdff16b5580496481f466886ae5dcdf5230f25bc14c"
+        }
+    ]
+}

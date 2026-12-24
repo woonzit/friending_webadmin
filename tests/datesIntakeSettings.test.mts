@@ -155,8 +155,10 @@ test("the intake settings have their own help group and full help in both langua
   const served = (fixture("configuration").settings as Array<{ key: string }>).map((row) => row.key).filter((key) => key !== "dates_enabled" && !isLeaderboardSettingKey(key));
   assert.equal(served.length, 49);
   assert.deepEqual(served.filter((key) => !(DATES_RUNTIME_HELP_KEYS as string[]).includes(key)), []);
-  // With the lock selector 3 and the active-days selector 1 as well, Core appends the card's six rows after the leaderboard's
-  // (team/handoffs/areyouin-active-days-paywall.md, sections 4 and 5; no Core capture is pinned yet): 55, all documented.
+  // With the lock selector 3 and the active-days selector 1 as well, Core appends the card's six rows after the leaderboard's,
+  // in this order (its genuine read, which keeps these rows only: dates_active_days_wire): 55, all documented.
+  const lockRead = JSON.parse(readFileSync(new URL("./fixtures/dates_active_days_wire/console-configuration-read.json", import.meta.url), "utf8")).settings as Array<{ key: string }>;
+  assert.deepEqual(lockRead.map((row) => row.key), [...PLUS_LOCK_SETTING_KEYS]);
   const withPlusLock = [...served, ...PLUS_LOCK_SETTING_KEYS];
   assert.equal(withPlusLock.length, 55);
   assert.deepEqual(withPlusLock.filter((key) => !(DATES_RUNTIME_HELP_KEYS as string[]).includes(key)), []);

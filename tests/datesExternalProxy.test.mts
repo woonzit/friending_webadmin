@@ -245,7 +245,9 @@ test("D-154d / D-173: the configuration read and save carry the PLUS lock select
     { key: "dates_plus_lock_live_events", value: true, expected_revision: 0, reason: "PLUS lock for the US launch", idempotency_key: "dates-configuration-save:00000001" },
     { key: "dates_plus_lock_live_events_overrides", value: '{"HUN":false,"USA":true}', expected_revision: 2, reason: "US only", idempotency_key: "dates-configuration-save:00000002" },
     { key: "dates_plus_lock_trigger_days", value: 0, expected_revision: 0, reason: "Paywall at once", idempotency_key: "dates-configuration-save:00000003" },
-    { key: "dates_plus_lock_trigger_days_overrides", value: '{"HUN":3}', expected_revision: 1, reason: "Three days", idempotency_key: "dates-configuration-save:00000004" }]) {
+    { key: "dates_plus_lock_trigger_days_overrides", value: '{"HUN":3}', expected_revision: 1, reason: "Three days", idempotency_key: "dates-configuration-save:00000004" },
+    // No country with a number of its own: the text of an empty object. Core refuses a list, and so does the bridge below.
+    { key: "dates_plus_lock_trigger_days_overrides", value: "{}", expected_revision: 2, reason: "No countries", idempotency_key: "dates-configuration-save:00000006" }]) {
     assert.equal((await h.send("dates_configuration_save", command)).status, 200);
     assert.deepEqual(JSON.parse(JSON.stringify(h.state.calls.at(-1)!.body)), { ...command, admin_email: email, dates_event_intake_admin_contract_version: 1,
       dates_plus_lock_admin_contract_version: 3, dates_plus_free_days_admin_contract_version: 1, plus_supporter_offer_admin_contract_version: 1, travel_plus_gate_admin_contract_version: 1 });
@@ -253,7 +255,7 @@ test("D-154d / D-173: the configuration read and save carry the PLUS lock select
   // A lock setting travels only in its closed shape, and the build from which PLUS is needed everywhere is not saved from this console.
   const base = { expected_revision: 0, reason: "PLUS lock", idempotency_key: "dates-configuration-save:00000005" }, forwarded = h.state.calls.length;
   const refused = [{ ...base, key: "plus_gates_from_build", value: 260 }, { ...base, key: "dates_plus_lock_trigger_days", value: "1e2" }, { ...base, key: "dates_plus_lock_trigger_days", value: 1.5 },
-    { ...base, key: "dates_plus_lock_trigger_days_overrides", value: '{"HUN":"3"}' }, { ...base, key: "dates_plus_lock_global", value: "true" },
+    { ...base, key: "dates_plus_lock_trigger_days_overrides", value: '{"HUN":"3"}' }, { ...base, key: "dates_plus_lock_trigger_days_overrides", value: "[]" }, { ...base, key: "dates_plus_lock_global", value: "true" },
     { ...base, key: "dates_plus_lock_global", value: true, dates_plus_lock_admin_contract_version: 1 }];
   for (const body of refused) assert.deepEqual(await h.send("dates_configuration_save", body), { status: 400, body: { success: false, status_code: 400, error: "invalid-input" } });
   assert.deepEqual(h.state.calls.slice(forwarded).map((call) => call.action), Array(refused.length).fill("admin_me"));

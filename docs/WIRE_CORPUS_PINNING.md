@@ -284,6 +284,46 @@ have all decided; a host removal with nothing kept, kept content without text, a
 and, of a membership row: a release before or after a host removal, a moderation removal over an older host note, a
 removed member whose row names nobody, a ban whose host is not named.
 
+## Active days console corpus (D-173, T-993)
+
+Core captures `dates_active_days_wire` (contract `dates-active-days-v1`) for the iOS app and for this console. The eight
+`console-*.json` bodies are copied here byte for byte from Core's git objects, with the whole manifest; the member
+bodies the manifest also lists are the app's and are not copied. `tests/fixtures/dates_plus_free_days_configuration.json`
+is Core's own file of the two active-days rows at their defaults, with stored values, and with stored values Core cannot
+use.
+
+| Bodies | What |
+|---|---|
+| `console-configuration-read.json` | the read with lock selector 3 and active-days selector 1, cut by Core's generator to the lock's six rows: a stored 0, and two countries with a number of their own |
+| `console-save-days.json`, `-replay` | the receipt of a saved 0, and its replay |
+| `console-save-overrides.json` | the receipt of a saved country map |
+| `console-save-days-invalid-denied.json`, `console-save-overrides-invalid-denied.json` | 101 days; a number of days as text |
+| `console-save-stale-denied.json` | another operator has saved the row since |
+| `console-save-released-console-denied.json` | a save without the active-days selector |
+
+The pin is the `PIN` block of `tests/datesActiveDaysWire.test.mts`, which also checks every body against the sha256 its
+manifest names, and the directory against the manifest's `console-` files. `core` is a commit of Core's active-days
+branch, which was not merged into Core `main` when the bodies were copied: verify it as "Pin reachability" says once
+Core is published, and re-pin to the published commit if the branch was rebased.
+
+Re-vendoring is one step:
+
+```bash
+CORE=<Core checkout>; TIP=<the Core commit>; D=tests/fixtures/dates_active_days_wire
+for f in $(git -C "$CORE" ls-tree --name-only "$TIP" "$D/" | grep -E '/(console-[a-z0-9-]+|manifest)\.json$') \
+  tests/fixtures/dates_plus_free_days_configuration.json; do git -C "$CORE" show "$TIP:$f" > "$f"; done
+shasum -a 256 "$D/manifest.json" tests/fixtures/dates_plus_free_days_configuration.json   # -> PIN.manifest, PIN.configuration
+grep -e '"source_commit"' -e '"generator_sha256"' "$D/manifest.json"                      # -> PIN.source_commit, PIN.generator
+```
+
+then replace the five values of `PIN` (`core` is `$TIP`) and run `npx tsx --test tests/datesActiveDaysWire.test.mts
+tests/datesPlusLock.test.mts tests/datesPlusLockCard.test.mts`. A provenance-only re-bind changes `core`, `source_commit`,
+`generator` and `manifest` and no body.
+
+DERIVED in the tests, through the production decoder: the six rows with other values and revisions
+(`tests/support/plusLockRows.mts`), and a receipt that names another row, value or replay flag. What Core serves without
+the active-days selector (the switches and the gate build only) is the first four of those rows.
+
 ## Waiting list operator routes (T-956)
 
 The file `tests/support/waitlistProviderPin.json` identifies the Core provider commit, the last scoped source commit, the controller manifest, the body-set digest and the generator digest. The provider holds the captured bytes at `tests/fixtures/waitlist_admin_wire/`. Copy the manifest and every listed body from that Git object. Run `npx tsx --test tests/waitlistWire.test.mts` to check the closed inventory and each byte digest against the production Webadmin decoder. The fixtures cover all ten routes, including viewer refusals, campaign recovery, mixed delivery outcomes and both area actions.

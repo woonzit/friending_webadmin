@@ -1,0 +1,18 @@
+{
+    "success": true,
+    "status_code": 200,
+    "setting": {
+        "key": "dates_plus_lock_trigger_days_overrides",
+        "value": {
+            "HUN": 5,
+            "USA": 3
+        },
+        "revision": 1
+    },
+    "audit_id": "aud_00000000000000000000000000000000",
+    "idempotency_replayed": false,
+    "server_now": 1794700800,
+    "message": 200,
+    "status": 200,
+    "can_send": 0
+}

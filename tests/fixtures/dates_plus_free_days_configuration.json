@@ -1,0 +1,114 @@
+{
+    "default": [
+        {
+            "key": "dates_plus_lock_trigger_days",
+            "type": "integer",
+            "value": 10,
+            "effective_value": 10,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": 10,
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 0,
+            "updated_at": null
+        },
+        {
+            "key": "dates_plus_lock_trigger_days_overrides",
+            "type": "storefront_integer_overrides",
+            "value": [],
+            "effective_value": [],
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": [],
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 0,
+            "updated_at": null
+        }
+    ],
+    "saved": [
+        {
+            "key": "dates_plus_lock_trigger_days",
+            "type": "integer",
+            "value": 0,
+            "effective_value": 0,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": 10,
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 4,
+            "updated_at": 1794700800
+        },
+        {
+            "key": "dates_plus_lock_trigger_days_overrides",
+            "type": "storefront_integer_overrides",
+            "value": {
+                "USA": 3
+            },
+            "effective_value": {
+                "USA": 3
+            },
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": [],
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 2,
+            "updated_at": 1794700800
+        }
+    ],
+    "malformed": [
+        {
+            "key": "dates_plus_lock_trigger_days",
+            "type": "integer",
+            "value": null,
+            "effective_value": 10,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": 10,
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": false,
+            "revision": 4,
+            "updated_at": 1794700800
+        },
+        {
+            "key": "dates_plus_lock_trigger_days_overrides",
+            "type": "storefront_integer_overrides",
+            "value": null,
+            "effective_value": [],
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": [],
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": false,
+            "revision": 2,
+            "updated_at": 1794700800
+        }
+    ]
+}

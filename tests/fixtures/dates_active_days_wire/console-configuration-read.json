@@ -1,0 +1,125 @@
+{
+    "settings": [
+        {
+            "key": "dates_plus_lock_global",
+            "type": "boolean",
+            "value": true,
+            "effective_value": true,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": false,
+            "minimum": null,
+            "maximum": null,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 1,
+            "updated_at": 1794700800
+        },
+        {
+            "key": "dates_plus_lock_live_events",
+            "type": "boolean",
+            "value": true,
+            "effective_value": true,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": false,
+            "minimum": null,
+            "maximum": null,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 1,
+            "updated_at": 1794700800
+        },
+        {
+            "key": "dates_plus_lock_live_events_overrides",
+            "type": "storefront_overrides",
+            "value": {
+                "CAN": true,
+                "GBR": true,
+                "USA": true
+            },
+            "effective_value": {
+                "CAN": true,
+                "GBR": true,
+                "USA": true
+            },
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": {
+                "CAN": true,
+                "GBR": true,
+                "USA": true
+            },
+            "minimum": null,
+            "maximum": null,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 0,
+            "updated_at": null
+        },
+        {
+            "key": "plus_gates_from_build",
+            "type": "integer",
+            "value": 0,
+            "effective_value": 0,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": 0,
+            "minimum": 0,
+            "maximum": 100000,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 0,
+            "updated_at": null
+        },
+        {
+            "key": "dates_plus_lock_trigger_days",
+            "type": "integer",
+            "value": 0,
+            "effective_value": 0,
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": 10,
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 1,
+            "updated_at": 1794700800
+        },
+        {
+            "key": "dates_plus_lock_trigger_days_overrides",
+            "type": "storefront_integer_overrides",
+            "value": {
+                "HUN": 5,
+                "USA": 3
+            },
+            "effective_value": {
+                "HUN": 5,
+                "USA": 3
+            },
+            "effective_scope": "global",
+            "effective_by_storefront": null,
+            "default_value": [],
+            "minimum": 0,
+            "maximum": 100,
+            "allowed_values": null,
+            "system_owned": true,
+            "deletable": false,
+            "valid": true,
+            "revision": 1,
+            "updated_at": 1794700800
+        }
+    ],
+    "server_now": 1794700800
+}

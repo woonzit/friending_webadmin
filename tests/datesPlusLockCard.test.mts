@@ -27,12 +27,12 @@ const messagesOf = (locale: string) => JSON.parse(readFileSync(new URL(`../messa
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 const VOCABULARY = authPolicyVocabularyResponse(fixture("auth_policy_wire/webadmin-vocabulary-clean.json"))!;
 const KNOWN = new Set(VOCABULARY.storefronts.map((storefront) => storefront.alpha3));
-// GENUINE, Core's command corpora: a receipt of `dates_configuration_save`, a stale refusal, a missing capability, a refused value.
-const RECEIPT = projectDatesAdminBody("dates_configuration_save", fixture("dates_suggestion_leaderboard_member_wire/webadmin-setting-save-scope-overrides.json"));
-const VALUE_INVALID = projectDatesAdminBody("dates_configuration_save", fixture("dates_suggestion_leaderboard_member_wire/webadmin-setting-save-scope-overrides-invalid-denied.json"));
-const STALE = fixture("dates_admin_command_wire/admin-configuration-save-stale-denied.json");
+// GENUINE, Core's corpora: the receipt of a saved number of active days, a refused number, a stale refusal, a missing capability.
+const RECEIPT = projectDatesAdminBody("dates_configuration_save", fixture("dates_active_days_wire/console-save-days.json"));
+const VALUE_INVALID = projectDatesAdminBody("dates_configuration_save", fixture("dates_active_days_wire/console-save-days-invalid-denied.json"));
+const STALE = projectDatesAdminBody("dates_configuration_save", fixture("dates_active_days_wire/console-save-stale-denied.json"));
 const VIEWER = fixture("dates_admin_command_wire/admin-configuration-save-viewer-denied.json");
-/** DERIVED: Core's genuine receipt with one of the lock's rows in it (its replay flag, for a replay). */
+/** DERIVED: that receipt, naming the row and the value of another command (its replay flag, for a replay). */
 const receiptOf = (command: PlusLockCommand, replayed = false) => ({ ...copy(RECEIPT as Record<string, unknown>), idempotency_replayed: replayed,
   setting: { key: command.key, value: typeof command.value === "string" ? JSON.parse(command.value) : command.value, revision: command.expected_revision + 1 } });
 
@@ -694,6 +694,16 @@ test("Refresh asks before it drops edits, replaces them with what is stored, and
     assert.deepEqual(card.asked, [say("discard")]);
     assert.deepEqual([card.days(DEFAULT).props.value, card.page.reads, card.holds.at(-1)], ["20", 1, false]);
     card.hides("rebased");
+  });
+});
+
+test("the last country's row removed: an empty object leaves the browser for each map, never a list", async () => {
+  const core = fakeCore({ ...LIVE, overrides: { USA: true }, countryDays: { USA: 3 } });
+  await mounted(core, async (card) => {
+    await act(async () => { card.group("United States").findAllByType("button")[0].props.onClick(); });
+    await card.reason("Every country follows the default"); await card.press(SAVE);
+    assert.deepEqual(written(core.sent).sort(), [[PLUS_LOCK_LIVE_EVENTS_OVERRIDES, "{}", 2], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, "{}", 0]]);
+    card.shows("saved"); assert.equal(card.group("United States"), undefined);
   });
 });
 
