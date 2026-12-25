@@ -8,7 +8,7 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import DatesConfigurationPage from "../app/(dashboard)/dates/configuration/page.tsx";
 import DatesPlusLockCard from "../components/DatesPlusLockCard.tsx";
 import { projectDatesAdminBody } from "../lib/datesAdminProjection.ts";
-import { PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES } from "../lib/datesPlusLock.ts";
+import { PLUS_GATES_FROM_BUILD, PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES } from "../lib/datesPlusLock.ts";
 import { createOrderedReads } from "../lib/orderedReads.ts";
 import type { PlusLockCommand } from "../lib/datesPlusLockEditor.ts";
 import { DEFAULT, EN, RETRY, SAVE, copy, fakeCore, hand, inBrowser, say, text, written, type FakeCore } from "./support/plusLockCore.mts";
@@ -59,20 +59,28 @@ test("ordered reads: an overtaken read is not shown, and its caller gets the new
 
 /** As the browser draws the console: what one moment brings is drawn at once and after it, not at every change of the state. */
 const CONCURRENT = { unstable_isConcurrent: true } as Parameters<typeof create>[1];
+type Row = Record<string, any>;
 type Held = { path: string; release: () => Promise<void>; /** The same within an `act` of the test's own. */ hand: () => void };
-/** The page of `core`. Every answer to a path in `holding` is taken when it is asked for, and handed over on `release`. */
+/**
+ * The page of `core`. Every answer to a path in `holding` is taken when it is asked for, and handed over on `release`;
+ * `control.late`: this read of the settings is answered by Core itself only then. `served`: what each read was told, by its number.
+ */
 async function onPage(core: FakeCore, run: (page: Awaited<ReturnType<typeof eyes>>) => Promise<void>) {
-  const asked: string[] = [], holding = new Set<string>(), held: Held[] = [], requests: Array<{ path: string; body: Record<string, unknown> }> = [], control = { failing: false };
+  const asked: string[] = [], holding = new Set<string>(), held: Held[] = [], requests: Array<{ path: string; body: Record<string, unknown> }> = [], served = new Map<number, Row[] | null>(), control = { failing: false, late: () => false };
   const answer = async (url: string, body: Record<string, unknown>): Promise<Response> => {
     const path = url.replace("/api/admin/", "");
     requests.push({ path, body: copy(body) });
+    const number = requests.filter((request) => request.path === "dates_configuration").length, late = path === "dates_configuration" && control.late();
+    const release = async () => { if (holding.has(path)) await new Promise<void>((resolve) => held.push({ path, hand: resolve, release: () => act(async () => { resolve(); }) })); };
+    if (late) await release();
+    if (path === "dates_configuration") served.set(number, control.failing ? null : copy(core.rows));
     const response = path === "dates_configuration" ? control.failing ? Response.json({ success: false, status_code: 500, error: "core-unavailable" }, { status: 500 })
         : Response.json(projectDatesAdminBody("dates_configuration", { ...CONFIGURATION, settings: [...CONFIGURATION.settings, ...copy(core.rows)] }))
       : path === "dates_reason_list" ? Response.json({ ...REASONS, reasons: body.scope === "all" || body.scope === "activity" ? REASONS.reasons : [] })
       : path === "admin_me" ? Response.json(ME) : path === "get_settings" ? Response.json(VOCABULARY)
       : path === "dates_configuration_save" ? await core.command(body as unknown as PlusLockCommand)
       : Response.json({ success: false, status_code: 404, error: "not-found" }, { status: 404 });
-    if (holding.has(path)) await new Promise<void>((resolve) => held.push({ path, hand: resolve, release: () => act(async () => { resolve(); }) }));
+    if (!late) await release();
     return response;
   };
   await inBrowser(answer, asked, async () => {
@@ -80,11 +88,11 @@ async function onPage(core: FakeCore, run: (page: Awaited<ReturnType<typeof eyes
     try {
       await act(async () => { tree = create(createElement(PathnameContext.Provider, { value: "/dates/configuration" },
         createElement(NextIntlClientProvider, { locale: "en", messages: EN, timeZone: "UTC" }, createElement(DatesConfigurationPage))), CONCURRENT); });
-      await run(await eyes(tree!.root, { holding, held, requests, control }));
+      await run(await eyes(tree!.root, { holding, held, requests, served, control }));
     } finally { await act(async () => { tree?.unmount(); }); }
   });
 }
-async function eyes(root: ReactTestInstance, on: { holding: Set<string>; held: Held[]; requests: Array<{ path: string; body: Record<string, unknown> }>; control: { failing: boolean } }) {
+async function eyes(root: ReactTestInstance, on: { holding: Set<string>; held: Held[]; requests: Array<{ path: string; body: Record<string, unknown> }>; served: Map<number, Row[] | null>; control: { failing: boolean; late: () => boolean } }) {
   const press = (label: string) => act(async () => { root.findAllByType("button").find((item) => text(item) === label)!.props.onClick(); });
   const copyOf = EN.datesAdmin.configuration;
   return { ...on, root, text: () => text(root),
@@ -101,6 +109,7 @@ async function eyes(root: ReactTestInstance, on: { holding: Set<string>; held: H
     },
     setScope: (value: string) => act(async () => { root.findAll((item) => item.type === "select" && item.props.value === "all")[0].props.onChange({ target: { value } }); }) };
 }
+const sayLock = say;
 const [ON, OFF] = [EN.common.enabled, EN.common.disabled] as [string, string];
 
 test("a refresh that began before a save and ends after it does not bring the old settings back, on the card or in the help", async () => {
@@ -506,4 +515,149 @@ test("a save that can only open events sends its commands without a read, also w
     await page.card().press(SAVE); assert.deepEqual([page.reads(), stored(off, PLUS_LOCK_GLOBAL)], [2, [false, 1]]);
     await page.card().press(RETRY); assert.deepEqual([off.sent.length, off.sent[1]], [2, off.sent[0]]); assert.equal(page.requests.filter(({ path }) => path.startsWith("dates_configuration")).at(-2)!.path, "dates_configuration_save", "sent before anything was read");
   });
+});
+
+/** What a member meets on this Core, written apart from the planner: active days before the lock, Infinity without a lock. A Core without a readable pair of day rows locks at once. */
+function daysOf(rows: readonly Row[], country: string, newBuild: boolean): number {
+  const value = (key: string) => rows.find((item) => item.key === key)?.value, [general, own] = [value(PLUS_LOCK_TRIGGER_DAYS), value(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES)];
+  const needed = (newBuild && value(PLUS_GATES_FROM_BUILD) > 0) || (value(PLUS_LOCK_LIVE_EVENTS_OVERRIDES)[country] ?? value(PLUS_LOCK_LIVE_EVENTS));
+  return !value(PLUS_LOCK_GLOBAL) || !needed ? Infinity : general === undefined || own === undefined ? 0 : own[country] ?? general;
+}
+/** Whether a command that takes its row from `was` to `value` is one that can make the lock stricter, whatever the other rows hold: the rule as it is written, key by key. */
+function canLock(key: string, was: any, value: any): boolean {
+  if (key === PLUS_LOCK_GLOBAL || key === PLUS_LOCK_LIVE_EVENTS) return value === true;
+  if (key === PLUS_LOCK_TRIGGER_DAYS) return value < was;
+  return Object.keys({ ...was, ...value }).some((country) => key === PLUS_LOCK_LIVE_EVENTS_OVERRIDES
+    ? value[country] === true ? was[country] !== true : value[country] === undefined && was[country] === false
+    : value[country] === undefined ? was[country] > 0 : was[country] === undefined || value[country] < was[country]);
+}
+/** The same settings: every row and its revision, and the build rule itself, which this console never writes. */
+const sameRows = (left: readonly Row[], right: readonly Row[]) => { const said = (rows: readonly Row[]) => JSON.stringify(rows.map(({ key, value, revision }) => [key, typeof value === "object" ? Object.entries(value).sort() : value, key === PLUS_GATES_FROM_BUILD ? null : revision]).sort()); return said(left) === said(right); };
+
+test("whatever comes between Save and the end of a save: what can make the lock stricter is sent only on settings that were just read and are the expected ones", async () => {
+  // Random interleavings of the operator's edits, Save, Retry and Refresh, of answers that are held back one by one, of commands that are
+  // refused, lost or never arrive, of a Core that is rolled back (with none or one of the day rows left) and forward again, and of another
+  // operator's saves. The accepted instant (D11) has no length here: Core answers a save's own read and takes its command in one moment.
+  // mulberry32: the same interleavings on every run. DATES_LOCK_ROUNDS / DATES_LOCK_SEED run more of them, or others.
+  let seed = Number(process.env.DATES_LOCK_SEED ?? 20261225);
+  const random = (below: number) => { seed = (seed + 0x6d2b79f5) | 0; let bits = Math.imul(seed ^ (seed >>> 15), 1 | seed); bits = (bits + Math.imul(bits ^ (bits >>> 7), 61 | bits)) ^ bits; return ((bits ^ (bits >>> 14)) >>> 0) % below; };
+  const pick = <T,>(items: readonly T[]): T => items[random(items.length)], chance = (of: number) => random(of) === 0;
+  const SAVING = EN.common.saving as string, COUNTRIES = { Hungary: "HUN", "United States": "USA" }, NUMBERS = [0, 3, 10, 20];
+  const MEMBERS = ["", "HUN", "USA"].flatMap((country) => [false, true].map((newBuild) => [country, newBuild] as const));
+  const seen = { tightened: 0, opened: 0, repeated: 0, withheld: 0, unread: 0, saved: 0, outrun: 0 };
+  for (let round = 0; round < Number(process.env.DATES_LOCK_ROUNDS ?? 60); round++) {
+    const countries = <T,>(value: () => T) => Object.fromEntries(Object.values(COUNTRIES).filter(() => !chance(3)).map((code) => [code, value()]));
+    const core = fakeCore({ global: chance(2), fallback: chance(2), build: pick([0, 252]), days: pick(NUMBERS), overrides: countries(() => chance(2)), countryDays: countries(() => pick(NUMBERS)) },
+      () => pick(["answered", "answered", "answered", "answered", "answered", "lost", "dropped", "refused"] as const));
+    // What is wrong with a command is kept and raised by the test: thrown at the browser, it would only be an answer that did not arrive.
+    const trail: string[] = [], wrong: string[] = [], check = (holds: boolean, what: string) => { if (!holds) wrong.push(`${what}; ${where()}`); }, say = (what: string) => trail.push(what), where = () => `round ${round}: ${trail.join(", ")}`;
+    await onPage(core, async (page) => {
+      page.control.late = () => true;
+      // This test's own account. `believed`: what the card was told is stored; reads up to `order` are no news for it. `wanted`: what the operator asked
+      // for, `start`: what was stored then. `mark`: the reads up to this one started before the next command was due.
+      let believed = [page.served.get(1)!], order = 1, start: Row[] = [], wanted: Row[] = [], mark = 0, running = false, repeat = false;
+      /** The value of a row at a revision, which no roll back changes. */
+      const values = new Map<string, unknown>(), note = () => { for (const { key, value, revision } of core.rows) values.set(`${key} ${revision}`, copy(value)); }; note();
+      const command = core.command, judge = async (sent: PlusLockCommand) => {
+        const value = typeof sent.value === "string" ? JSON.parse(sent.value) : sent.value, before = copy(core.rows);
+        const after = (rows: Row[]) => rows.map((item) => item.key === sent.key ? { ...item, value, revision: sent.expected_revision + 1 } : item);
+        say(`sent ${sent.key}=${JSON.stringify(sent.value)}${repeat ? " again" : ""}`); if (repeat) seen.repeated++;
+        const was = `${sent.key} ${sent.expected_revision}`; check(values.has(was), "a revision that was stored once");
+        if (canLock(sent.key, values.get(was) ?? {}, value)) {
+          const own = page.reads(), told = page.served.get(own);
+          check(own > mark && told != null, "a read of its own, started when it was due");
+          check(told != null && sameRows(told, before), "a read of what is stored now");
+          check(told != null && believed.some((rows) => sameRows(told, rows) || (repeat && sameRows(told, after(rows)))), "the settings it was planned on");
+          if (told != null && !repeat) believed = [told];
+        }
+        const response = await command(sent); note();
+        if (!sameRows(before, core.rows)) for (const [country, newBuild] of MEMBERS) {
+          const days = daysOf(core.rows, country, newBuild), was = daysOf(before, country, newBuild);
+          check(days >= Math.min(was, daysOf(start, country, newBuild), daysOf(wanted, country, newBuild)), `${country || "elsewhere"} has ${days} days`);
+          if (days < was) seen.tightened++; else if (days > was) seen.opened++;
+        }
+        if (response.ok) believed = believed.map(after);
+        say(`answer ${response.status}`); repeat = false; mark = order = page.reads();
+        return response;
+      };
+      core.command = (sent) => judge(sent).catch((error) => { wrong.push(String(error.stack)); throw error; });
+      const card = () => page.root.findAllByType(DatesPlusLockCard)[0], has = (label: string) => card() !== undefined && card().findAllByType("button").some((item) => text(item) === label);
+      const busy = () => has(SAVING), inDoubt = () => has(RETRY);
+      /** What the card has taken in by now. */
+      const account = () => {
+        if (card() === undefined) { running = false; return; }
+        if (busy()) return;
+        const shows = text(card()), { read } = card().props, ended = running, says = (...keys: string[]) => keys.some((key) => shows.includes(sayLock(key)));
+        const unread = ended && says("reviewUnread", "reviewRetryUnread"); running = false;
+        if (ended && says("reviewChanged", "reviewRetryChanged")) { order = page.reads(); believed = [page.served.get(order)!]; seen.withheld++; }
+        if (unread) seen.unread++; if (ended && says("saved")) seen.saved++;
+        if (inDoubt() || read.status !== "ready" || read.order <= order) return;
+        // A read that is shown while a save is running is no news for the card; after a save that could not read, this account cannot tell when it was.
+        order = read.order; believed = [...(unread ? believed : []), page.served.get(order)!];
+      };
+      /** What the fields of the card ask for, as rows. */
+      const fields = (): Row[] => {
+        const hands = page.card(), general = hands.days(DEFAULT)?.props.value;
+        const rows = card().findAll((item) => item.type === "div" && item.props.role === "group" && item.props["aria-label"]).map((row) => { const selects = row.findAllByType("select"), [days] = row.findAllByType("input"); return { country: selects[0].props.value, lock: selects[1].props.value, days: days?.props.value ?? "" }; });
+        return [believed.at(-1)!.find((item) => item.key === PLUS_GATES_FROM_BUILD)!, { key: PLUS_LOCK_GLOBAL, value: hands.global().props.checked }, { key: PLUS_LOCK_LIVE_EVENTS, value: hands.lock(DEFAULT).props.value === "needed" },
+          { key: PLUS_LOCK_LIVE_EVENTS_OVERRIDES, value: Object.fromEntries(rows.filter((row) => row.lock !== "default").map((row) => [row.country, row.lock === "needed"])) },
+          ...(general === undefined ? [] : [{ key: PLUS_LOCK_TRIGGER_DAYS, value: Number(general) }, { key: PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, value: Object.fromEntries(rows.filter((row) => row.days !== "").map((row) => [row.country, Number(row.days)])) }])];
+      };
+      const saveButton = () => { const button = card() && page.card().button(inDoubt() ? RETRY : SAVE); return button && !busy() && !button.props.disabled ? button : undefined; };
+      const press = () => {
+        repeat = inDoubt(); say(repeat ? "Retry" : "Save"); if (!repeat) { start = copy(core.rows); wanted = fields(); }
+        if (!sameRows(believed.at(-1)!, core.rows) && page.reads() > order) seen.outrun++;
+        // A save starts with a request, a read or a command. Where something newer is about to be drawn, there is none.
+        const asked = page.requests.length; mark = page.reads(); saveButton()!.props.onClick(); running = page.requests.length > asked;
+        if (!running) { repeat = false; say("nothing"); }
+      };
+      const release = (at: number) => { const [held] = page.held.splice(at, 1); say(`${held.path} arrives`); if (held.path === "dates_configuration_save") mark = order = page.reads(); held.hand(); };
+      const editable = () => card() !== undefined && page.card().root.findAllByType("fieldset").length > 0 && !page.card().root.findAllByType("fieldset")[0].props.disabled;
+      const steps: Array<[number, () => Promise<void>]> = [
+        [6, async () => {
+          if (!editable()) return;
+          const hands = page.card(), days = hands.days(DEFAULT) !== undefined, name = pick(Object.keys(COUNTRIES)), choice = random(6);
+          if (choice < 2) await hands.setGlobal(chance(2)); else if (choice === 2) await hands.setLock(DEFAULT, pick(["needed", "free"])); else if (choice === 3 && days) await hands.setDays(DEFAULT, String(pick(NUMBERS)));
+          else if (hands.group(name) === undefined) {
+            if (hands.button(sayLock("addCountry")).props.disabled) return;
+            await hands.press(sayLock("addCountry")); await hands.setCountry(sayLock("newCountry"), COUNTRIES[name as keyof typeof COUNTRIES]); await hands.setLock(name, pick(["needed", "free"]));
+          } else if (chance(4)) await act(async () => { hands.group(name).findAllByType("button")[0].props.onClick(); });
+          else if (days && chance(2)) await hands.setDays(name, pick(["", ...NUMBERS.map(String)])); else await hands.setLock(name, pick(["default", "needed", "free"]));
+          say("edit");
+        }],
+        [6, async () => { if (editable()) await page.card().reason("A reason"); if (saveButton()) await act(async () => { press(); }); }],
+        [5, async () => {
+          // Each part of it may be held, and what is held of the settings may have been taken before or be asked of Core only later.
+          const kept = [...page.holding], parts = ["dates_configuration", "dates_reason_list", "admin_me"].filter(() => chance(3)), late = chance(2); for (const part of parts) page.holding.add(part);
+          say(`Refresh, held: ${parts.join(" and ") || "nothing"}`); page.control.late = () => late; await (page.failed() ? page.retry() : page.refresh()); page.control.late = () => true;
+          page.holding.clear(); for (const part of kept) page.holding.add(part);
+        }],
+        [3, async () => { const path = pick(["dates_configuration", "dates_configuration_save", "dates_configuration_save", "admin_me", "dates_reason_list"]); if (page.holding.delete(path)) return; page.holding.add(path); say(`${path} is held`); }],
+        [6, async () => { if (page.held.length > 0) await act(async () => { release(random(page.held.length)); }); }],
+        // An answer arrives and Save is pressed before anything of it is drawn.
+        [2, async () => { if (!editable() || page.held.length === 0) return; await page.card().reason("A reason"); if (saveButton()) await act(async () => { release(random(page.held.length)); for (let turn = 0; turn < 20; turn++) await settled(); press(); }); }],
+        [2, async () => { if (core.rows.length === 6) { const keys = pick([[], [], [PLUS_LOCK_TRIGGER_DAYS], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]]); core.rollBack(...keys); say(`rolled back, ${keys.length ? `without ${keys}` : "no days"}`); } else { core.rollForward(); say("rolled forward"); } }],
+        [2, async () => { const { key } = pick(core.rows), value = key === PLUS_LOCK_TRIGGER_DAYS ? pick(NUMBERS) : key === PLUS_GATES_FROM_BUILD ? pick([0, 252]) : key === PLUS_LOCK_TRIGGER_DAYS_OVERRIDES ? countries(() => pick(NUMBERS)) : key === PLUS_LOCK_LIVE_EVENTS_OVERRIDES ? countries(() => chance(2)) : chance(2); core.write(key, value); note(); say(`theirs: ${key}=${JSON.stringify(value)}`); }],
+        [2, async () => { page.control.failing = !page.control.failing && chance(2); say(`reads ${page.control.failing ? "fail" : "work"}`); }],
+      ];
+      /** One step, until nothing happens any more by itself: no answer is read and nothing is asked for. */
+      const take = async (step: () => Promise<void>) => {
+        await step();
+        for (let still = 0, asked = -1; still < 3;) { await act(async () => { await settled(); }); still = page.requests.length + page.held.length === asked ? still + 1 : 0; asked = page.requests.length + page.held.length; }
+        assert.deepEqual(wrong, []); account();
+      };
+      assert.notEqual(card(), undefined, "the page is here");
+      const all = steps.flatMap(([weight, step]) => Array.from({ length: weight }, () => step));
+      for (let at = 0; at < 40; at++) await take(pick(all));
+      // Everything arrives in the end: the card is not waiting for anything, and after one more read it shows what is stored.
+      page.holding.clear(); page.control.failing = false;
+      while (page.held.length > 0) await take(() => act(async () => { release(0); }));
+      assert.equal(busy(), false, where());
+      await take(() => page.failed() ? page.retry() : page.refresh());
+      if (!inDoubt()) assert.ok(sameRows(believed.at(-1)!, core.rows), where());
+    });
+  }
+  // The interleavings do reach what they are about.
+  assert.ok(Object.values(seen).every((count) => count >= 10), JSON.stringify(seen));
+  if (process.env.DATES_LOCK_ROUNDS) console.log(`${process.env.DATES_LOCK_ROUNDS} rounds: ${JSON.stringify(seen)}`);
 });
