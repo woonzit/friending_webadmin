@@ -24,13 +24,15 @@ const REVIEW_TEXT = { changed: "reviewChanged", unread: "reviewUnread", retryCha
  * The settings behind it are rows of the Dates configuration, read by the page and saved here under one reason, one
  * command per changed row (lib/datesPlusLock.ts says what the rows are, lib/datesPlusLockEditor.ts holds the rules).
  */
-export default function DatesPlusLockCard({ read, canManage, onReload, onHoldChange, initialState = PLUS_LOCK_EDITOR_INITIAL, initialVocabulary }: {
+export default function DatesPlusLockCard({ read, canManage, onReload, onWritten, onHoldChange, initialState = PLUS_LOCK_EDITOR_INITIAL, initialVocabulary }: {
   /** The lock's rows of the page's last successful configuration read. */
   read: PlusLockRead;
   /** `null`: the page's last read failed, so what this operator may do is not known. Nothing is written then. */
   canManage: boolean | null;
   /** Reads the configuration again; the answer arrives as a new `read`, and is returned: a save goes on only from it. `null`: no answer. */
   onReload: () => Promise<PlusLockRead | null>;
+  /** Told after every command, whatever came back: the reads that the page started before may be out of date. */
+  onWritten: () => void;
   /** Told whenever the card starts or stops holding unsaved edits or a save in doubt, so that the page does not unmount it. */
   onHoldChange?: (hold: boolean) => void;
   /** Only a server render (a test, a preview) gives these; the page starts empty and reads. */
@@ -114,6 +116,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
         let response: unknown = null;
         try { response = await adminCall("dates_configuration_save", now.queue[0]); } catch { response = null; }
         read = false;
+        onWritten();
         act({ type: "commandAnswered", response });
         if (now.busy && !now.check && stopWriting.current) act({ type: "stopped" });
       }

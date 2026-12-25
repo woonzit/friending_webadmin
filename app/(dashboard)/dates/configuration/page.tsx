@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import DatesAdminTabs from "@/components/DatesAdminTabs";
 import DatesEventIconsConfiguration from "@/components/DatesEventIconsConfiguration";
@@ -47,6 +47,7 @@ import { isLeaderboardSettingKey, leaderboardSettings, type LeaderboardRead } fr
 import { isPlusLockSettingKey, plusLockSettings, isSupporterOfferSettingKey, supporterOfferListed, supporterOfferSaveValue, supporterOfferSettings, supporterOfferSummary,
   type CountrySwitchRead, type PlusLockRead } from "@/lib/datesPlusLock";
 import { formatDate } from "@/lib/format";
+import { createOrderedReads } from "@/lib/orderedReads";
 import { projectDatesAdminReasons, datesReasonSaveReceipt, type DatesReasonDisplayRow as Reason, type DatesReasonUnreadableRow } from "@/lib/datesReasons";
 
 type Setting = {
@@ -115,38 +116,54 @@ export default function DatesConfigurationPage() {
   // The same rows as Core served them, for the runtime help.
   const [plusLockRows, setPlusLockRows] = useState<Setting[]>([]);
 
-  /** Returns the PLUS lock's rows of this very read, for a save of its card that must know what is stored now; `null`: no answer. */
-  const load = useCallback(async (): Promise<PlusLockRead | null> => {
-    if (settings.length === 0) setState("loading");
+  // Reads of this page can overlap each other and a save: an older one never replaces what is known since.
+  const [reads] = useState(() => createOrderedReads<PlusLockRead | null>());
+  const loaded = useRef(false);
+  // A read that is asked again, or that a save asks for, is about the scope that is selected then.
+  const selectedScope = useRef(scope);
+  selectedScope.current = scope;
+
+  /**
+   * Reads the page and shows it. Returns the PLUS lock's rows of this read (of the newest one, if it was overtaken), for
+   * a save of its card that must know what is stored now; `null`: no answer.
+   */
+  const load = useCallback((): Promise<PlusLockRead | null> => reads.read(async () => {
+    if (!loaded.current) setState("loading");
+    const scope = selectedScope.current;
     const [configuration, reasonResponse, identity] = await Promise.all([
       adminCall("dates_configuration"),
       adminCall("dates_reason_list", { scope }),
       adminCall("admin_me"),
     ]);
-    const nextPrincipal = datesAdminPrincipal(identity);
-    const nextReasons = projectDatesAdminReasons(reasonResponse, scope);
-    if (!configuration?.success || !Array.isArray(configuration.settings) || !Array.isArray(configuration.activity_types) || !nextReasons || !nextPrincipal) {
-      setPrincipal(null);
-      setState("error");
-      return null;
-    }
-    setSettings((configuration.settings as Setting[]).filter(
-      (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key) && !isPlusLockSettingKey(setting?.key) && !isSupporterOfferSettingKey(setting?.key) && setting?.key !== TRAVEL_GATE_KEY,
-    ));
-    setLeaderboard(leaderboardSettings(configuration.settings));
-    setTravelGate(readTravelGate(configuration));
-    const lock = plusLockSettings(configuration.settings);
-    setPlusLock(lock);
-    setPlusLockRows((configuration.settings as Setting[]).filter((setting) => isPlusLockSettingKey(setting?.key)));
-    setSupporterOffer(supporterOfferSettings<Setting>(configuration.settings));
-    setActivityTypes(configuration.activity_types as ActivityType[]);
-    setReasons(nextReasons.reasons); setUnreadableReasons(nextReasons.unreadable_rows);
-    setLimitation(String(configuration.known_limitation || ""));
-    setConsent(datesSuggestionConsent(configuration));
-    setPrincipal(nextPrincipal);
-    setState("ready");
-    return lock;
-  }, [scope, settings.length]);
+    return () => {
+      const nextPrincipal = datesAdminPrincipal(identity);
+      const nextReasons = projectDatesAdminReasons(reasonResponse, scope);
+      if (!configuration?.success || !Array.isArray(configuration.settings) || !Array.isArray(configuration.activity_types) || !nextReasons || !nextPrincipal) {
+        setPrincipal(null);
+        setState("error");
+        return null;
+      }
+      loaded.current = true;
+      setSettings((configuration.settings as Setting[]).filter(
+        (setting) => datesRuntimeSettingVisible(setting?.key) && !isLeaderboardSettingKey(setting?.key) && !isPlusLockSettingKey(setting?.key) && !isSupporterOfferSettingKey(setting?.key) && setting?.key !== TRAVEL_GATE_KEY,
+      ));
+      setLeaderboard(leaderboardSettings(configuration.settings));
+      setTravelGate(readTravelGate(configuration));
+      const lock = plusLockSettings(configuration.settings);
+      setPlusLock(lock);
+      setPlusLockRows((configuration.settings as Setting[]).filter((setting) => isPlusLockSettingKey(setting?.key)));
+      setSupporterOffer(supporterOfferSettings<Setting>(configuration.settings));
+      setActivityTypes(configuration.activity_types as ActivityType[]);
+      setReasons(nextReasons.reasons); setUnreadableReasons(nextReasons.unreadable_rows);
+      setLimitation(String(configuration.known_limitation || ""));
+      setConsent(datesSuggestionConsent(configuration));
+      setPrincipal(nextPrincipal);
+      setState("ready");
+      return lock;
+    };
+  }), [reads]);
+  /** The read that follows an answered save: the reads that started before the answer are out of date. */
+  const loadAfterSave = useCallback(async () => { reads.written(); await load(); }, [load, reads]);
 
   useEffect(() => { void load(); }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -183,7 +200,7 @@ export default function DatesConfigurationPage() {
   }
   function countryEditor(props: Pick<React.ComponentProps<typeof SettingEditor>, "setting" | "label" | "hint" | "booleanLabels" | "overridesCopy" | "after">) {
     return <SettingEditor key={`${props.setting.key}-${props.setting.revision}`} {...props} canManage={canManageConfiguration}
-      onSaved={async () => { success(t("settingSaved")); await load(); }} onError={failure} onUnknown={unknown} />;
+      onSaved={async () => { success(t("settingSaved")); await loadAfterSave(); }} onError={failure} onUnknown={unknown} />;
   }
 
   // The PLUS lock card, the icon editor, the third-party pin editor and the leaderboard card each keep one place in this
@@ -202,7 +219,7 @@ export default function DatesConfigurationPage() {
         <div className="panel-header"><div><h2>{t("runtimeTitle")}</h2><p>{t("runtimeCopy")}</p></div><div className="row-actions"><button className="button button-secondary button-small dates-help-trigger" type="button" onClick={() => setRuntimeHelpOpen(true)}>{t("runtimeHelp.button")}</button><span className="badge">{t("settingCount", { count: settings.length })}</span></div></div>
         {settings.some((setting) => datesSettingStorefrontEffective(setting).status === "unsupported") && <p className="alert alert-info">{t("effectiveByStorefrontUnsupported")}</p>}
         <div className="dates-setting-list">
-          {settings.flatMap((setting) => [<SettingEditor key={`${setting.key}-${setting.revision}`} setting={setting} canManage={canManageConfiguration} onSaved={async () => { success(t("settingSaved")); await load(); }} onError={failure} onUnknown={unknown} />,
+          {settings.flatMap((setting) => [<SettingEditor key={`${setting.key}-${setting.revision}`} setting={setting} canManage={canManageConfiguration} onSaved={async () => { success(t("settingSaved")); await loadAfterSave(); }} onError={failure} onUnknown={unknown} />,
             // The state of the consent text sits directly under the switch that opens the member channel.
             ...(setting.key === DATES_SUGGESTIONS_SWITCH ? [<DatesSuggestionConsentStatus key="suggestion-consent" consent={consent} />] : [])])}
         </div>
@@ -210,10 +227,10 @@ export default function DatesConfigurationPage() {
 
       </>}
 
-      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} onHoldChange={setPlusLockHold} />}
+      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} onWritten={reads.written} onHoldChange={setPlusLockHold} />}
 
       {ready && <>
-      <DatesTravelGateCard read={travelGate} operator={principal.email} reload={async () => { await load(); }} saved={() => success(t("settingSaved"))} />
+      <DatesTravelGateCard read={travelGate} operator={principal.email} reload={loadAfterSave} saved={() => success(t("settingSaved"))} />
 
       {supporterOffer.status !== "absent" && <section className="panel dates-section" aria-labelledby="supporter-offer-title">
         <div className="panel-header"><div><h2 id="supporter-offer-title">{t("supporterOffer.title")}</h2>
@@ -234,7 +251,7 @@ export default function DatesConfigurationPage() {
       <section className="panel dates-section">
         <div className="panel-header"><div><h2>{t("typesTitle")}</h2><p>{t("typesCopy")}</p></div></div>
         <div className="dates-card-list">
-          {activityTypes.map((activityType) => <ActivityTypeEditor key={`${activityType.key}-${activityType.revision}`} activityType={activityType} canManage={canManageConfiguration} locale={locale} onSaved={async () => { success(t("typeSaved")); await load(); }} onError={failure} onUnknown={unknown} />)}
+          {activityTypes.map((activityType) => <ActivityTypeEditor key={`${activityType.key}-${activityType.revision}`} activityType={activityType} canManage={canManageConfiguration} locale={locale} onSaved={async () => { success(t("typeSaved")); await loadAfterSave(); }} onError={failure} onUnknown={unknown} />)}
         </div>
       </section>
 
@@ -243,7 +260,7 @@ export default function DatesConfigurationPage() {
       </>}
 
       {(ready || leaderboardHold) && <DatesSuggestionLeaderboardCard read={leaderboard} canManage={ready && canManageConfiguration} suggestionsOn={suggestionsOn}
-        onReload={() => void load()} onHoldChange={setLeaderboardHold} />}
+        onReload={() => void loadAfterSave()} onHoldChange={setLeaderboardHold} />}
 
       {(ready || iconHold) && <DatesEventIconsConfiguration canManage={ready && canManageConfiguration} onHoldChange={setIconHold} />}
 
@@ -253,11 +270,11 @@ export default function DatesConfigurationPage() {
       <section className="panel dates-section">
         <div className="panel-header"><div><h2>{t("reasonsTitle")}</h2><p>{t("reasonsCopy")}</p></div><label className="field dates-scope-filter"><span>{t("scope")}</span><select value={scope} onChange={(event) => setScope(event.target.value)}>{["all", "user", "activity", "message", "review"].map((value) => <option key={value} value={value}>{value === "all" ? common("all") : t(`scopes.${value}`)}</option>)}</select></label></div>
         <div className="dates-card-list">
-          {canManageReasons && <ReasonEditor reason={null} defaultScope={scope === "all" ? "activity" : scope} onSaved={async () => { success(t("reasonCreated")); await load(); }} onError={failure} onUnknown={unknown} onInlineError={clearFailure} />}
+          {canManageReasons && <ReasonEditor reason={null} defaultScope={scope === "all" ? "activity" : scope} onSaved={async () => { success(t("reasonCreated")); await loadAfterSave(); }} onError={failure} onUnknown={unknown} onInlineError={clearFailure} />}
           {unreadableReasons.map((reason) => <div className="alert alert-error" key={`unreadable-${reason.index}`}>{common("unreadableField")} · {reason.reason_id ?? `#${reason.index + 1}`}</div>)}
           {reasons.map((reason) => <div key={`${reason.reason_id}-${reason.revision}`}>
             {reason.unreadable_fields?.length ? <p role="status">{common("unreadableField")} · {reason.unreadable_fields.join(", ")}</p> : null}
-            <ReasonEditor reason={reason} defaultScope={reason.scope} canManage={canManageReasons && !reason.unreadable_fields?.length} onSaved={async () => { success(t("reasonSaved")); await load(); }} onError={failure} onUnknown={unknown} onInlineError={clearFailure} />
+            <ReasonEditor reason={reason} defaultScope={reason.scope} canManage={canManageReasons && !reason.unreadable_fields?.length} onSaved={async () => { success(t("reasonSaved")); await loadAfterSave(); }} onError={failure} onUnknown={unknown} onInlineError={clearFailure} />
           </div>)}
         </div>
       </section>

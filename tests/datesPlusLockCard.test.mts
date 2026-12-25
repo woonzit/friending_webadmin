@@ -266,7 +266,7 @@ const ready = (values: Rows): PlusLockRead => ({ status: "ready", authority: aut
 function render(locale: string, props: Partial<Parameters<typeof DatesPlusLockCard>[0]> & { read: PlusLockRead }) {
   const errors: string[] = [];
   const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale, messages: messagesOf(locale), timeZone: "UTC", onError: (error: unknown) => errors.push(String(error)) },
-    createElement(DatesPlusLockCard, { canManage: true, onReload: async () => null, initialVocabulary: VOCABULARY,
+    createElement(DatesPlusLockCard, { canManage: true, onReload: async () => null, onWritten: () => undefined, initialVocabulary: VOCABULARY,
       ...(props.read.status === "ready" ? { initialState: opened(props.read.authority) } : {}), ...props })));
   assert.deepEqual(errors, [], `${locale}: every message exists`);
   const t = createTranslator({ locale, messages: messagesOf(locale), namespace: "datesAdmin.configuration.plusLock" }) as (key: string, values?: Record<string, string | number>) => string;
@@ -405,7 +405,7 @@ async function mounted(core: FakeCore, run: (card: Mounted) => Promise<void>, re
   function Page() {
     const [read, setRead] = React.useState(core.read), [failed, setFailed] = React.useState(false);
     page.reload = async () => { page.reads += 1; const next = reads.answer(); setFailed(next === null); if (next !== null) setRead(next); return next; };
-    return createElement(DatesPlusLockCard, { read, canManage: failed ? null : true, onReload: () => page.reload(), onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
+    return createElement(DatesPlusLockCard, { read, canManage: failed ? null : true, onReload: () => page.reload(), onWritten: () => undefined, onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
   }
   await inBrowser(answer, asked, async () => {
     let tree: ReactTestRenderer | undefined;

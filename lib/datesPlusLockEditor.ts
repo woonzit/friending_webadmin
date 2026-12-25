@@ -354,9 +354,9 @@ function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusL
   const next = { ...state, authority, check: false, draft: changed ? rebasedDraft(stored, draft, live, daysServed) : draft };
   const daysGone = before.days.status === "ready" && !daysServed && daysTyped(stored, draft);
   const edited = plusLockEdited(next);
-  // Nothing of the operator's is left: what is stored replaces what was shown, and a refusal that was shown is over.
+  // Nothing of the operator's is left: what is stored replaces what was shown, and what was said of the last save is over.
   const kept = { ...next, draft: edited ? next.draft : live, rebased: !changed ? state.rebased : daysGone ? "daysGone" as const : edited ? "kept" as const : null };
-  if (!state.check) return { ...kept, saved: edited ? state.saved : [], outcome: edited || state.outcome?.kind === "saved" ? state.outcome : null };
+  if (!state.check) return { ...kept, saved: edited ? state.saved : [], outcome: edited ? state.outcome : null };
   // Around a repeated command: go on only from what the card expects.
   const replaced = state.saved.filter((key) => servedKeys(authority).includes(key) && wireValue(storedPolicy(authority), key) !== wireValue(storedPolicy(before), key));
   return { ...kept, reason: edited ? state.reason : "", saved: edited && !changed ? state.saved : [],
