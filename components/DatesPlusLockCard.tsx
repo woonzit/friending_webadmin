@@ -8,13 +8,15 @@ import { authPolicyVocabularyResponse, localizedAuthPolicyStorefronts, type Auth
 import { createAdminIdempotencyKey } from "@/lib/datesAdmin";
 import { PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSummary, type PlusLockAuthority, type PlusLockRead, type PlusLockSummaryLine } from "@/lib/datesPlusLock";
 import {
-  PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEdited, plusLockEditorReducer, plusLockHold, plusLockSaveBlock,
-  plusLockSaveQueue, plusLockTypedDays, plusLockUnconfirmed, plusLockWithNewRow,
+  PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEdited, plusLockEditorReducer, plusLockHold, plusLockReadBlock,
+  plusLockSaveBlock, plusLockSaveQueue, plusLockTypedDays, plusLockUnconfirmed, plusLockWithNewRow,
   type PlusLockChoice, type PlusLockDraft, type PlusLockEditorAction, type PlusLockEditorState, type PlusLockRow,
 } from "@/lib/datesPlusLockEditor";
 
 /** Core's country vocabulary (the countries a row may name): being read, not readable, or here. */
 type Vocabulary = { status: "loading" } | { status: "error" } | { status: "ready"; vocabulary: AuthPolicyVocabulary };
+/** What the operator is told when nothing more was sent (the editor's `review` outcome). */
+const REVIEW_TEXT = { changed: "reviewChanged", unread: "reviewUnread" } as const;
 
 /**
  * "Live and upcoming events need PLUS": where members need PLUS, and after how many active days they meet the paywall.
@@ -25,7 +27,8 @@ type Vocabulary = { status: "loading" } | { status: "error" } | { status: "ready
 export default function DatesPlusLockCard({ read, canManage, onReload, onHoldChange, initialState = PLUS_LOCK_EDITOR_INITIAL, initialVocabulary }: {
   /** The lock's rows of the page's last successful configuration read. */
   read: PlusLockRead;
-  canManage: boolean;
+  /** `null`: the page's last read failed, so what this operator may do is not known. Nothing is written then. */
+  canManage: boolean | null;
   /** Reads the configuration again; the answer arrives as a new `read`, and is returned: a save goes on only from it. `null`: no answer. */
   onReload: () => Promise<PlusLockRead | null>;
   /** Told whenever the card starts or stops holding unsaved edits or a save in doubt, so that the page does not unmount it. */
@@ -66,7 +69,11 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
 
   const countries = useMemo(() => vocabulary.status === "ready" ? localizedAuthPolicyStorefronts(vocabulary.vocabulary, locale) : [], [locale, vocabulary]);
   const known = useMemo(() => vocabulary.status === "ready" ? new Set(countries.map((country) => country.alpha3)) : null, [countries, vocabulary.status]);
-  const block = plusLockSaveBlock(state, canManage, known), unconfirmed = plusLockUnconfirmed(state);
+  // Without a readable set of switches from the page's last read nothing is written, and nothing is said to be in effect now.
+  const readBlock = plusLockReadBlock(canManage, read);
+  const block = readBlock ?? plusLockSaveBlock(state, canManage === true, known), unconfirmed = readBlock !== null || plusLockUnconfirmed(state);
+  const stopWriting = useRef(false);
+  stopWriting.current = readBlock !== null;
   const pending = state.queue.length > 0 && !state.busy;
   const locked = !canManage || state.busy || state.queue.length > 0;
   // Without the vocabulary a country cannot be checked: the country rows stay as they are stored.
@@ -90,7 +97,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     // The editor's state as this save moves it, ahead of the next render; no other action changes a busy editor.
     let now = state, read = false;
     const act = (action: PlusLockEditorAction) => { now = plusLockEditorReducer(now, action); dispatch(action); };
-    const send = () => act({ type: "saveStarted", queue: plusLockSaveQueue(now, canManage, known, () => createAdminIdempotencyKey("plus-lock")) });
+    const send = () => act({ type: "saveStarted", queue: plusLockSaveQueue(now, canManage === true, known, () => createAdminIdempotencyKey("plus-lock")) });
     setSaving(true);
     if (now.check) act({ type: "checkStarted" }); else send();
     while (now.busy) {
@@ -107,6 +114,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
         try { response = await adminCall("dates_configuration_save", now.queue[0]); } catch { response = null; }
         read = false;
         act({ type: "commandAnswered", response });
+        if (now.busy && !now.check && stopWriting.current) act({ type: "stopped" });
       }
     }
     setSaving(false);
@@ -139,6 +147,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     const outcome = loaded.outcome;
     const settingName = (key: string) => t(`settings.${key}`);
     const savedBefore = (keys: readonly string[]) => keys.length > 0 ? ` ${t("savedBefore", { settings: keys.map(settingName).join(", ") })}` : "";
+    const savedSoFar = (keys: readonly string[]) => keys.length > 0 ? ` ${t("savedSoFar", { settings: keys.map(settingName).join(", ") })}` : "";
     const blockText = block === null ? null : block === "reason" ? t("blockReason", { min: PLUS_LOCK_REASON_MIN }) : t(`block.${block}`);
     const defaultDays = days ? plusLockTypedDays(draft.days, days) : null;
     const defaultDaysBad = days !== null && defaultDays === null;
@@ -150,7 +159,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     return (
       <div className="dates-leaderboard-body">
         <div className="alert alert-info dates-plus-lock-now" role="status">
-          {/* Core may have stored a write whose answer is not here: nothing below is said to be in effect now. */}
+          {/* Core may have stored a write whose answer is not here, or the last read is no use: nothing below is said to be in effect now. */}
           {unconfirmed && <p><strong>{t("lastConfirmed")}</strong></p>}
           {plusLockSummary(stored, locale).map((line) => <p key={line.message}>{summaryText(line)}</p>)}
           {gateBuild === null && stored.switches.global && <p>{t("buildUnknown")}</p>}
@@ -159,7 +168,8 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
         {stored.days.status === "unreadable" && <p className="alert alert-error" role="alert">{t("daysUnreadable")}</p>}
         {!unconfirmed && stored.invalid.length > 0 && <p className="alert alert-warning" role="status">{t("invalidStored", { settings: stored.invalid.map(settingName).join(", ") })}</p>}
         {!unconfirmed && stored.invalid.includes(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES) && <p className="alert alert-warning" role="status">{t("daysMapInvalid")}</p>}
-        {loaded.rebased !== null && <p className="alert alert-warning" role="status">{t(loaded.rebased === "kept" ? "rebased" : "rebasedDaysGone")}</p>}
+        {/* A review says itself what became of the edits: "kept, save again" beside it would invite a quick save. */}
+        {loaded.rebased !== null && outcome?.kind !== "review" && <p className="alert alert-warning" role="status">{t(loaded.rebased === "kept" ? "rebased" : "rebasedDaysGone")}</p>}
         {unknown.length > 0 && <p className="alert alert-error" role="alert">{t("vocabularyWarning", { codes: unknown.join(", ") })}</p>}
         {vocabulary.status === "loading" && draft.rows.length > 0 && <p className="page-subtitle" role="status">{t("countriesLoading")}</p>}
         {vocabulary.status === "error" && (
@@ -301,8 +311,15 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
           )}
           {outcome?.kind === "unknown" && <p className="alert alert-error" role="alert">{t("unknown", { setting: settingName(outcome.key) })}{savedBefore(outcome.saved)}</p>}
           {outcome?.kind === "review" && (
-            <p className="alert alert-warning" role="alert">{t(outcome.cause === "changed" ? "reviewChanged" : "reviewUnread")} {t("savedSoFar", { settings: outcome.saved.map(settingName).join(", ") })}</p>
+            <p className="alert alert-warning" role="alert">
+              {t(REVIEW_TEXT[outcome.cause])}
+              {outcome.replaced.length > 0 && ` ${t("reviewReplaced", { settings: outcome.replaced.map(settingName).join(", ") })}`}
+              {loaded.rebased === "daysGone" && ` ${t("reviewDaysGone")}`}
+              {savedSoFar(outcome.saved)}
+            </p>
           )}
+          {/* A save that went on after a repeat and then found nothing it may send: why is said below, what is stored here. */}
+          {outcome === null && !loaded.busy && hold && loaded.saved.length > 0 && <p className="alert alert-warning" role="alert">{t("reviewRest")}{savedSoFar(loaded.saved)}</p>}
 
           {blockText !== null && !loaded.busy && <p id={field("block")} className="dates-event-save-block">{blockText}</p>}
           <div className="dates-event-icon-save-actions">
@@ -319,8 +336,8 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
 
   // This Core serves none of the lock's rows and nothing is being edited: there is no card.
   if (body === null && !served) return null;
-  // Only served days are spoken of; a Core without them locks at once, and of one this console cannot read it says neither.
-  const daysStatus = (read.status === "ready" ? read.authority : state.authority)?.days.status;
+  // Only served days are spoken of; a Core without them locks at once, and of a read this console cannot read it says neither.
+  const daysStatus = read.status === "ready" ? read.authority.days.status : undefined;
   return (
     <section className="panel dates-section dates-leaderboard" aria-labelledby="dates-plus-lock-title">
       <div className="panel-header">

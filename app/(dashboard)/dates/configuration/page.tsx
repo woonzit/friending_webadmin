@@ -210,7 +210,7 @@ export default function DatesConfigurationPage() {
 
       </>}
 
-      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready && canManageConfiguration} onReload={load} onHoldChange={setPlusLockHold} />}
+      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} onHoldChange={setPlusLockHold} />}
 
       {ready && <>
       <DatesTravelGateCard read={travelGate} operator={principal.email} reload={async () => { await load(); }} saved={() => success(t("settingSaved"))} />

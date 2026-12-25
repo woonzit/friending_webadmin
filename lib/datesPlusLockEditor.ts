@@ -265,8 +265,12 @@ type PlusLockOutcome =
   /** `key` was refused, nothing of it was written; `saved` are the rows this save had already written. */
   | { kind: "refused"; error: string; key: PlusLockEditableKey; saved: readonly PlusLockEditableKey[] }
   | { kind: "unknown"; key: PlusLockEditableKey; saved: readonly PlusLockEditableKey[] }
-  /** A repeated command is settled, and nothing more was sent: the settings have `changed` since, or they could not be read. */
-  | { kind: "review"; cause: "changed" | "unread"; saved: readonly PlusLockEditableKey[] };
+  /**
+   * A repeated command is settled, nothing more was sent, and the operator has to look first: the settings have
+   * `changed` since, or they could not be read (`unread`). `replaced`: the rows among `saved` that hold something newer
+   * now, which is what the card shows instead of what the operator had entered.
+   */
+  | { kind: "review"; cause: "changed" | "unread"; saved: readonly PlusLockEditableKey[]; replaced: readonly PlusLockEditableKey[] };
 export type PlusLockEditorState = {
   /** `null`: no configuration with the lock's rows was read yet. */
   authority: PlusLockAuthority | null;
@@ -277,14 +281,14 @@ export type PlusLockEditorState = {
   queue: readonly PlusLockCommand[];
   /** How often the first command of `queue` was sent. */
   attempts: number;
-  /** The rows the running save has written so far. */
+  /** The rows the running save has written so far, or the last one, while its rest is an unsaved edit. */
   saved: readonly PlusLockEditableKey[];
-  /** The stored values shown may be out of date after a repeated command: they are read again before anything is sent. */
+  /** The stored values here may be out of date: they are read again before anything is sent. */
   check: boolean;
   outcome: PlusLockOutcome | null;
   /**
    * The stored values changed under unsaved edits, which are to be reviewed: `kept` - they are still here; `daysGone` -
-   * the numbers of days among them are not, because Core no longer serves the active days.
+   * the numbers of days among them are not, because the active days can no longer be read here.
    */
   rebased: "kept" | "daysGone" | null;
 };
@@ -302,7 +306,9 @@ export type PlusLockEditorAction =
   /** Save was pressed while the stored values are to be read again. */
   | { type: "checkStarted" }
   /** That read's answer; `null`: there was none. */
-  | { type: "checked"; read: PlusLockRead | null };
+  | { type: "checked"; read: PlusLockRead | null }
+  /** Between two commands of a save: the page's switches can no longer be read, so the next one is not sent. */
+  | { type: "stopped" };
 
 /** The operator's hand is on the card: it no longer says what the stored values say. Includes a new row without a country, which is nothing to save. */
 export const plusLockEdited = (state: PlusLockEditorState): boolean => state.authority !== null && state.draft !== null
@@ -325,10 +331,11 @@ function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusL
   const edited = plusLockEdited(next);
   // Nothing of the operator's is left: what is stored replaces what was shown, and a refusal that was shown is over.
   const kept = { ...next, draft: edited ? next.draft : live, rebased: !changed ? state.rebased : daysGone ? "daysGone" as const : edited ? "kept" as const : null };
-  if (!state.check) return { ...kept, outcome: edited || state.outcome?.kind === "saved" ? state.outcome : null };
+  if (!state.check) return { ...kept, saved: edited ? state.saved : [], outcome: edited || state.outcome?.kind === "saved" ? state.outcome : null };
   // After a repeated command: go on only from what the card expects.
+  const replaced = state.saved.filter((key) => servedKeys(authority).includes(key) && wireValue(storedPolicy(authority), key) !== wireValue(storedPolicy(before), key));
   return { ...kept, reason: edited ? state.reason : "", saved: edited && !changed ? state.saved : [],
-    outcome: changed ? { kind: "review", cause: "changed", saved: state.saved } : edited ? null : { kind: "saved" } };
+    outcome: changed ? { kind: "review", cause: "changed", saved: state.saved, replaced } : edited ? null : { kind: "saved" } };
 }
 
 export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLockEditorAction): PlusLockEditorState {
@@ -340,9 +347,12 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
       if (state.busy || state.queue.length > 0) return state;
       return met(state, state.authority, state.draft, action.authority);
     }
-    case "edited":
+    case "edited": {
       if (state.busy || state.queue.length > 0 || state.authority === null) return state;
-      return { ...state, draft: action.draft, outcome: state.outcome?.kind === "saved" ? null : state.outcome };
+      const next = { ...state, draft: action.draft, outcome: state.outcome?.kind === "saved" ? null : state.outcome };
+      // Everything taken back: there is no rest of an earlier save any more.
+      return plusLockEdited(next) ? next : { ...next, saved: [] };
+    }
     case "reason": return state.busy || state.queue.length > 0 ? state : { ...state, reason: action.value };
     case "saveStarted": {
       if (state.busy || state.check || action.queue.length === 0) return state;
@@ -370,11 +380,22 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
     case "checkStarted": return state.check && !state.busy ? { ...state, busy: true, outcome: null } : state;
     case "checked": {
       if (!state.check || !state.busy || state.authority === null || state.draft === null) return state;
-      if (action.read?.status !== "ready") return { ...state, busy: false, outcome: { kind: "review", cause: "unread", saved: state.saved } };
+      if (action.read?.status !== "ready") return { ...state, busy: false, outcome: { kind: "review", cause: "unread", saved: state.saved, replaced: [] } };
       return met({ ...state, busy: false }, state.authority, state.draft, action.read.authority);
     }
+    // The rest of the save was never sent, so nothing of it is in doubt: it stays an unsaved edit.
+    case "stopped": return !state.busy || state.check ? state
+      : { ...state, busy: false, queue: [], attempts: 0, check: true, outcome: { kind: "review", cause: "unread", saved: state.saved, replaced: [] } };
   }
 }
+
+/**
+ * Why nothing may be written from this page now, whatever is edited or in doubt, or `null`. `unread`: the page's last
+ * read failed (`canManage` is `null`: what this operator may do is not known either). `unreadable`: it had no readable
+ * switches. Edits stay; the next good read lifts it.
+ */
+export const plusLockReadBlock = (canManage: boolean | null, read: PlusLockRead): "unread" | "unreadable" | null =>
+  canManage === null ? "unread" : read.status !== "ready" ? "unreadable" : null;
 
 /** `split`: in every order the rows would for a moment lock somebody more strictly than before and after the save. */
 type PlusLockSaveBlock = "readOnly" | "clean" | "split" | "reason" | PlusLockDraftIssue;
