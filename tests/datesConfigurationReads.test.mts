@@ -614,16 +614,16 @@ const sameRows = (left: readonly Row[], right: readonly Row[]) => { const said =
 
 test("whatever comes between Save and the end of a save: what can make the lock stricter is sent only on settings that were just read and are the expected ones", async () => {
   // Random interleavings of the operator's edits, Save, Retry and Refresh, of answers that are held back one by one, of commands that are
-  // refused, lost or never arrive, of a Core that is rolled back (with none or one of the day rows left) and forward again, and of another
-  // operator's saves. The accepted instant (D11) has no length here: Core answers a save's own read and takes its command in one moment.
+  // refused, lost or never arrive, of a Core that is rolled back (with none or one of the day rows left) and forward again, that
+  // serves the row of the build rule twice or not at all while it goes by it, and of another operator's saves. The accepted instant (D11) has no length here: Core answers a save's own read and takes its command in one moment.
   // mulberry32: the same interleavings on every run. DATES_LOCK_ROUNDS / DATES_LOCK_SEED run more of them, or others.
   let seed = Number(process.env.DATES_LOCK_SEED ?? 20261225);
   const random = (below: number) => { seed = (seed + 0x6d2b79f5) | 0; let bits = Math.imul(seed ^ (seed >>> 15), 1 | seed); bits = (bits + Math.imul(bits ^ (bits >>> 7), 61 | bits)) ^ bits; return ((bits ^ (bits >>> 14)) >>> 0) % below; };
   const pick = <T,>(items: readonly T[]): T => items[random(items.length)], chance = (of: number) => random(of) === 0;
   const SAVING = EN.common.saving as string, COUNTRIES = { Hungary: "HUN", "United States": "USA" }, NUMBERS = [0, 3, 10, 20];
   const MEMBERS = ["", "HUN", "USA"].flatMap((country) => [false, true].map((newBuild) => [country, newBuild] as const));
-  const seen = { tightened: 0, opened: 0, repeated: 0, withheld: 0, unread: 0, saved: 0, outrun: 0 };
-  for (let round = 0; round < Number(process.env.DATES_LOCK_ROUNDS ?? 60); round++) {
+  const seen = { tightened: 0, opened: 0, repeated: 0, withheld: 0, unread: 0, saved: 0, outrun: 0, blocked: 0 };
+  for (let round = 0; round < Number(process.env.DATES_LOCK_ROUNDS ?? 80); round++) {
     const countries = <T,>(value: () => T) => Object.fromEntries(Object.values(COUNTRIES).filter(() => !chance(3)).map((code) => [code, value()]));
     const core = fakeCore({ global: chance(2), fallback: chance(2), build: pick([0, 252]), days: pick(NUMBERS), overrides: countries(() => chance(2)), countryDays: countries(() => pick(NUMBERS)) },
       () => pick(["answered", "answered", "answered", "answered", "answered", "lost", "dropped", "refused"] as const));
@@ -677,7 +677,9 @@ test("whatever comes between Save and the end of a save: what can make the lock 
       const fields = (): Row[] => {
         const hands = page.card(), general = hands.days(DEFAULT)?.props.value;
         const rows = card().findAll((item) => item.type === "div" && item.props.role === "group" && item.props["aria-label"]).map((row) => { const selects = row.findAllByType("select"), [days] = row.findAllByType("input"); return { country: selects[0].props.value, lock: selects[1].props.value, days: days?.props.value ?? "" }; });
-        return [believed.at(-1)!.find((item) => item.key === PLUS_GATES_FROM_BUILD)!, { key: PLUS_LOCK_GLOBAL, value: hands.global().props.checked }, { key: PLUS_LOCK_LIVE_EVENTS, value: hands.lock(DEFAULT).props.value === "needed" },
+        // The card was not told the build rule: Core's own.
+        const build = [believed.at(-1)!, core.rows].flatMap((told) => told.filter((item) => item.key === PLUS_GATES_FROM_BUILD))[0];
+        return [build, { key: PLUS_LOCK_GLOBAL, value: hands.global().props.checked }, { key: PLUS_LOCK_LIVE_EVENTS, value: hands.lock(DEFAULT).props.value === "needed" },
           { key: PLUS_LOCK_LIVE_EVENTS_OVERRIDES, value: Object.fromEntries(rows.filter((row) => row.lock !== "default").map((row) => [row.country, row.lock === "needed"])) },
           ...(general === undefined ? [] : [{ key: PLUS_LOCK_TRIGGER_DAYS, value: Number(general) }, { key: PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, value: Object.fromEntries(rows.filter((row) => row.days !== "").map((row) => [row.country, Number(row.days)])) }])];
       };
@@ -703,7 +705,7 @@ test("whatever comes between Save and the end of a save: what can make the lock 
           else if (days && chance(2)) await hands.setDays(name, pick(["", ...NUMBERS.map(String)])); else await hands.setLock(name, pick(["default", "needed", "free"]));
           say("edit");
         }],
-        [6, async () => { if (editable()) await page.card().reason("A reason"); if (saveButton()) await act(async () => { press(); }); }],
+        [6, async () => { if (editable()) await page.card().reason("A reason"); if (saveButton()) await act(async () => { press(); }); else if (card() && text(card()).includes(sayLock("block.buildUnreadable"))) seen.blocked++; }],
         [5, async () => {
           // Each part of it may be held, and what is held of the settings may have been taken before or be asked of Core only later.
           const kept = [...page.holding], parts = ["dates_configuration", "dates_reason_list", "admin_me"].filter(() => chance(3)), late = chance(2); for (const part of parts) page.holding.add(part);
@@ -716,7 +718,8 @@ test("whatever comes between Save and the end of a save: what can make the lock 
         [2, async () => { if (!editable() || page.held.length === 0) return; await page.card().reason("A reason"); if (saveButton()) await act(async () => { release(random(page.held.length)); for (let turn = 0; turn < 20; turn++) await settled(); press(); }); }],
         [2, async () => { if (core.rows.length === 6) { const keys = pick([[], [], [PLUS_LOCK_TRIGGER_DAYS], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]]); core.rollBack(...keys); say(`rolled back, ${keys.length ? `without ${keys}` : "no days"}`); } else { core.rollForward(); say("rolled forward"); } }],
         [2, async () => { const { key } = pick(core.rows), value = key === PLUS_LOCK_TRIGGER_DAYS ? pick(NUMBERS) : key === PLUS_GATES_FROM_BUILD ? pick([0, 252]) : key === PLUS_LOCK_TRIGGER_DAYS_OVERRIDES ? countries(() => pick(NUMBERS)) : key === PLUS_LOCK_LIVE_EVENTS_OVERRIDES ? countries(() => chance(2)) : chance(2); core.write(key, value); note(); say(`theirs: ${key}=${JSON.stringify(value)}`); }],
-        [2, async () => { page.control.failing = !page.control.failing && chance(2); say(`reads ${page.control.failing ? "fail" : "work"}`); }],
+        [2, async () => { core.serves.build = core.serves.build === "once" ? pick(["missing", "twice"]) : "once"; say(`the build rule is served: ${core.serves.build}`); }],
+        [4, async () => { page.control.failing = !page.control.failing && chance(2); say(`reads ${page.control.failing ? "fail" : "work"}`); }],
       ];
       /** One step, until nothing happens any more by itself: no answer is read and nothing is asked for. */
       const take = async (step: () => Promise<void>) => {
@@ -728,7 +731,7 @@ test("whatever comes between Save and the end of a save: what can make the lock 
       const all = steps.flatMap(([weight, step]) => Array.from({ length: weight }, () => step));
       for (let at = 0; at < 40; at++) await take(pick(all));
       // Everything arrives in the end: the card is not waiting for anything, and after one more read it shows what is stored.
-      page.holding.clear(); page.control.failing = false;
+      page.holding.clear(); page.control.failing = false; core.serves.build = "once";
       while (page.held.length > 0) await take(() => act(async () => { release(0); }));
       assert.equal(busy(), false, where());
       await take(() => page.failed() ? page.retry() : page.refresh());
