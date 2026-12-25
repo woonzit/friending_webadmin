@@ -409,10 +409,13 @@ function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusL
 export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLockEditorAction): PlusLockEditorState {
   switch (action.type) {
     case "authority": {
+      // Nothing replaces the editor under a running save, also not the operator's own "discard": the save would go on with
+      // whatever is edited afterwards, unchecked. The button is disabled while a save runs; this holds before that redraw too.
+      if (state.busy) return state;
       // The operator asked for what is stored: the edits, the reason and a command in doubt are dropped.
       if (action.force || state.authority === null || state.draft === null) return { ...PLUS_LOCK_EDITOR_INITIAL, authority: action.authority, basis: action.order ?? 0, draft: plusLockDraft(action.authority) };
-      // A running save reads for itself; and the read it has gone on from is no news after it, but older than its writes.
-      if (state.busy || (action.order !== undefined && action.order <= state.basis)) return state;
+      // The read a save has gone on from is no news after it, but older than its writes.
+      if (action.order !== undefined && action.order <= state.basis) return state;
       // A command in doubt carries its own revision: nothing moves until it is settled. That a read failed is over, though.
       if (state.queue.length > 0) return state.outcome?.kind === "review" ? { ...state, outcome: { kind: "unknown", key: state.queue[0].key, saved: state.saved } } : state;
       return met(basedOn(state, action.order), state.authority, state.draft, action.authority);

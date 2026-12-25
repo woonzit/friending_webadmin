@@ -41,6 +41,24 @@ const row = (country: string, lock: PlusLockRow["lock"] = "default", days = "", 
 /** Live since D-172: on, locked in three countries on older builds and everywhere from build 252. */
 const LIVE: Rows = { global: true, build: 252, revisions: [4, 0, 2, 1, 0, 0] };
 
+test("a discard does not reach a running save: it would go on with whatever is edited afterwards", () => {
+  // Reached only when Save and the card's Refresh are both handled before the redraw that disables Refresh (round 4 verification, V1).
+  const ready = reduce(edit(opened(authorityOf()), { days: "5" }), { type: "reason", value: "Shorter trial" });
+  const queue = plusLockSaveQueue(ready, true, KNOWN, minter());
+  assert.equal(queue.length, 1);
+  const other = authorityOf({ days: 7, revisions: [3, 3, 3, 3, 3, 3] });
+  const discard: PlusLockEditorAction = { type: "authority", authority: other, order: 99, force: true };
+  const running = reduce(ready, { type: "saveStarted", queue });
+  assert.equal(running.busy, true);
+  assert.equal(reduce(running, discard), running, "while a command is out");
+  const reading = reduce(ready, { type: "checkStarted" });
+  assert.equal(reading.busy, true);
+  assert.equal(reduce(reading, discard), reading, "while the save's own read is out");
+  // With no save running the discard replaces the editor, as before.
+  const dropped = reduce(ready, discard);
+  assert.deepEqual([dropped.busy, dropped.reason, dropped.draft!.days, dropped.queue.length], [false, "", "7", 0]);
+});
+
 test("a number of days is digits within Core's bounds; nothing else is read as one", () => {
   const bounds = { minimum: 0, maximum: 100 };
   assert.deepEqual(["0", "1", "10", "100"].map((raw) => plusLockTypedDays(raw, bounds)), [0, 1, 10, 100]);
