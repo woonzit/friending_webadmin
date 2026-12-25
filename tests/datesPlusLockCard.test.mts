@@ -13,7 +13,7 @@ import {
 } from "../lib/datesPlusLock.ts";
 import {
   PLUS_LOCK_EDITOR_INITIAL, normalizeDatesPlusLockProxyBody, plusLockChangedKeys, plusLockDraft, plusLockDraftIssue, plusLockEditorReducer, plusLockHold, plusLockPlan,
-  plusLockSaveBlock, plusLockSaveOrder, plusLockSaveQueue, plusLockTypedDays, plusLockVerdict,
+  plusLockReadFirst, plusLockSaveBlock, plusLockSaveOrder, plusLockSaveQueue, plusLockTypedDays, plusLockVerdict,
   type PlusLockCommand, type PlusLockDraft, type PlusLockEditorAction, type PlusLockEditorState, type PlusLockRow,
 } from "../lib/datesPlusLockEditor.ts";
 import { DEFAULT, EN, RETRY, SAVE, STALE, VALUE_INVALID, copy, fakeCore, hand, inBrowser, receiptOf, say, text, written, type FakeCore, type Rows } from "./support/plusLockCore.mts";
@@ -640,11 +640,15 @@ test("the current settings cannot be read after a repeated command: nothing is s
 
 test("a review says itself what became of the edits: never that they were kept, in both languages", () => {
   const number = `settings.${PLUS_LOCK_TRIGGER_DAYS}`;
-  /** Ten days and On, the first answer lost; the repeat settled it, and `read` is what is stored now. */
+  /** Ten days and On, the first answer lost; the repeat settled it, or is about to be sent, and `read` is what is stored now. */
   const after = (read: PlusLockRead | null) => {
     const state = reduce(edit(opened(authorityOf({ days: 0 })), { global: true, days: "10", rows: [row("USA", "needed", "4")] }), { type: "reason", value: "Launch" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
     assert.equal(queue[0].key, PLUS_LOCK_TRIGGER_DAYS);
     return reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null }, { type: "saveStarted", queue: [queue[0]] }, { type: "commandAnswered", response: receiptOf(queue[0], true) }, { type: "checked", read });
+  };
+  const beforeRepeat = (read: PlusLockRead | null) => {
+    const state = reduce(edit(opened(authorityOf()), { global: true, rows: [row("CAN", "needed"), row("GBR", "needed"), row("USA", "needed")] }), { type: "reason", value: "Launch" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
+    return reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null }, { type: "checkStarted" }, { type: "checked", read });
   };
   for (const locale of ["en", "hu"]) {
     const show = (state: PlusLockEditorState) => render(locale, { read: { status: "ready", authority: state.authority! }, initialState: state });
@@ -658,12 +662,14 @@ test("a review says itself what became of the edits: never that they were kept, 
     // The active days are gone, and with them the number typed for the United States: no newer value took its place.
     const gone = show(after(ready({ days: null })));
     assert.ok(gone.has("reviewChanged") && gone.has("reviewDaysGone") && gone.has("daysAbsent")); assert.equal(saysReplaced(gone), false);
-    for (const [name, shown] of [["replaced", replaced], ["rule", rule], ["gone", gone]] as const) {
+    const dropped = show(beforeRepeat(ready({ days: null })));
+    assert.ok(dropped.has("reviewRetryChanged") && dropped.has("daysAbsent")); assert.equal(dropped.has("unknown", { setting: dropped.t(`settings.${PLUS_LOCK_GLOBAL}`) }), false);
+    for (const [name, shown] of [["replaced", replaced], ["rule", rule], ["gone", gone], ["dropped", dropped]] as const) {
       assert.equal(shown.has("rebased") || shown.has("rebasedDaysGone"), false, name);
       assert.doesNotMatch(shown.html, /changes were kept|megmaradt/i, name);
     }
-    // No answer: the page has to be read again, before the rest of a save; not a word about permission.
-    for (const [state, key] of [[after(null), "reviewUnread"]] as const) {
+    // No answer: the page has to be read again, before the rest of a save and before the repeat; not a word about permission.
+    for (const [state, key] of [[after(null), "reviewUnread"], [beforeRepeat(null), "reviewRetryUnread"]] as const) {
       const unread = render(locale, { read: { status: "ready", authority: state.authority! }, initialState: state, canManage: null });
       assert.ok(unread.has(key) && unread.has("block.unread") && unread.has("lastConfirmed"), key); assert.equal(unread.has("block.readOnly"), false);
       assert.match(unread.html, /<button type="button" class="button button-primary" disabled=""/);
@@ -694,6 +700,84 @@ test("the rest of a save has no safe order after a retry: what is stored already
     card.shows("block.clean"); card.hides("reviewRest");
     await card.setDays(DEFAULT, "12"); card.hides("reviewRest"); // a change of its own, not the rest of that save
   });
+});
+
+test("which command in doubt can make the lock stricter: only that one waits for a read before it is sent again", () => {
+  const first = (values: Rows, patch: Partial<PlusLockDraft>, gateBuild = authorityOf(values).gateBuild) => {
+    const state = reduce(edit(opened({ ...authorityOf(values), gateBuild }), patch), { type: "reason", value: "A reason" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
+    assert.equal(queue.length, 1);
+    return plusLockReadFirst(reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null }));
+  };
+  const free: Rows = { global: true, build: 0, overrides: { HUN: false } }, days: Rows = { ...LIVE, overrides: { USA: true } };
+  assert.equal(first({ build: 252 }, { global: true }), true, "On"); assert.equal(first(LIVE, { global: false }), false, "Off");
+  assert.equal(first(days, { days: "5" }), true, "fewer days"); assert.equal(first(days, { days: "15" }), false, "more days");
+  assert.equal(first({ ...days, global: false }, { days: "5" }), false, "fewer days while the lock is off");
+  assert.equal(first(free, { rows: [row("HUN", "needed")] }), true, "a free country"); assert.equal(first({ ...free, overrides: { HUN: true } }, { rows: [row("HUN", "free")] }), false, "a country that becomes free");
+  // One country's number only: Hungary is free on older builds, so it depends on the build rule - and on whether it is known.
+  for (const [gateBuild, stricter] of [[0, false], [252, true], [null, true]] as const) assert.equal(first(free, { rows: [row("HUN", "free", "2")] }, gateBuild), stricter, `build rule ${gateBuild}`);
+  assert.equal(first(free, { rows: [row("HUN", "free", "20")] }, 252), false, "more days for one country");
+});
+
+test("a command in doubt is not delivered blind: the lock is not turned on where the settings are no longer what it was planned on", async () => {
+  const global = (core: FakeCore) => { const { value, revision } = core.rows.find((item) => item.key === PLUS_LOCK_GLOBAL)!; return [value, revision]; };
+  // One operator. Off with ten days; On never arrives, and Core is rolled back to a version that locks at once.
+  const core = fakeCore({ build: 252 }, (_, at) => at === 0 ? "dropped" : "answered");
+  await mounted(core, async (card) => {
+    await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE);
+    card.shows("unknown", { setting: say(`settings.${PLUS_LOCK_GLOBAL}`) });
+    core.rollBack();
+    await card.refresh();
+    assert.equal(card.days(DEFAULT).props.value, "10", "a page read does not touch a command in doubt");
+    await card.press(RETRY);
+    assert.deepEqual([core.sent.length, card.page.reads, global(core)], [1, 2, [false, 0]], "the switches were read, and nothing was sent");
+    card.shows("reviewRetryChanged"); card.shows("daysAbsent"); card.shows("summaryOff"); card.hides("rebased"); card.hides("unknown", { setting: say(`settings.${PLUS_LOCK_GLOBAL}`) });
+    // The change is still there to be decided, and only an explicit Save sends it: a new request.
+    assert.deepEqual([card.global().props.checked, card.days(DEFAULT), card.button(SAVE).props.disabled], [true, undefined, false]);
+    await card.press(SAVE);
+    assert.deepEqual([written(core.sent.slice(1)), core.sent[1].idempotency_key === core.sent[0].idempotency_key], [[[PLUS_LOCK_GLOBAL, true, 0]], false]);
+  });
+  // Another operator set the number to 0 in the meantime: the same.
+  const lowered = fakeCore({ build: 252 }, (_, at) => at === 0 ? "dropped" : "answered");
+  await mounted(lowered, async (card) => {
+    await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE);
+    lowered.write(PLUS_LOCK_TRIGGER_DAYS, 0);
+    await card.press(RETRY);
+    assert.deepEqual([lowered.sent.length, global(lowered), card.days(DEFAULT).props.value], [1, [false, 0], "0"]); card.shows("reviewRetryChanged");
+  });
+  // Nothing has changed, or only by this very command: read first, then the same request under the same key.
+  for (const fate of ["dropped", "lost"] as const) {
+    const readsAtSend: number[] = [];
+    let page: Mounted["page"] | null = null;
+    const same = fakeCore({ build: 252 }, (_, at) => { readsAtSend.push(page!.reads); return at === 0 ? fate : "answered"; });
+    await mounted(same, async (card) => {
+      page = card.page;
+      await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE); await card.press(RETRY);
+      assert.equal(same.sent.length, 2, fate); assert.deepEqual(same.sent[1], same.sent[0], "the same request, the same key");
+      assert.deepEqual([readsAtSend, card.page.reads, global(same)], [[0, 1], 2, [true, 1]], "read before the repeat, and after it"); card.shows("saved");
+    });
+  }
+  // Nothing can be read: nothing is sent, the command stays in doubt, and the next good read makes the retry possible again.
+  const blind = fakeCore({ build: 252 }, (_, at) => at === 0 ? "dropped" : "answered"), reads: { answer: () => PlusLockRead | null } = { answer: () => null };
+  await mounted(blind, async (card) => {
+    await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE); await card.press(RETRY);
+    card.shows("reviewRetryUnread"); card.shows("block.unread"); card.hides("block.readOnly"); assert.equal(card.button(RETRY).props.disabled, true);
+    reads.answer = () => ({ status: "unreadable" });
+    await card.refresh(); await card.press(RETRY);
+    card.shows("block.unreadable"); assert.deepEqual([blind.sent.length, card.page.reads, card.global().props.checked], [1, 2, true]);
+    reads.answer = blind.read;
+    await card.refresh();
+    card.shows("unknown", { setting: say(`settings.${PLUS_LOCK_GLOBAL}`) }); card.hides("reviewRetryUnread");
+    await card.press(RETRY);
+    assert.deepEqual(blind.sent[1], blind.sent[0]); assert.deepEqual(global(blind), [true, 1]); card.shows("saved");
+  }, reads);
+  // What can only open events goes again at once.
+  const opening = fakeCore({ ...LIVE }, (_, at) => at === 0 ? "dropped" : "answered"), unread: typeof reads = { answer: opening.read };
+  await mounted(opening, async (card) => {
+    await card.setGlobal(false); await card.reason("Off"); await card.press(SAVE);
+    unread.answer = () => { assert.equal(opening.sent.length, 2, "sent before anything was read"); return opening.read(); };
+    await card.press(RETRY);
+    assert.deepEqual([opening.sent[1], global(opening), card.page.reads], [opening.sent[0], [false, 5], 1]); card.shows("saved");
+  }, unread);
 });
 
 test("the switches come back unreadable under a draft: the draft stays, the values are the last confirmed ones, and nothing is written", async () => {

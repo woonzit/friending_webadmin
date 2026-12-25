@@ -9,14 +9,14 @@ import { createAdminIdempotencyKey } from "@/lib/datesAdmin";
 import { PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSummary, type PlusLockAuthority, type PlusLockRead, type PlusLockSummaryLine } from "@/lib/datesPlusLock";
 import {
   PLUS_LOCK_CHOICES, PLUS_LOCK_EDITOR_INITIAL, PLUS_LOCK_REASON_MAX, PLUS_LOCK_REASON_MIN, plusLockEdited, plusLockEditorReducer, plusLockHold, plusLockReadBlock,
-  plusLockSaveBlock, plusLockSaveQueue, plusLockTypedDays, plusLockUnconfirmed, plusLockWithNewRow,
+  plusLockReadFirst, plusLockSaveBlock, plusLockSaveQueue, plusLockTypedDays, plusLockUnconfirmed, plusLockWithNewRow,
   type PlusLockChoice, type PlusLockDraft, type PlusLockEditorAction, type PlusLockEditorState, type PlusLockRow,
 } from "@/lib/datesPlusLockEditor";
 
 /** Core's country vocabulary (the countries a row may name): being read, not readable, or here. */
 type Vocabulary = { status: "loading" } | { status: "error" } | { status: "ready"; vocabulary: AuthPolicyVocabulary };
 /** What the operator is told when nothing more was sent (the editor's `review` outcome). */
-const REVIEW_TEXT = { changed: "reviewChanged", unread: "reviewUnread" } as const;
+const REVIEW_TEXT = { changed: "reviewChanged", unread: "reviewUnread", retryChanged: "reviewRetryChanged", retryUnread: "reviewRetryUnread" } as const;
 
 /**
  * "Live and upcoming events need PLUS": where members need PLUS, and after how many active days they meet the paywall.
@@ -99,10 +99,11 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onHoldCha
     const act = (action: PlusLockEditorAction) => { now = plusLockEditorReducer(now, action); dispatch(action); };
     const send = () => act({ type: "saveStarted", queue: plusLockSaveQueue(now, canManage === true, known, () => createAdminIdempotencyKey("plus-lock")) });
     setSaving(true);
-    if (now.check) act({ type: "checkStarted" }); else send();
+    if (plusLockReadFirst(now)) act({ type: "checkStarted" }); else send();
     while (now.busy) {
       if (now.check) {
-        // After a repeated command: the current settings first. The rest is planned again only if they are the expected ones.
+        // Around a repeated command: the current settings first. Only if they are the expected ones the command goes out
+        // again, and after it the rest, planned anew.
         let current: PlusLockRead | null = null;
         try { current = await onReload(); } catch { current = null; }
         read = true;

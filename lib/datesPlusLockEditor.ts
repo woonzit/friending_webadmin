@@ -23,6 +23,9 @@ import {
  * - the receipt of a repeated command says what Core stored back then, which somebody else may have changed since. So
  *   the current settings are read before anything else is sent (`check`): what is left is planned again only when they
  *   are what this card expects, and is up to the operator otherwise;
+ * - to repeat a command may be to deliver it for the first time, to a Core that has changed since. So one that can make
+ *   the lock stricter goes out again only after the current settings were read and are still what it was planned on, or
+ *   that and its own write; otherwise it is dropped, and the change is an unsaved edit to decide anew;
  * - what a save has already written is taken into the stored values at once, so the rest of the edits stay visible as
  *   what they are: not saved yet. As a country may hold one answer only, every point a save can stop at is a state the
  *   card shows exactly as it is stored;
@@ -190,6 +193,16 @@ function daysBeforeLock(policy: PlusLockPolicy, country: string, gated: boolean)
 }
 
 /**
+ * The members that the policies can treat differently: of every country one of them names, and of one without a value of
+ * its own, on the app builds under the build rule and on those before it. Without a build rule there are no builds under
+ * it; while Core does not say (`null`), there may be.
+ */
+function membersOf(gateBuild: number | null, ...policies: PlusLockPolicy[]): Array<{ country: string; gated: boolean }> {
+  const countries = new Set(["", ...policies.flatMap((policy) => [...Object.keys(policy[PLUS_LOCK_LIVE_EVENTS_OVERRIDES]), ...Object.keys(policy[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES])])]);
+  return [...countries].flatMap((country) => (gateBuild === 0 ? [false] : [false, true]).map((gated) => ({ country, gated })));
+}
+
+/**
  * The order in which a save of this draft (one without an issue) writes its rows, or `null` when there is no safe one.
  * Safe: after none of the rows does any country have a stricter lock than the stricter of its lock before and after the
  * whole save, on the app builds under the build rule and on those before it. So a save that stops half way, or that a
@@ -204,10 +217,8 @@ export function plusLockSaveOrder(authority: PlusLockAuthority, draft: PlusLockD
     const others = changed.filter((key) => key !== PLUS_LOCK_GLOBAL);
     return to[PLUS_LOCK_GLOBAL] ? [...others, PLUS_LOCK_GLOBAL] : [PLUS_LOCK_GLOBAL, ...others];
   }
-  const countries = new Set(["", ...[from, to].flatMap((policy) => [...Object.keys(policy[PLUS_LOCK_LIVE_EVENTS_OVERRIDES]), ...Object.keys(policy[PLUS_LOCK_TRIGGER_DAYS_OVERRIDES])])]);
-  // Without a build rule there are no builds under it; while Core does not say, there may be.
-  const members = [...countries].flatMap((country) => (authority.gateBuild === 0 ? [false] : [false, true]).map((gated) => ({ country, gated,
-    floor: Math.min(daysBeforeLock(from, country, gated), daysBeforeLock(to, country, gated)) })));
+  const members = membersOf(authority.gateBuild, from, to).map(({ country, gated }) => ({ country, gated,
+    floor: Math.min(daysBeforeLock(from, country, gated), daysBeforeLock(to, country, gated)) }));
   const safe = (policy: PlusLockPolicy) => members.every(({ country, gated, floor }) => daysBeforeLock(policy, country, gated) >= floor);
   const ordered = (policy: PlusLockPolicy, rest: readonly PlusLockEditableKey[]): PlusLockEditableKey[] | null => {
     if (rest.length === 0) return [];
@@ -260,17 +271,24 @@ function applied(authority: PlusLockAuthority, { key, value, expected_revision }
   return { ...authority, switches, days, revisions: { ...authority.revisions, [key]: expected_revision + 1 }, invalid: authority.invalid.filter((item) => item !== key) };
 }
 
+/** This command makes the lock stricter for somebody than the settings it was planned on. */
+function tightens(authority: PlusLockAuthority, command: PlusLockCommand): boolean {
+  const from = storedPolicy(authority), to = storedPolicy(applied(authority, command));
+  return membersOf(authority.gateBuild, from, to).some(({ country, gated }) => daysBeforeLock(to, country, gated) < daysBeforeLock(from, country, gated));
+}
+
 type PlusLockOutcome =
   | { kind: "saved" }
   /** `key` was refused, nothing of it was written; `saved` are the rows this save had already written. */
   | { kind: "refused"; error: string; key: PlusLockEditableKey; saved: readonly PlusLockEditableKey[] }
   | { kind: "unknown"; key: PlusLockEditableKey; saved: readonly PlusLockEditableKey[] }
   /**
-   * A repeated command is settled, nothing more was sent, and the operator has to look first: the settings have
-   * `changed` since, or they could not be read (`unread`). `replaced`: the rows among `saved` that hold something newer
-   * now, which is what the card shows instead of what the operator had entered.
+   * Nothing more was sent, and the operator has to look first. After a repeated command that is settled: the settings
+   * have `changed` since, or they could not be read (`unread`). Before a command in doubt was sent again, for the same
+   * two reasons: it was dropped (`retryChanged`), or is still in doubt (`retryUnread`). `replaced`: the rows among
+   * `saved` that hold something newer now, which is what the card shows instead of what the operator had entered.
    */
-  | { kind: "review"; cause: "changed" | "unread"; saved: readonly PlusLockEditableKey[]; replaced: readonly PlusLockEditableKey[] };
+  | { kind: "review"; cause: "changed" | "unread" | "retryChanged" | "retryUnread"; saved: readonly PlusLockEditableKey[]; replaced: readonly PlusLockEditableKey[] };
 export type PlusLockEditorState = {
   /** `null`: no configuration with the lock's rows was read yet. */
   authority: PlusLockAuthority | null;
@@ -283,7 +301,7 @@ export type PlusLockEditorState = {
   attempts: number;
   /** The rows the running save has written so far, or the last one, while its rest is an unsaved edit. */
   saved: readonly PlusLockEditableKey[];
-  /** The stored values here may be out of date: they are read again before anything is sent. */
+  /** The stored values here may be out of date: they are read again before anything is sent, also the command in `queue`. */
   check: boolean;
   outcome: PlusLockOutcome | null;
   /**
@@ -303,7 +321,7 @@ export type PlusLockEditorAction =
   | { type: "reason"; value: string }
   | { type: "saveStarted"; queue: readonly PlusLockCommand[] }
   | { type: "commandAnswered"; response: unknown }
-  /** Save was pressed while the stored values are to be read again. */
+  /** Save was pressed while the stored values are to be read first (`plusLockReadFirst`). */
   | { type: "checkStarted" }
   /** That read's answer; `null`: there was none. */
   | { type: "checked"; read: PlusLockRead | null }
@@ -321,8 +339,15 @@ const identity = (authority: PlusLockAuthority) => JSON.stringify([servedKeys(au
   authority.days.status === "ready" ? [authority.days.minimum, authority.days.maximum] : null, authority.gateBuild,
   PLUS_LOCK_EDITABLE_KEYS.map((key) => authority.revisions[key] ?? null), authority.invalid]);
 
-/** The state after a read (`authority`); `before` and `draft` are the stored values and the edits the card had. */
-function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusLockDraft, authority: PlusLockAuthority): PlusLockEditorState {
+/**
+ * Whether the current settings have to be read before the next command leaves: after a repeated command, and before a
+ * command in doubt that can make the lock stricter is sent again (one that can only open events may go at once).
+ */
+export const plusLockReadFirst = (state: PlusLockEditorState): boolean => state.check
+  || (state.authority !== null && state.queue.length > 0 && tightens(state.authority, state.queue[0]));
+
+/** The state after a read (`authority`); `before` and `draft` are the stored values and the edits the card had, `cause` what to call it if they have changed. */
+function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusLockDraft, authority: PlusLockAuthority, cause: "changed" | "retryChanged" = "changed"): PlusLockEditorState {
   const changed = identity(before) !== identity(authority);
   if (!changed && !state.check) return state;
   const stored = plusLockDraft(before), live = plusLockDraft(authority), daysServed = authority.days.status === "ready";
@@ -332,10 +357,10 @@ function met(state: PlusLockEditorState, before: PlusLockAuthority, draft: PlusL
   // Nothing of the operator's is left: what is stored replaces what was shown, and a refusal that was shown is over.
   const kept = { ...next, draft: edited ? next.draft : live, rebased: !changed ? state.rebased : daysGone ? "daysGone" as const : edited ? "kept" as const : null };
   if (!state.check) return { ...kept, saved: edited ? state.saved : [], outcome: edited || state.outcome?.kind === "saved" ? state.outcome : null };
-  // After a repeated command: go on only from what the card expects.
+  // Around a repeated command: go on only from what the card expects.
   const replaced = state.saved.filter((key) => servedKeys(authority).includes(key) && wireValue(storedPolicy(authority), key) !== wireValue(storedPolicy(before), key));
   return { ...kept, reason: edited ? state.reason : "", saved: edited && !changed ? state.saved : [],
-    outcome: changed ? { kind: "review", cause: "changed", saved: state.saved, replaced } : edited ? null : { kind: "saved" } };
+    outcome: changed ? { kind: "review", cause, saved: state.saved, replaced } : edited ? null : { kind: "saved" } };
 }
 
 export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLockEditorAction): PlusLockEditorState {
@@ -343,8 +368,10 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
     case "authority": {
       // The operator asked for what is stored: the edits, the reason and a command in doubt are dropped.
       if (action.force || state.authority === null || state.draft === null) return { ...PLUS_LOCK_EDITOR_INITIAL, authority: action.authority, draft: plusLockDraft(action.authority) };
-      // A command in doubt carries its own revision: nothing moves until it is settled. A running save reads for itself.
-      if (state.busy || state.queue.length > 0) return state;
+      // A running save reads for itself.
+      if (state.busy) return state;
+      // A command in doubt carries its own revision: nothing moves until it is settled. That a read failed is over, though.
+      if (state.queue.length > 0) return state.outcome?.kind === "review" ? { ...state, outcome: { kind: "unknown", key: state.queue[0].key, saved: state.saved } } : state;
       return met(state, state.authority, state.draft, action.authority);
     }
     case "edited": {
@@ -377,11 +404,17 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
       }
       return { ...state, busy: false, queue: [command], outcome: { kind: "unknown", key: command.key, saved: state.saved } };
     }
-    case "checkStarted": return state.check && !state.busy ? { ...state, busy: true, outcome: null } : state;
+    case "checkStarted": return plusLockReadFirst(state) && !state.busy ? { ...state, check: true, busy: true, outcome: null } : state;
     case "checked": {
       if (!state.check || !state.busy || state.authority === null || state.draft === null) return state;
-      if (action.read?.status !== "ready") return { ...state, busy: false, outcome: { kind: "review", cause: "unread", saved: state.saved, replaced: [] } };
-      return met({ ...state, busy: false }, state.authority, state.draft, action.read.authority);
+      const here = { ...state, busy: false }, [command] = state.queue;
+      if (action.read?.status !== "ready") return { ...here, outcome: { kind: "review", cause: command === undefined ? "unread" : "retryUnread", saved: state.saved, replaced: [] } };
+      const { authority } = action.read;
+      if (command === undefined) return met(here, state.authority, state.draft, authority);
+      // The command in doubt may go again, under its own request key, only where it was planned to go. If it is what is
+      // stored now, and nothing else has changed, it has arrived: the repeat writes nothing and brings the receipt.
+      if ([state.authority, applied(state.authority, command)].some((expected) => identity(expected) === identity(authority))) return { ...here, check: false };
+      return met({ ...here, queue: [], attempts: 0 }, state.authority, state.draft, authority, "retryChanged");
     }
     // The rest of the save was never sent, so nothing of it is in doubt: it stays an unsaved edit.
     case "stopped": return !state.busy || state.check ? state
