@@ -17,7 +17,7 @@ import {
   type PlusLockCommand, type PlusLockDraft, type PlusLockEditorAction, type PlusLockEditorState, type PlusLockRow,
 } from "../lib/datesPlusLockEditor.ts";
 import { DEFAULT, EN, RETRY, SAVE, STALE, VALUE_INVALID, copy, fakeCore, hand, inBrowser, receiptOf, say, text, written, type FakeCore, type Rows } from "./support/plusLockCore.mts";
-import { dayRows, lockRows, readWith, switchRows } from "./support/plusLockRows.mts";
+import { buildRow, dayRows, lockRows, readWith, switchRows } from "./support/plusLockRows.mts";
 
 // The card "Live and upcoming events need PLUS" (D-173, T-993; team/handoffs/areyouin-active-days-paywall.md, section 5):
 // the editor's rules and the card itself. What the rows of these tests are: tests/support/plusLockRows.mts.
@@ -318,6 +318,12 @@ test("a Core without the active days, or with rows this console cannot read: the
     const rows = lockRows({ ...LIVE, days: null }).filter((item) => item.key !== PLUS_GATES_FROM_BUILD);
     const noBuild = render(locale, { read: plusLockSettings(readWith(rows)) });
     assert.ok(noBuild.has("buildUnknown")); assert.equal(noBuild.has("buildLabel"), false);
+    // The same with the lock off, and of a row that is there twice: what turns the lock on cannot be saved, and the card says why; what turns it off can.
+    for (const global of [true, false]) for (const build of [[], [buildRow(252), buildRow(252)], [buildRow("252")], [buildRow(0)]]) {
+      const read = plusLockSettings(readWith([...switchRows({ global: !global }), ...build, ...dayRows()])); assert.ok(read.status === "ready");
+      const shown = render(locale, { read, initialState: reduce(edit(opened(read.authority), { global }), { type: "reason", value: "Switch it" }) }), unknown = read.authority.gateBuild === null;
+      assert.deepEqual([shown.has("buildUnknown"), shown.has("block.buildUnreadable"), /class="button button-primary" disabled=""/.test(shown.html)], [unknown, unknown && global, unknown && global]);
+    }
   }
 });
 
@@ -349,7 +355,7 @@ test("a receipt that names another value than the one that was sent settles noth
 test("while a write is in doubt nothing is said to be in effect now: the values are labeled as the last confirmed ones", () => {
   for (const locale of ["en", "hu"]) {
     const [number, broken] = dayRows(10, "x");
-    const damaged = plusLockSettings(readWith([...switchRows({ global: false }), { ...number, valid: false, value: null }, { ...broken, valid: false, effective_value: [] }]));
+    const damaged = plusLockSettings(readWith([...switchRows({ global: false }), buildRow(), { ...number, valid: false, value: null }, { ...broken, valid: false, effective_value: [] }]));
     for (const read of [ready({ overrides: { USA: true } }), damaged, ready({ global: true, fallback: true, overrides: [] })]) {
       assert.ok(read.status === "ready");
       const off = !read.authority.switches.global, state = reduce(edit(opened(read.authority), { global: off }), { type: "reason", value: "Switch it" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
@@ -703,9 +709,10 @@ test("the rest of a save has no safe order after a retry: what is stored already
   });
 });
 
-/** Whether the only command of this change waits for a read of its own; the same for its first sending and for its repeat. */
-function waits(values: Rows, patch: Partial<PlusLockDraft>, gateBuild = authorityOf(values).gateBuild): boolean {
+/** Whether the only command of this change waits for a read of its own; the same for its first sending and for its repeat. `blocked`: there is none while the build rule cannot be read. */
+function waits(values: Rows, patch: Partial<PlusLockDraft>, gateBuild = authorityOf(values).gateBuild): boolean | "blocked" {
   const state = reduce(edit(opened({ ...authorityOf(values), gateBuild }), patch), { type: "reason", value: "A reason" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
+  if (plusLockSaveBlock(state, true, KNOWN) === "buildUnreadable") { assert.deepEqual([queue, gateBuild], [[], null]); return "blocked"; }
   assert.equal(queue.length, 1);
   const sending = reduce(state, { type: "saveStarted", queue }), repeating = reduce(sending, { type: "commandAnswered", response: null }, { type: "saveStarted", queue });
   assert.deepEqual([plusLockReadFirst(state), sending.busy, repeating.busy, repeating.attempts], [false, true, true, 2]);
@@ -716,6 +723,7 @@ function waits(values: Rows, patch: Partial<PlusLockDraft>, gateBuild = authorit
 test("which command can make the lock stricter is judged by the command alone, whatever the card last read of the other rows", () => {
   // With the lock on, and with it off, where none of this is stricter for anybody: it may be on by now.
   for (const global of [true, false]) for (const gateBuild of [0, 252, null]) {
+    const waiting = gateBuild === null ? "blocked" : true;
     const values: Rows = { global, overrides: { HUN: false, USA: true }, countryDays: { DEU: 0, USA: 5 } }, base = plusLockDraft(authorityOf(values)).rows;
     const change = (country: string, patch: Partial<PlusLockRow>) => ({ rows: base.map((item) => item.country === country ? { ...item, ...patch } : item) });
     for (const [name, patch, stricter] of [
@@ -725,8 +733,8 @@ test("which command can make the lock stricter is judged by the command alone, w
       // The default may be anything by now, although its 10 days were more than the country's 5: only what was the strictest answer already cannot become stricter with it.
       ["a country's own number goes", change("USA", { days: "" }), true], ["a locked country follows the default", change("USA", { lock: "default" }), false],
       ["a new free country", { rows: [...base, row("CAN", "free")] }, false], ["a new locked country", { rows: [...base, row("CAN", "needed")] }, true], ["a country without a day goes", { rows: base.filter((item) => item.country !== "DEU") }, false],
-    ] as Array<[string, Partial<PlusLockDraft>, boolean]>) assert.equal(waits(values, patch, gateBuild), stricter, `${name}, ${global ? "on" : "off"}, build rule ${gateBuild}`);
-    assert.equal(waits({ ...values, countryDays: [] }, { rows: base.filter((item) => item.country === "USA").map((item) => ({ ...item, days: "" })) }, gateBuild), true, "a free country follows the default");
+    ] as Array<[string, Partial<PlusLockDraft>, boolean]>) assert.equal(waits(values, patch, gateBuild), stricter && waiting, `${name}, ${global ? "on" : "off"}, build rule ${gateBuild}`);
+    assert.equal(waits({ ...values, countryDays: [] }, { rows: base.filter((item) => item.country === "USA").map((item) => ({ ...item, days: "" })) }, gateBuild), waiting, "a free country follows the default");
     assert.equal(waits({ ...values, fallback: true }, { fallback: false }, gateBuild), false, "free by default");
   }
 });
@@ -751,6 +759,23 @@ test("the judgment against its definition: true exactly where some state of the 
     judged[`${can}`]++;
   }
   assert.ok(judged.true > 10 && judged.false > 10, JSON.stringify(judged));
+});
+
+test("what could not be read is equal to nothing: neither of two such reads is the expected one, and a value that is no number is not an opening one", () => {
+  // The plans of this test go past `plusLockSaveBlock`, which makes none of them: the comparison before the command holds on its own.
+  const base = authorityOf({ build: 252 }), running = (authority: PlusLockAuthority, command: Partial<PlusLockCommand> = {}) => {
+    const start = opened(authority), queue = plusLockPlan(authority, { ...start.draft!, global: true }, "A reason", minter()).map((item) => ({ ...item, ...command }));
+    assert.equal(queue.length, 1); return reduce(start, { type: "saveStarted", queue });
+  };
+  const goesOn = (left: PlusLockAuthority, right: PlusLockAuthority) => { const next = reduce(running(left), { type: "checked", read: { status: "ready", authority: copy(right) } }); assert.equal(next.queue.length, next.busy ? 1 : 0); return next.busy; };
+  const { [PLUS_LOCK_TRIGGER_DAYS]: _, [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]: __, ...switches } = base.revisions;
+  const unknown = { ...base, gateBuild: null }, unreadable: PlusLockAuthority = { ...base, days: { status: "unreadable" }, revisions: switches }, absent: PlusLockAuthority = { ...unreadable, days: { status: "absent" } }, none = { ...base, gateBuild: 0 };
+  for (const [name, settings, same] of [["a rule", base, true], ["no rule", none, true], ["no days", absent, true], ["the rule is not known", unknown, false], ["the days cannot be read", unreadable, false], ["neither", { ...unreadable, gateBuild: null }, false]] as const)
+    assert.equal(goesOn(settings, settings), same, name);
+  for (const [left, right] of [[base, unknown], [none, unknown], [none, base], [base, unreadable], [absent, unreadable]]) assert.deepEqual([goesOn(left, right), goesOn(right, left)], [false, false]);
+  // A command is judged by the value it replaces. Without one that can be read, or without a number of its own, it waits for the read.
+  const more = { key: PLUS_LOCK_TRIGGER_DAYS, value: 50 } as const;
+  assert.deepEqual([[base, more], [unreadable, more], [absent, more], [base, { ...more, value: Number.NaN }]].map(([authority, command]) => plusLockReadFirst(running(authority as PlusLockAuthority, command as Partial<PlusLockCommand>))), [false, true, true, true]);
 });
 
 test("a command in doubt is not delivered blind: the lock is not turned on where the settings are no longer what it was planned on", async () => {

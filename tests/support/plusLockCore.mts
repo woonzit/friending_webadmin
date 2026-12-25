@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { act, type ReactTestInstance } from "react-test-renderer";
 import { createTranslator } from "next-intl";
 import { projectDatesAdminBody } from "../../lib/datesAdminProjection.ts";
-import { PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSettings, type PlusLockRead } from "../../lib/datesPlusLock.ts";
+import { PLUS_GATES_FROM_BUILD, PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, plusLockSettings, type PlusLockRead } from "../../lib/datesPlusLock.ts";
 import type { PlusLockCommand } from "../../lib/datesPlusLockEditor.ts";
 import { lockRows, readWith } from "./plusLockRows.mts";
 
@@ -33,12 +33,15 @@ export type Fate = "answered" | "lost" | "dropped" | "refused";
 export function fakeCore(values: Rows, fate: (command: PlusLockCommand, at: number) => Fate | Promise<Fate> = () => "answered") {
   const rows = copy(lockRows(values)) as Array<Record<string, any>>, gone: typeof rows = [], receipts = new Map<string, Record<string, unknown>>(), sent: PlusLockCommand[] = [];
   const write = (key: string, value: unknown) => { const row = rows.find((item) => item.key === key)!; Object.assign(row, { value, effective_value: value, valid: true, revision: row.revision + 1 }); };
-  return { rows, sent, /** Another operator's save. */ write,
+  /** How often a read is told the row of the build rule. Whatever it is, Core goes by the one row it has. */
+  const serves = { build: "once" as "once" | "missing" | "twice" };
+  const told = () => copy(rows.flatMap((item) => item.key !== PLUS_GATES_FROM_BUILD || serves.build === "once" ? [item] : serves.build === "twice" ? [item, item] : []));
+  return { rows, sent, serves, /** The lock's rows as a read is told them now. */ told, /** Another operator's save. */ write,
     /** Core is rolled back to a version without the active days: their rows are gone, every other row and revision stays. With one key: a broken pair. */
     rollBack(...keys: string[]) { gone.push(...rows.filter((item) => (keys.length > 0 ? keys : [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]).includes(item.key))); for (const row of gone) if (rows.includes(row)) rows.splice(rows.indexOf(row), 1); },
     /** And forward again: what was stored for them is still there. */
     rollForward() { rows.push(...gone.splice(0)); },
-    read: (): PlusLockRead => plusLockSettings(readWith(copy(rows))),
+    read: (): PlusLockRead => plusLockSettings(readWith(told())),
     async command(command: PlusLockCommand): Promise<Response> {
       sent.push(command);
       const does = await fate(command, sent.length - 1);

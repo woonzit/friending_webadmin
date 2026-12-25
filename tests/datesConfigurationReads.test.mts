@@ -14,7 +14,7 @@ import type { PlusLockCommand } from "../lib/datesPlusLockEditor.ts";
 import { DEFAULT, EN, RETRY, SAVE, copy, fakeCore, hand, inBrowser, say, text, written, type FakeCore } from "./support/plusLockCore.mts";
 import { CONFIGURATION } from "./support/plusLockRows.mts";
 
-// D-173, W08 and W10 to W12: the reads of AreYouIn -> Configuration overlap each other and its saves, and a command that can make the
+// D-173, W08 and W10 to W13: the reads of AreYouIn -> Configuration overlap each other and its saves, and a command that can make the
 // PLUS lock stricter waits for a read of its own ("read before tighten", lib/datesPlusLockEditor.ts). Here the real page is mounted, on
 // a Core whose answers can be held back one by one.
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
@@ -73,9 +73,9 @@ async function onPage(core: FakeCore, run: (page: Awaited<ReturnType<typeof eyes
     const number = requests.filter((request) => request.path === "dates_configuration").length, late = path === "dates_configuration" && control.late();
     const release = async () => { if (holding.has(path)) await new Promise<void>((resolve) => held.push({ path, hand: resolve, release: () => act(async () => { resolve(); }) })); };
     if (late) await release();
-    if (path === "dates_configuration") served.set(number, control.failing ? null : copy(core.rows));
+    const told = core.told(); if (path === "dates_configuration") served.set(number, control.failing ? null : copy(told));
     const response = path === "dates_configuration" ? control.failing ? Response.json({ success: false, status_code: 500, error: "core-unavailable" }, { status: 500 })
-        : Response.json(projectDatesAdminBody("dates_configuration", { ...CONFIGURATION, settings: [...CONFIGURATION.settings, ...copy(core.rows)] }))
+        : Response.json(projectDatesAdminBody("dates_configuration", { ...CONFIGURATION, settings: [...CONFIGURATION.settings, ...told] }))
       : path === "dates_reason_list" ? Response.json({ ...REASONS, reasons: body.scope === "all" || body.scope === "activity" ? REASONS.reasons : [] })
       : path === "admin_me" ? Response.json(ME) : path === "get_settings" ? Response.json(VOCABULARY)
       : path === "dates_configuration_save" ? await core.command(body as unknown as PlusLockCommand)
@@ -263,9 +263,10 @@ test("a running save does not turn the lock on after the page has read that the 
   });
 });
 
+/** The reads of the settings and the commands, in the order in which they left the browser, from the request `since` on. */
+const sequence = (page: Awaited<ReturnType<typeof eyes>>, since: number) => page.requests.slice(since).filter(({ path }) => path.startsWith("dates_configuration")).map(({ path, body }) => path === "dates_configuration" ? "read" : body.key);
+
 test("an ordinary save: a read, then its command, for each command that can make the lock stricter, and it completes", async () => {
-  /** The reads of the settings and the commands, in the order in which they left the browser, from the request `since` on. */
-  const sequence = (page: Awaited<ReturnType<typeof eyes>>, since: number) => page.requests.slice(since).filter(({ path }) => path.startsWith("dates_configuration")).map(({ path, body }) => path === "dates_configuration" ? "read" : body.key);
   const stricter = fakeCore({ build: 252, days: 10, overrides: { USA: true }, countryDays: { USA: 5 } });
   await onPage(stricter, async (page) => {
     const before = page.requests.length;
@@ -467,6 +468,83 @@ test("one day row without the other is not a Core without active days: nothing t
     assert.deepEqual(written(core.sent), [[PLUS_LOCK_LIVE_EVENTS_OVERRIDES, '{"CAN":false,"GBR":true,"USA":true}', 0], [PLUS_LOCK_LIVE_EVENTS, false, 0]]); page.card().shows("saved");
     await page.card().setLock("Canada", "needed"); await page.card().reason("Close"); page.card().shows("block.daysUnreadable"); await page.card().press(SAVE); assert.equal(core.sent.length, 2);
   });
+});
+
+test("a build rule that cannot be read is equal to nothing, not even to one that could not be read before: nothing that can make the lock stricter is sent", async () => {
+  // W13, as the reviewer has it: Off, free by default, no country, no active days. A Core that serves the row of the build rule twice, or not at all, still goes by it.
+  const values = { build: 252, days: 0, overrides: [] };
+  for (const build of ["missing", "twice"] as const) {
+    // In the page's read and in every later one.
+    const core = fakeCore(values); core.serves.build = build;
+    await onPage(core, async (page) => {
+      page.card().shows("buildUnknown"); await on(page);
+      for (const again of [false, true]) {
+        // A refresh that says the same is nothing new; and no click gets past the button.
+        if (again) await page.refresh();
+        const before = page.requests.length;
+        page.card().shows("buildUnknown"); page.card().shows("block.buildUnreadable"); page.card().hides("rebased"); assert.equal(page.card().button(SAVE).props.disabled, true);
+        await page.card().press(SAVE);
+        assert.deepEqual([page.requests.slice(before), core.sent, stored(core, PLUS_LOCK_GLOBAL)], [[], [], [false, 0]], `${build}: nothing left the browser`);
+      }
+      // The rule can be read again: the operator sees it, and decides.
+      core.serves.build = "once"; await page.refresh(); page.card().hides("buildUnknown"); page.card().shows("buildValue", { build: 252 });
+      const before = page.requests.length; await page.card().press(SAVE);
+      assert.deepEqual([sequence(page, before), written(core.sent)], [["read", PLUS_LOCK_GLOBAL, "read"], [[PLUS_LOCK_GLOBAL, true, 0]]]); page.card().shows("saved");
+    });
+
+    // Only the command's own read cannot read it: before the first command, before a later one, and before the repeat of one in doubt.
+    for (const rule of [252, 0]) for (const when of ["first", "later", "repeat"] as const) {
+      const core = fakeCore({ build: rule, days: when === "later" ? 0 : 10 }, () => when === "repeat" ? "dropped" : "answered"), name = `${build}, rule ${rule}, ${when}`;
+      await onPage(core, async (page) => {
+        if (when === "later") await tenDaysThenOn(page); else await on(page);
+        if (when === "repeat") await page.card().press(SAVE);
+        core.serves.build = build; const before = page.requests.length, sent = core.sent.length;
+        if (when === "later") await page.held[0].release(); else await page.card().press(when === "repeat" ? RETRY : SAVE);
+        assert.deepEqual([sequence(page, before), core.sent.length, stored(core, PLUS_LOCK_GLOBAL), page.card().global().props.checked], [["read"], sent, [false, 0], true], name);
+        page.card().shows(when === "repeat" ? "reviewRetryChanged" : "reviewChanged"); page.card().shows("buildUnknown"); page.card().shows("block.buildUnreadable");
+        if (when === "later") page.card().shows("savedSoFar", { settings: TEN_DAYS });
+        await page.card().press(SAVE); assert.equal(core.sent.length, sent, name);
+      });
+    }
+
+    // The reverse: the page could not read it. That Core could say it by now does not help a card that does not show it.
+    const reverse = fakeCore(values); reverse.serves.build = build;
+    await onPage(reverse, async (page) => {
+      await on(page); reverse.serves.build = "once"; const before = page.requests.length; await page.card().press(SAVE);
+      assert.deepEqual([page.requests.slice(before), reverse.sent], [[], []], build); page.card().shows("block.buildUnreadable");
+    });
+  }
+  // 0 is a value: no build rule, in both reads.
+  const none = fakeCore({ ...values, build: 0 });
+  await onPage(none, async (page) => {
+    page.card().hides("buildUnknown"); page.card().shows("buildNone"); await on(page);
+    const before = page.requests.length; await page.card().press(SAVE);
+    assert.deepEqual([sequence(page, before), written(none.sent)], [["read", PLUS_LOCK_GLOBAL, "read"], [[PLUS_LOCK_GLOBAL, true, 0]]]); page.card().shows("saved");
+  });
+});
+
+test("while the build rule cannot be read, what can only open events is saved, and nothing beside it that can do more", async () => {
+  const values = { global: true, build: 252, days: 5, overrides: { USA: true }, countryDays: { USA: 3 } };
+  type Page = Awaited<ReturnType<typeof eyes>>;
+  for (const build of ["missing", "twice"] as const) for (const [edit, commands] of [
+    [(page: Page) => page.card().setGlobal(false), [[PLUS_LOCK_GLOBAL, false, 0]]],
+    [(page: Page) => page.card().setDays(DEFAULT, "10"), [[PLUS_LOCK_TRIGGER_DAYS, 10, 0]]],
+    [async (page: Page) => { await page.card().setDays(DEFAULT, "10"); await page.card().setDays("United States", "20"); }, [[PLUS_LOCK_TRIGGER_DAYS, 10, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":20}', 0]]],
+  ] as const) for (const fate of ["answered", "lost"] as const) {
+    const core = fakeCore(values, (_, at) => at === 0 ? fate : "answered"); core.serves.build = build;
+    await onPage(core, async (page) => {
+      await edit(page); await page.card().reason("Open"); page.card().shows("buildUnknown"); page.card().hides("block.buildUnreadable");
+      const before = page.requests.length, keys = commands.map(([key]) => key); await page.card().press(SAVE);
+      // An answer that did not arrive: the same request again, and what is stored is read before the rest, which is planned anew then.
+      if (fate === "lost") await page.card().press(RETRY);
+      assert.deepEqual(written(core.sent), fate === "lost" ? [commands[0], ...commands] : commands, `${build} ${fate}`);
+      assert.deepEqual(sequence(page, before), fate === "lost" ? [keys[0], keys[0], "read", ...keys.slice(1), ...(keys.length > 1 ? ["read"] : [])] : [...keys, "read"]);
+      page.card().shows("saved"); page.card().shows("buildUnknown");
+      // More events are open; fewer in the same save, although Off goes first, is no such save.
+      await page.card().setGlobal(false); await page.card().setDays(DEFAULT, "0"); await page.card().reason("Off, and none"); page.card().shows("block.buildUnreadable");
+      const sent = core.sent.length; await page.card().press(SAVE); assert.equal(core.sent.length, sent);
+    });
+  }
 });
 
 test("what a command can do is judged alone: a country that gives up its own answer waits for a read, although the general one was looser", async () => {

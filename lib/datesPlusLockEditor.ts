@@ -32,13 +32,15 @@ import {
  *   edits that stay are the operator's own: every answer nobody touched here comes from the new read (`rebasedDraft`), so
  *   that a save cannot put back what somebody else has changed in the meantime.
  *
- * READ BEFORE TIGHTEN (D-173, W10 to W12). One rule for every command, whether it is the first of a save, a later one or
+ * READ BEFORE TIGHTEN (D-173, W10 to W13). One rule for every command, whether it is the first of a save, a later one or
  * the repeat of one in doubt. A command that can make the lock stricter (`canTighten`) leaves the browser only like this:
  * 1. a read of the settings is started for it at that moment; one that started earlier does not count, however late it answers;
- * 2. without an answer, or with switches or day rows that cannot be read, nothing is sent;
+ * 2. without an answer, or with switches, day rows or a build rule that cannot be read, nothing is sent;
  * 3. the answer is compared with what the save expects at this point: the settings it was planned on and exactly what it
- *    has had confirmed since. All five rows with their revisions, whether the days are served, and the build rule;
+ *    has had confirmed since. All five rows with their revisions, whether the days are served, and the build rule. What
+ *    could not be read is equal to nothing, not even to the same thing unread before (`sameSettings`);
  * 4. only if they are the same the command is sent, at once. Otherwise nothing is: the edits stay, and it takes a new Save.
+ * Nor is such a command planned on day rows or a build rule that could not be read (`plusLockSaveBlock`).
  * A command that can only open events is sent without a read, also while Core cannot be read. The card's `save` is the
  * only place a command leaves from; `plusLockReadFirst` says when 1 is due, `checked` is 2 and 3.
  *
@@ -294,12 +296,15 @@ function applied(authority: PlusLockAuthority, { key, value, expected_revision }
  * default switch or a country set to free, a number raised, and a country that gives up the strictest answer there is.
  */
 function canTighten(authority: PlusLockAuthority, command: PlusLockCommand): boolean {
+  // A number of days beside days that cannot be read, which `storedPolicy` knows as 0: there is nothing to compare it with.
+  if (!servedKeys(authority).includes(command.key)) return true;
   const row = (policy: PlusLockPolicy): Readonly<Record<string, boolean | number>> => { const value = policy[command.key]; return typeof value === "object" ? value : { "": value }; };
   const from = row(storedPolicy(authority)), to = row(storedPolicy(applied(authority, command)));
   /** Active days before the lock, as far as this row decides it. */
   const open = (value: boolean | number) => typeof value === "number" ? value : value ? 0 : Number.POSITIVE_INFINITY;
+  // "Not at least as open" instead of "less open": a value that is no number is neither, and must count.
   return Object.keys({ ...from, ...to }).some((country) =>
-    (Object.hasOwn(to, country) ? open(to[country]) : 0) < (Object.hasOwn(from, country) ? open(from[country]) : Number.POSITIVE_INFINITY));
+    !((Object.hasOwn(to, country) ? open(to[country]) : 0) >= (Object.hasOwn(from, country) ? open(from[country]) : Number.POSITIVE_INFINITY)));
 }
 
 type PlusLockOutcome =
@@ -360,9 +365,19 @@ export const plusLockEdited = (state: PlusLockEditorState): boolean => state.aut
 export const plusLockHold = (state: PlusLockEditorState): boolean => state.queue.length > 0 || state.check || plusLockEdited(state);
 /** A write is on its way or in doubt: the stored values here are the last confirmed ones, not what is in effect. */
 export const plusLockUnconfirmed = (state: PlusLockEditorState): boolean => state.busy || state.queue.length > 0 || state.check;
+/** What this console could not read of the settings beside the switches, or `null`: nothing that can make the lock stricter is planned or sent then. */
+const unreadableOf = ({ days, gateBuild }: PlusLockAuthority): "daysUnreadable" | "buildUnreadable" | null =>
+  days.status === "unreadable" ? "daysUnreadable" : gateBuild === null ? "buildUnreadable" : null;
+/**
+ * What a read says of the settings, as a text. Two reads that could not read the same thing have the same one: the card has
+ * nothing new to show then (`met`). Whether the settings are the same ones is up to `sameSettings`.
+ */
 const identity = (authority: PlusLockAuthority) => JSON.stringify([servedKeys(authority).map((key) => wireValue(storedPolicy(authority), key)), authority.days.status,
   authority.days.status === "ready" ? [authority.days.minimum, authority.days.maximum] : null, authority.gateBuild,
   PLUS_LOCK_EDITABLE_KEYS.map((key) => authority.revisions[key] ?? null), authority.invalid]);
+/** Two reads say the same settings. One that could not read all of them does not say what they are: it is equal to none, whatever the other one says. */
+const sameSettings = (left: PlusLockAuthority, right: PlusLockAuthority): boolean =>
+  unreadableOf(left) === null && unreadableOf(right) === null && identity(left) === identity(right);
 
 /**
  * A running save has to read the settings now, before anything else: its next command can make the lock stricter (the
@@ -445,8 +460,7 @@ export function plusLockEditorReducer(state: PlusLockEditorState, action: PlusLo
       if (command === undefined) return met(here, state.authority, state.draft, authority);
       // A command in doubt may be stored already, and nothing else changed: then its repeat writes nothing and brings the receipt.
       const expected = repeat ? [state.authority, applied(state.authority, command)] : [state.authority];
-      // Day rows that cannot be read are never the expected ones, not even where they could not be read before.
-      if (authority.days.status !== "unreadable" && expected.some((item) => identity(item) === identity(authority))) return { ...here, busy: true, check: false };
+      if (expected.some((item) => sameSettings(item, authority))) return { ...here, busy: true, check: false };
       return met({ ...here, queue: [], attempts: 0 }, state.authority, state.draft, authority, repeat ? "retryChanged" : "changed");
     }
   }
@@ -462,9 +476,10 @@ export const plusLockReadBlock = (canManage: boolean | null, read: PlusLockRead)
 
 /**
  * `split`: in every order the rows would for a moment lock somebody more strictly than before and after the save.
- * `daysUnreadable`: one of the rows could make the lock stricter, while nobody can say after how many days it would close.
+ * `daysUnreadable`, `buildUnreadable`: one of the rows could make the lock stricter, while nobody can say after how many days
+ * it would close, or on which app builds it closes in every country.
  */
-type PlusLockSaveBlock = "readOnly" | "clean" | "split" | "daysUnreadable" | "reason" | PlusLockDraftIssue;
+type PlusLockSaveBlock = "readOnly" | "clean" | "split" | NonNullable<ReturnType<typeof unreadableOf>> | "reason" | PlusLockDraftIssue;
 /** Why nothing can be saved now, or `null`. */
 export function plusLockSaveBlock(state: PlusLockEditorState, canManage: boolean, known: ReadonlySet<string> | null): PlusLockSaveBlock | null {
   if (!canManage) return "readOnly";
@@ -475,8 +490,8 @@ export function plusLockSaveBlock(state: PlusLockEditorState, canManage: boolean
   if (issue !== null) return issue;
   if (plusLockChangedKeys(state.authority, state.draft).length === 0) return "clean";
   if (plusLockSaveOrder(state.authority, state.draft) === null) return "split";
-  const { authority } = state;
-  if (authority.days.status === "unreadable" && plusLockPlan(authority, state.draft, "", () => "").some((command) => canTighten(authority, command))) return "daysUnreadable";
+  const { authority } = state, unreadable = unreadableOf(authority);
+  if (unreadable !== null && plusLockPlan(authority, state.draft, "", () => "").some((command) => canTighten(authority, command))) return unreadable;
   return state.reason.trim().length < PLUS_LOCK_REASON_MIN ? "reason" : null;
 }
 

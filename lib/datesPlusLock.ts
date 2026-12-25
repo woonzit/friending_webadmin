@@ -28,6 +28,8 @@ import { forcedStorefrontName, isForcedStorefront } from "@/lib/forcedVerificati
  * A read this console cannot vouch for (a switch row missing, a duplicate, another type, a value of the wrong shape)
  * is "unreadable": shown as such, never as off. Days that cannot be read leave the switches readable, but they are not "no
  * active days": until they can be read, or are not served at all, the card saves nothing that could make the lock stricter.
+ * The same of a gate build that cannot be read, and that is not "no build rule" (0). Core serves it with the switches, always:
+ * a read without its row does not say that there is no rule, only that nobody knows here.
  */
 
 export const PLUS_LOCK_GLOBAL = "dates_plus_lock_global";
@@ -79,7 +81,10 @@ export type PlusLockAuthority = {
   /** Of a row Core reports as invalid, what is in effect instead of the stored value; the same for the days. */
   switches: CountrySwitchValues;
   days: PlusLockDays;
-  /** From this app build on the lock applies in every country; 0: no build rule; `null`: Core did not say (readably). */
+  /**
+   * From this app build on the lock applies in every country; 0: no build rule. `null`: Core did not say (readably), which is
+   * no value: it is not equal to anything, nor to the `null` of another read (`sameSettings` in lib/datesPlusLockEditor.ts).
+   */
   gateBuild: number | null;
   /** The revision of each row the card can save; the days' only while they are `ready`. */
   revisions: Readonly<Partial<Record<PlusLockEditableKey, number>>>;

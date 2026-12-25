@@ -172,10 +172,10 @@ export default function DatesPlusLockCard({ read, canManage, onReload, readNow, 
           {/* Core may have stored a write whose answer is not here, or the last read is no use: nothing below is said to be in effect now. */}
           {unconfirmed && <p><strong>{t("lastConfirmed")}</strong></p>}
           {plusLockSummary(stored, locale).map((line) => <p key={line.message}>{summaryText(line)}</p>)}
-          {gateBuild === null && stored.switches.global && <p>{t("buildUnknown")}</p>}
         </div>
         {stored.days.status === "absent" && <p className="alert alert-info" role="status">{t("daysAbsent")}</p>}
         {stored.days.status === "unreadable" && <p className="alert alert-error" role="alert">{t("daysUnreadable")}</p>}
+        {gateBuild === null && <p className="alert alert-error" role="alert">{t("buildUnknown")}</p>}
         {!unconfirmed && stored.invalid.length > 0 && <p className="alert alert-warning" role="status">{t("invalidStored", { settings: stored.invalid.map(settingName).join(", ") })}</p>}
         {!unconfirmed && stored.invalid.includes(PLUS_LOCK_TRIGGER_DAYS_OVERRIDES) && <p className="alert alert-warning" role="status">{t("daysMapInvalid")}</p>}
         {/* A review says itself what became of the edits: "kept, save again" beside it would invite a quick save. */}
