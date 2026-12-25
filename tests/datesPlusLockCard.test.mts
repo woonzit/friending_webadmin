@@ -266,7 +266,7 @@ const ready = (values: Rows): PlusLockRead => ({ status: "ready", authority: aut
 function render(locale: string, props: Partial<Parameters<typeof DatesPlusLockCard>[0]> & { read: PlusLockRead }) {
   const errors: string[] = [];
   const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale, messages: messagesOf(locale), timeZone: "UTC", onError: (error: unknown) => errors.push(String(error)) },
-    createElement(DatesPlusLockCard, { canManage: true, onReload: async () => null, onWritten: () => undefined, initialVocabulary: VOCABULARY,
+    createElement(DatesPlusLockCard, { canManage: true, onReload: async () => null, latestRead: () => 0, onWritten: () => undefined, initialVocabulary: VOCABULARY,
       ...(props.read.status === "ready" ? { initialState: opened(props.read.authority) } : {}), ...props })));
   assert.deepEqual(errors, [], `${locale}: every message exists`);
   const t = createTranslator({ locale, messages: messagesOf(locale), namespace: "datesAdmin.configuration.plusLock" }) as (key: string, values?: Record<string, string | number>) => string;
@@ -405,7 +405,7 @@ async function mounted(core: FakeCore, run: (card: Mounted) => Promise<void>, re
   function Page() {
     const [read, setRead] = React.useState(core.read), [failed, setFailed] = React.useState(false);
     page.reload = async () => { page.reads += 1; const next = reads.answer(); setFailed(next === null); if (next !== null) setRead(next); return next; };
-    return createElement(DatesPlusLockCard, { read, canManage: failed ? null : true, onReload: () => page.reload(), onWritten: () => undefined, onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
+    return createElement(DatesPlusLockCard, { read, canManage: failed ? null : true, onReload: () => page.reload(), latestRead: () => 0, onWritten: () => undefined, onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
   }
   await inBrowser(answer, asked, async () => {
     let tree: ReactTestRenderer | undefined;
@@ -716,6 +716,28 @@ test("which command in doubt can make the lock stricter: only that one waits for
   // One country's number only: Hungary is free on older builds, so it depends on the build rule - and on whether it is known.
   for (const [gateBuild, stricter] of [[0, false], [252, true], [null, true]] as const) assert.equal(first(free, { rows: [row("HUN", "free", "2")] }, gateBuild), stricter, `build rule ${gateBuild}`);
   assert.equal(first(free, { rows: [row("HUN", "free", "20")] }, 252), false, "more days for one country");
+});
+
+test("which command could make the lock stricter whatever the other rows hold: only that one waits when the page has read since the plan", () => {
+  const waits = (values: Rows, patch: Partial<PlusLockDraft>, overtaken = true) => {
+    const state = reduce(edit(opened(authorityOf(values)), patch), { type: "reason", value: "A reason" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
+    assert.equal(queue.length, 1);
+    return plusLockReadFirst(state, queue, overtaken);
+  };
+  assert.equal(waits({ build: 252 }, { global: true }, false), false, "nothing was read since");
+  // All of it with the lock off, where no change of the other rows is stricter for anybody: it may be on by now.
+  const off: Rows = { build: 252, overrides: { HUN: false, USA: true }, countryDays: { DEU: 0, USA: 5 } }, base = plusLockDraft(authorityOf(off)).rows;
+  const change = (country: string, patch: Partial<PlusLockRow>) => ({ rows: base.map((item) => item.country === country ? { ...item, ...patch } : item) });
+  for (const [name, patch, stricter] of [
+    ["On", { global: true }, true], ["PLUS needed by default", { fallback: true }, true], ["fewer days", { days: "9" }, true], ["more days", { days: "11" }, false],
+    ["a free country is locked", change("HUN", { lock: "needed" }), true], ["a free country gets a number", change("HUN", { days: "30" }), true], ["a locked country is free", change("USA", { lock: "free" }), false],
+    ["fewer days for a country", change("USA", { days: "4" }), true], ["more days for a country", change("USA", { days: "6" }), false],
+    // The default may be anything by now: only what was the strictest answer already cannot become stricter with it.
+    ["a locked country follows the default", change("USA", { lock: "default" }), false], ["a country's own number goes", change("USA", { days: "" }), true],
+    ["a new free country", { rows: [...base, row("CAN", "free")] }, false], ["a new locked country", { rows: [...base, row("CAN", "needed")] }, true], ["a country without a day goes", { rows: base.filter((item) => item.country !== "DEU") }, false],
+  ] as Array<[string, Partial<PlusLockDraft>, boolean]>) assert.equal(waits(off, patch), stricter, name);
+  assert.equal(waits({ ...off, countryDays: [] }, { rows: base.filter((item) => item.country === "USA").map((item) => ({ ...item, days: "" })) }), true, "a free country follows the default");
+  assert.equal(waits(LIVE, { global: false }), false, "Off"); assert.equal(waits({ fallback: true }, { fallback: false }), false, "free by default");
 });
 
 test("a command in doubt is not delivered blind: the lock is not turned on where the settings are no longer what it was planned on", async () => {

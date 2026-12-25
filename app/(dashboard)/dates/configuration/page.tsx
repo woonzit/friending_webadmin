@@ -135,7 +135,7 @@ export default function DatesConfigurationPage() {
       adminCall("dates_reason_list", { scope }),
       adminCall("admin_me"),
     ]);
-    return () => {
+    return (order) => {
       const nextPrincipal = datesAdminPrincipal(identity);
       const nextReasons = projectDatesAdminReasons(reasonResponse, scope);
       if (!configuration?.success || !Array.isArray(configuration.settings) || !Array.isArray(configuration.activity_types) || !nextReasons || !nextPrincipal) {
@@ -149,7 +149,7 @@ export default function DatesConfigurationPage() {
       ));
       setLeaderboard(leaderboardSettings(configuration.settings));
       setTravelGate(readTravelGate(configuration));
-      const lock = plusLockSettings(configuration.settings);
+      const lock = { ...plusLockSettings(configuration.settings), order };
       setPlusLock(lock);
       setPlusLockRows((configuration.settings as Setting[]).filter((setting) => isPlusLockSettingKey(setting?.key)));
       setSupporterOffer(supporterOfferSettings<Setting>(configuration.settings));
@@ -227,7 +227,7 @@ export default function DatesConfigurationPage() {
 
       </>}
 
-      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} onWritten={reads.written} onHoldChange={setPlusLockHold} />}
+      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} latestRead={reads.latest} onWritten={reads.written} onHoldChange={setPlusLockHold} />}
 
       {ready && <>
       <DatesTravelGateCard read={travelGate} operator={principal.email} reload={loadAfterSave} saved={() => success(t("settingSaved"))} />

@@ -85,7 +85,8 @@ export type PlusLockAuthority = {
   /** The rows whose stored value Core reports as invalid: the next save writes them whatever else changed. */
   invalid: readonly PlusLockEditableKey[];
 };
-export type PlusLockRead = { status: "absent" } | { status: "unreadable" } | { status: "ready"; authority: PlusLockAuthority };
+/** `order`: which of the page's reads this is (lib/orderedReads.ts); only the page knows it. */
+export type PlusLockRead = ({ status: "absent" } | { status: "unreadable" } | { status: "ready"; authority: PlusLockAuthority }) & { order?: number };
 
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 const storefront = (code: string) => /^[A-Z]{3}$/.test(code) && code !== "ALL";

@@ -24,13 +24,15 @@ const REVIEW_TEXT = { changed: "reviewChanged", unread: "reviewUnread", retryCha
  * The settings behind it are rows of the Dates configuration, read by the page and saved here under one reason, one
  * command per changed row (lib/datesPlusLock.ts says what the rows are, lib/datesPlusLockEditor.ts holds the rules).
  */
-export default function DatesPlusLockCard({ read, canManage, onReload, onWritten, onHoldChange, initialState = PLUS_LOCK_EDITOR_INITIAL, initialVocabulary }: {
+export default function DatesPlusLockCard({ read, canManage, onReload, latestRead, onWritten, onHoldChange, initialState = PLUS_LOCK_EDITOR_INITIAL, initialVocabulary }: {
   /** The lock's rows of the page's last successful configuration read. */
   read: PlusLockRead;
   /** `null`: the page's last read failed, so what this operator may do is not known. Nothing is written then. */
   canManage: boolean | null;
   /** Reads the configuration again; the answer arrives as a new `read`, and is returned: a save goes on only from it. `null`: no answer. */
   onReload: () => Promise<PlusLockRead | null>;
+  /** The number (`order`) of the last read that the page has asked for, by this card or not, answered or not, as of this very moment. */
+  latestRead: () => number;
   /** Told after every command, whatever came back: the reads that the page started before may be out of date. */
   onWritten: () => void;
   /** Told whenever the card starts or stops holding unsaved edits or a save in doubt, so that the page does not unmount it. */
@@ -62,9 +64,9 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onWritten
   const authority = read.status === "ready" ? read.authority : null;
   useEffect(() => {
     if (authority === null) return;
-    dispatch({ type: "authority", authority, force: forceNext.current });
+    dispatch({ type: "authority", authority, order: read.order, force: forceNext.current });
     forceNext.current = false;
-  }, [authority]);
+  }, [authority, read.order]);
 
   const hold = plusLockHold(state);
   useEffect(() => { onHoldChange?.(hold); }, [hold, onHoldChange]);
@@ -97,27 +99,31 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onWritten
     saveInFlight.current = true;
     forceNext.current = false;
     // The editor's state as this save moves it, ahead of the next render; no other action changes a busy editor.
-    let now = state, read = false;
+    let now = state, readLast = false;
     const act = (action: PlusLockEditorAction) => { now = plusLockEditorReducer(now, action); dispatch(action); };
-    const send = () => act({ type: "saveStarted", queue: plusLockSaveQueue(now, canManage === true, known, () => createAdminIdempotencyKey("plus-lock")) });
+    const plan = () => plusLockSaveQueue(now, canManage === true, known, () => createAdminIdempotencyKey("plus-lock"));
     setSaving(true);
-    if (plusLockReadFirst(now)) act({ type: "checkStarted" }); else send();
+    const queue = plan();
+    act(plusLockReadFirst(now, queue, (read.order ?? 0) > now.basis) ? { type: "checkStarted" } : { type: "saveStarted", queue });
     while (now.busy) {
       if (now.check) {
-        // Around a repeated command: the current settings first. Only if they are the expected ones the command goes out
-        // again, and after it the rest, planned anew.
+        // The current settings first: around a repeated command, and before the rest of a save that the page has asked for a
+        // read since. Only if they are the expected ones the command goes out again, and the rest, planned anew.
         let current: PlusLockRead | null = null;
-        try { current = await onReload(); } catch { current = null; }
-        read = true;
+        // Not on an answer that another read has overtaken by now.
+        do { try { current = await onReload(); } catch { current = null; } } while (current?.order !== undefined && latestRead() > current.order);
+        readLast = true;
         act({ type: "checked", read: current });
-        if (now.outcome === null) send();
+        if (now.outcome === null) act({ type: "saveStarted", queue: plan() });
       } else {
         // A call that fails without an answer is an answer that did not arrive: the outcome is unknown.
         let response: unknown = null;
         try { response = await adminCall("dates_configuration_save", now.queue[0]); } catch { response = null; }
-        read = false;
+        readLast = false;
+        // Where the page's last read is no use the save stops below, without another one.
+        const overtaken = !stopWriting.current && latestRead() > now.basis;
         onWritten();
-        act({ type: "commandAnswered", response });
+        act({ type: "commandAnswered", response, overtaken });
         if (now.busy && !now.check && stopWriting.current) act({ type: "stopped" });
       }
     }
@@ -125,7 +131,7 @@ export default function DatesPlusLockCard({ read, canManage, onReload, onWritten
     saveInFlight.current = false;
     // An answered save is followed by a read of the page's configuration: the stored revisions after a save, the
     // current values after a refusal (the edits stay). An outcome in doubt is settled by its own command, not by a read.
-    if (!read && now.queue.length === 0) void onReload();
+    if (!readLast && now.queue.length === 0) void onReload();
   }
 
   function summaryText(line: PlusLockSummaryLine): string {
