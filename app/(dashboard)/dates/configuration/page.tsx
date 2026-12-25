@@ -124,14 +124,16 @@ export default function DatesConfigurationPage() {
   selectedScope.current = scope;
 
   /**
-   * Reads the page and shows it. Returns the PLUS lock's rows of this read (of the newest one, if it was overtaken), for
-   * a save of its card that must know what is stored now; `null`: no answer.
+   * Reads the page and shows it when all of it is here. Returns the PLUS lock's rows of this read then (of the newest one,
+   * if it was overtaken); `null`: no answer. `onLock` is told these rows as soon as the configuration itself is here.
    */
-  const load = useCallback((): Promise<PlusLockRead | null> => reads.read(async () => {
+  const load = useCallback((onLock?: (lock: PlusLockRead | null) => void): Promise<PlusLockRead | null> => reads.read(async () => {
     if (!loaded.current) setState("loading");
     const scope = selectedScope.current;
+    const order = reads.latest(), configurationAnswer = adminCall("dates_configuration");
+    if (onLock) void configurationAnswer.then((configuration) => onLock(configuration?.success ? { ...plusLockSettings(configuration.settings), order } : null));
     const [configuration, reasonResponse, identity] = await Promise.all([
-      adminCall("dates_configuration"),
+      configurationAnswer,
       adminCall("dates_reason_list", { scope }),
       adminCall("admin_me"),
     ]);
@@ -162,6 +164,11 @@ export default function DatesConfigurationPage() {
       return lock;
     };
   }), [reads]);
+  /**
+   * For a command of the PLUS lock's card that is sent only if the settings are still the expected ones: a read of the page
+   * that starts now, and its lock rows without waiting for the reasons and the operator, while they would be getting older.
+   */
+  const readLockNow = useCallback(() => new Promise<PlusLockRead | null>((resolve, reject) => { load(resolve).catch(reject); }), [load]);
   /** The read that follows an answered save: the reads that started before the answer are out of date. */
   const loadAfterSave = useCallback(async () => { reads.written(); await load(); }, [load, reads]);
 
@@ -227,7 +234,7 @@ export default function DatesConfigurationPage() {
 
       </>}
 
-      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} latestRead={reads.latest} onWritten={reads.written} onHoldChange={setPlusLockHold} />}
+      {(ready || plusLockHold) && <DatesPlusLockCard read={plusLock} canManage={ready ? canManageConfiguration : null} onReload={load} readNow={readLockNow} latestRead={reads.latest} onWritten={reads.written} onHoldChange={setPlusLockHold} />}
 
       {ready && <>
       <DatesTravelGateCard read={travelGate} operator={principal.email} reload={loadAfterSave} saved={() => success(t("settingSaved"))} />

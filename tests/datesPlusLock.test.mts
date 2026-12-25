@@ -55,7 +55,7 @@ test("a Core that serves none of the rows: no card, and nothing else changes; th
   assert.match(page, /const lock = \{ \.\.\.plusLockSettings\(configuration\.settings\), order \};\s+setPlusLock\(lock\);/);
   // The card gets that very read back when it asks for one, and stays on the page while it holds something.
   assert.match(page, /setState\("error"\);\s+return null;/); assert.match(page, /setState\("ready"\);\s+return lock;/);
-  assert.match(page, /\(ready \|\| plusLockHold\) && <DatesPlusLockCard read=\{plusLock\} canManage=\{ready \? canManageConfiguration : null\} onReload=\{load\} latestRead=\{reads\.latest\} onWritten=\{reads\.written\} onHoldChange=\{setPlusLockHold\} \/>/);
+  assert.match(page, /\(ready \|\| plusLockHold\) && <DatesPlusLockCard read=\{plusLock\} canManage=\{ready \? canManageConfiguration : null\} onReload=\{load\} readNow=\{readLockNow\} latestRead=\{reads\.latest\} onWritten=\{reads\.written\} onHoldChange=\{setPlusLockHold\} \/>/);
   const served = readWith(lockRows());
   assert.equal(served.length, 60);
   assert.deepEqual(served.slice(54), JSON.parse(JSON.stringify(lockRows())), "the bridge's projection keeps every field of the six rows");

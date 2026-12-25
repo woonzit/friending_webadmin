@@ -26,7 +26,8 @@ import { forcedStorefrontName, isForcedStorefront } from "@/lib/forcedVerificati
  * rolled back to it, still serves the switches: the card then has no days, and says that the lock closes at once.
  *
  * A read this console cannot vouch for (a switch row missing, a duplicate, another type, a value of the wrong shape)
- * is "unreadable": shown as such, never as off. Days that cannot be read leave the switches as they are.
+ * is "unreadable": shown as such, never as off. Days that cannot be read leave the switches readable, but they are not "no
+ * active days": until they can be read, or are not served at all, the card saves nothing that could make the lock stricter.
  */
 
 export const PLUS_LOCK_GLOBAL = "dates_plus_lock_global";

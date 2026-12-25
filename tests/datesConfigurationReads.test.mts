@@ -6,15 +6,17 @@ import { act, create, type ReactTestInstance, type ReactTestRenderer } from "rea
 import { NextIntlClientProvider } from "next-intl";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import DatesConfigurationPage from "../app/(dashboard)/dates/configuration/page.tsx";
+import DatesPlusLockCard from "../components/DatesPlusLockCard.tsx";
 import { projectDatesAdminBody } from "../lib/datesAdminProjection.ts";
-import { PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES } from "../lib/datesPlusLock.ts";
+import { PLUS_LOCK_GLOBAL, PLUS_LOCK_LIVE_EVENTS, PLUS_LOCK_LIVE_EVENTS_OVERRIDES, PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES } from "../lib/datesPlusLock.ts";
 import { createOrderedReads } from "../lib/orderedReads.ts";
 import type { PlusLockCommand } from "../lib/datesPlusLockEditor.ts";
 import { DEFAULT, EN, RETRY, SAVE, copy, fakeCore, hand, inBrowser, say, text, written, type FakeCore } from "./support/plusLockCore.mts";
 import { CONFIGURATION } from "./support/plusLockRows.mts";
 
-// D-173, W08 and W11: the reads of AreYouIn -> Configuration overlap each other and its saves. Here the real page is mounted, on a
-// Core whose answers can be held back one by one.
+// D-173, W08 and W10 to W12: the reads of AreYouIn -> Configuration overlap each other and its saves, and a command that can make the
+// PLUS lock stricter waits for a read of its own ("read before tighten", lib/datesPlusLockEditor.ts). Here the real page is mounted, on
+// a Core whose answers can be held back one by one.
 Object.assign(globalThis, { React, IS_REACT_ACT_ENVIRONMENT: true });
 const fixture = (path: string) => JSON.parse(readFileSync(new URL(`./fixtures/${path}`, import.meta.url), "utf8"));
 // GENUINE bodies; the principal is DERIVED (an administrator of the consoles with the one capability the card asks for).
@@ -112,13 +114,16 @@ test("a refresh that began before a save and ends after it does not bring the ol
       if (last === "the refresh") page.holding.clear();
       await page.card().setGlobal(true); await page.card().reason("Launch"); await page.card().press(SAVE);
       page.card().shows("saved");
-      // The refresh has read Off at revision 0, from before the save.
+      // The refresh has read Off at revision 0, from before the save, and so has the read that the command itself waited for.
       if (last === "the read after the save") {
-        await page.held[0].release();
-        assert.equal(page.card().global().props.checked, true); page.card().shows("saved"); page.card().hides("summaryOff");
-        await page.held[1].release();
+        assert.equal(page.held.length, 3);
+        for (const early of [0, 1]) {
+          await page.held[early].release();
+          assert.equal(page.card().global().props.checked, true); page.card().shows("saved"); page.card().hides("summaryOff");
+        }
+        await page.held[2].release();
       } else await page.held[0].release();
-      assert.deepEqual([page.card().global().props.checked, await page.help(), page.reads(), page.failed()], [true, ON, 3, false], last);
+      assert.deepEqual([page.card().global().props.checked, await page.help(), page.reads(), page.failed()], [true, ON, 4, false], last);
       page.card().shows("saved"); page.card().shows("summaryGate", { build: 252 }); page.card().hides("summaryOff");
       assert.deepEqual([core.rows[0].value, core.rows[0].revision], [true, 1]);
 
@@ -155,7 +160,7 @@ test("a read that began before a save does not count as the one that is asked fo
   const other = fakeCore({ build: 252, days: 0 }, (_, at) => at === 0 ? "lost" : "answered");
   await onPage(other, async (page) => {
     await page.card().setDays(DEFAULT, "10"); await page.card().setGlobal(true); await page.card().reason("Ten days, then on"); await page.card().press(SAVE);
-    page.holding.add("admin_me"); await page.card().press(RETRY);
+    page.holding.add("dates_configuration"); await page.card().press(RETRY);
     assert.deepEqual([other.sent.length, page.held.length], [2, 1], "waiting for the check");
     // Somebody sets the number back while the check is on its way; a Refresh that began after that sees it.
     page.holding.clear(); other.write(PLUS_LOCK_TRIGGER_DAYS, 0); await page.refresh();
@@ -166,16 +171,16 @@ test("a read that began before a save does not count as the one that is asked fo
 });
 
 test("a read that a save made out of date is asked again, for the reasons that are selected then", async () => {
-  const core = fakeCore({ build: 252 });
+  const core = fakeCore({ global: true, build: 252 }, () => "lost");
   await onPage(core, async (page) => {
     page.holding.add("dates_reason_list"); await page.setScope("message"); page.holding.clear();
-    // The save ends in doubt, so no read of its own follows it.
-    await page.card().setGlobal(true); await page.card().reason("Launch");
+    // The save ends in doubt, so no read of its own follows it; and what turns the lock off does not wait for one.
+    await page.card().setGlobal(false); await page.card().reason("Off");
     page.holding.add("dates_configuration_save"); await page.card().press(SAVE); page.holding.clear();
     const [scoped, save] = page.held;
     await save.release(); await scoped.release();
     assert.deepEqual(page.requests.filter(({ path }) => path === "dates_reason_list").map(({ body }) => body.scope), ["all", "message", "message"]);
-    assert.deepEqual([page.failed(), page.card().global().props.checked, await page.help()], [false, true, ON]);
+    assert.deepEqual([page.failed(), page.card().global().props.checked, await page.help()], [false, false, OFF]);
   });
 });
 
@@ -213,23 +218,26 @@ test("a running save does not turn the lock on after the page has read that the 
       assert.deepEqual(written(core.sent.slice(1)), [[PLUS_LOCK_GLOBAL, true, 0]]); page.card().shows("saved");
     });
   }
-  // The page could not read at all: nothing more is sent either, also when it can read again by the time of the answer.
-  for (const failing of [true, false]) {
+  // The page could not read at all: nothing more is sent either. If it can read again by the time of the answer, it is the command's
+  // own read that decides: On follows the ten days it was planned on, and stays away from a Core that has none.
+  for (const later of ["fails still", "reads the same", "reads the rollback"] as const) {
     const core = fakeCore({ build: 252, days: 0 });
     await onPage(core, async (page) => {
       await tenDaysThenOn(page);
-      page.control.failing = true; await page.refresh(); page.control.failing = failing; await page.held[0].release();
-      assert.deepEqual([page.failed(), page.reads(), core.sent.length, page.card().global().props.checked], [failing, 3, 1, true]);
-      page.card().shows(failing ? "reviewUnread" : "reviewRest"); page.card().shows("savedSoFar", { settings: TEN_DAYS });
-      page.control.failing = false; core.rollBack(); await (failing ? page.retry() : page.refresh());
-      page.card().shows("daysAbsent"); page.card().shows(failing ? "reviewChanged" : "rebased"); assert.equal(core.sent.length, 1);
+      page.control.failing = true; await page.refresh(); page.control.failing = later === "fails still"; if (later === "reads the rollback") core.rollBack();
+      assert.equal(page.failed(), true); await page.held[0].release();
+      assert.deepEqual([page.failed(), core.sent.length, stored(core, PLUS_LOCK_GLOBAL), page.card().global().props.checked], later === "fails still" ? [true, 1, [false, 0], true] : later === "reads the same" ? [false, 2, [true, 1], true] : [false, 1, [false, 0], true], later);
+      if (later === "reads the same") return page.card().shows("saved");
+      page.card().shows(later === "fails still" ? "reviewUnread" : "reviewChanged"); page.card().shows("savedSoFar", { settings: TEN_DAYS });
+      if (later === "fails still") { page.control.failing = false; core.rollBack(); await page.retry(); page.card().shows("reviewChanged"); }
+      page.card().shows("daysAbsent"); assert.equal(core.sent.length, 1);
     });
   }
   // The settings are read again, still as expected, but by then the page has asked for one more read: that is the one that counts.
   const twice = fakeCore({ build: 252, days: 0 });
   await onPage(twice, async (page) => {
     await tenDaysThenOn(page); await page.refresh();
-    page.holding.add("admin_me"); await page.held[0].release();
+    page.holding.add("dates_configuration"); await page.held[0].release();
     assert.deepEqual([page.held.length, twice.sent.length], [2, 1], "waiting for the settings");
     twice.rollBack(); await page.refresh(); page.holding.clear();
     await page.held[1].release();
@@ -246,31 +254,40 @@ test("a running save does not turn the lock on after the page has read that the 
   });
 });
 
-test("a running save goes on: without a read in between at once, after one that shows the same settings when they were read again", async () => {
-  // Drawn late: the browser draws nothing before the save is complete, so the card is handed the read in the middle after its writes.
-  for (const read of ["none", "the same", "the same, drawn late"] as const) {
-    const refreshed = read !== "none";
+test("an ordinary save: a read, then its command, for each command that can make the lock stricter, and it completes", async () => {
+  /** The reads of the settings and the commands, in the order in which they left the browser, from the request `since` on. */
+  const sequence = (page: Awaited<ReturnType<typeof eyes>>, since: number) => page.requests.slice(since).filter(({ path }) => path.startsWith("dates_configuration")).map(({ path, body }) => path === "dates_configuration" ? "read" : body.key);
+  const stricter = fakeCore({ build: 252, days: 10, overrides: { USA: true }, countryDays: { USA: 5 } });
+  await onPage(stricter, async (page) => {
+    const before = page.requests.length;
+    await page.card().setDays(DEFAULT, "7"); await page.card().setDays("United States", "3"); await page.card().setLock(DEFAULT, "needed"); await page.card().setGlobal(true); await page.card().reason("Stricter in every row"); await page.card().press(SAVE);
+    assert.deepEqual(sequence(page, before), ["read", PLUS_LOCK_TRIGGER_DAYS, "read", PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, "read", PLUS_LOCK_LIVE_EVENTS, "read", PLUS_LOCK_GLOBAL, "read"]);
+    assert.deepEqual(stricter.rows.map((item) => item.revision), [1, 1, 0, 0, 1, 1]); page.card().shows("saved"); assert.equal(await page.help(), ON);
+  });
+  // With and without a refresh in the middle that shows the same settings. Drawn late: the browser draws nothing before the save is
+  // complete, so the card is handed the reads in the middle after its writes.
+  for (const refresh of ["none", "the same", "the same, drawn late"] as const) {
     const core = fakeCore({ build: 252, days: 0 });
     await onPage(core, async (page) => {
-      await page.refresh(); // before the save, and nothing new: the save is planned on this one
-      const before = page.reads();
+      await page.refresh(); // before the save, and nothing new
+      const before = page.requests.length;
       await page.card().setDays("United States", "5"); await tenDaysThenOn(page);
-      if (refreshed) await page.refresh();
+      if (refresh !== "none") await page.refresh();
       // The read after the whole save is held: what the card says until then is what the save has written, not an older read.
-      const readsAtSend: number[] = [], command = core.command;
-      core.command = async (sent) => { readsAtSend.push(page.reads() - before); page.holding.add("admin_me"); return command(sent); };
-      if (read === "the same, drawn late") await act(async () => { page.held[0].hand(); for (let turn = 0; page.held.length === 1 && turn < 500; turn++) await settled(); });
+      const command = core.command; core.command = async (sent) => { if (sent.key === PLUS_LOCK_GLOBAL) page.holding.add("admin_me"); return command(sent); };
+      if (refresh === "the same, drawn late") await act(async () => { page.held[0].hand(); for (let turn = 0; page.held.length === 1 && turn < 500; turn++) await settled(); });
       else await page.held[0].release();
       assert.equal(page.held.length, 2, "the read after the save is on its way");
       assert.deepEqual(written(core.sent), [[PLUS_LOCK_TRIGGER_DAYS, 10, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":5}', 0], [PLUS_LOCK_GLOBAL, true, 0]]);
       assert.equal(new Set(core.sent.map((sent) => sent.idempotency_key)).size, 3);
-      assert.deepEqual(readsAtSend, refreshed ? [2, 2] : [0, 0], "read again only where the page has read since, and once");
+      // More days in general can only open events: that command leaves at once, the other two after a read of their own.
+      assert.deepEqual(sequence(page, before), [PLUS_LOCK_TRIGGER_DAYS, ...(refresh === "none" ? [] : ["read"]), "read", PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, "read", PLUS_LOCK_GLOBAL, "read"]);
       for (const last of [false, true]) {
         page.card().shows("saved"); page.card().shows("summaryDays", { days: 10 }); page.card().hides("summaryOff");
         assert.deepEqual([page.card().global().props.checked, page.card().days(DEFAULT).props.value], [true, "10"]);
         if (!last) await page.held[1].release();
       }
-      assert.deepEqual([page.reads() - before, page.failed(), await page.help()], [refreshed ? 3 : 1, false, ON]);
+      assert.deepEqual([page.failed(), await page.help()], [false, ON]);
     });
   }
 });
@@ -284,7 +301,7 @@ test("a running save goes on with what can only open events, whatever the page h
     core.write(PLUS_LOCK_LIVE_EVENTS, true); await page.refresh();
     const readsAtSend: number[] = [], command = core.command; core.command = async (sent) => { readsAtSend.push(page.reads()); return command(sent); };
     await page.held[0].release();
-    assert.deepEqual([written(core.sent), readsAtSend], [[[PLUS_LOCK_TRIGGER_DAYS, 10, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":20}', 0]], [2]], "sent without another read");
+    assert.deepEqual([written(core.sent), readsAtSend], [[[PLUS_LOCK_TRIGGER_DAYS, 10, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":20}', 0]], [2]], "sent without a read");
     page.card().shows("summaryDays", { days: 10 }); assert.deepEqual([page.reads(), page.card().lock(DEFAULT).props.value], [3, "needed"]);
   });
   // Planned while the lock was off: no days for the United States. The page has read that it was turned on.
@@ -316,5 +333,177 @@ test("a save does not start from settings that the page has already read to be o
     await page.card().setDays(DEFAULT, "0"); await page.card().reason("While it is off"); await page.card().press(SAVE);
     doubt.write(PLUS_LOCK_GLOBAL, true); await page.refresh(); await page.card().press(RETRY);
     assert.deepEqual([doubt.sent.length, stored(doubt, PLUS_LOCK_TRIGGER_DAYS)], [1, [10, 0]]); page.card().shows("reviewRetryChanged");
+  });
+});
+
+/** One operator: the lock is Off with ten days; On, with a reason, not saved yet. */
+async function on(page: Awaited<ReturnType<typeof eyes>>) { await page.card().setGlobal(true); await page.card().reason("Turn on after ten days"); }
+/** Nothing left, the settings after the rollback are what the card shows, and it is up to the operator. */
+function rolledBack(page: Awaited<ReturnType<typeof eyes>>, core: FakeCore, name: string) {
+  assert.deepEqual([core.sent.length, stored(core, PLUS_LOCK_GLOBAL)], [0, [false, 0]], `${name}: no command left the browser`);
+  page.card().shows("reviewChanged"); page.card().shows("savedNothing"); page.card().shows("daysAbsent"); page.card().shows("summaryOff"); page.card().hides("saved"); page.card().hides("rebased");
+  assert.deepEqual([page.card().global().props.checked, page.card().days(DEFAULT), page.card().button(SAVE).props.disabled], [true, undefined, false], name);
+}
+
+test("the first command of a save does not outrun a refresh that has the settings already and waits for the rest of the page", async () => {
+  // W12. Core is rolled back; the refresh has been told so, and waits for the operator or for the reasons.
+  for (const rest of ["admin_me", "dates_reason_list"]) for (const release of ["after the save", "never"] as const) {
+    const core = fakeCore({ build: 252, days: 10 });
+    await onPage(core, async (page) => {
+      await on(page); core.rollBack();
+      page.holding.add(rest); await page.refresh(); page.holding.clear();
+      assert.equal(page.card().days(DEFAULT).props.value, "10", "the card still shows the ten days");
+      await page.card().press(SAVE);
+      rolledBack(page, core, `${rest} ${release}`);
+      if (release === "after the save") await page.held[0].release();
+      rolledBack(page, core, `${rest} ${release}`); assert.equal(page.failed(), false);
+      // A new, explicit Save is on the settings the card shows now: it says that this Core locks at once.
+      await page.card().press(SAVE);
+      assert.deepEqual(written(core.sent), [[PLUS_LOCK_GLOBAL, true, 0]]); page.card().shows("saved");
+    });
+  }
+  // Two clicks that the same drawing answered are one save.
+  const twice = fakeCore({ build: 252, days: 10 });
+  await onPage(twice, async (page) => {
+    await on(page); const before = page.reads(), { onClick } = page.card().button(SAVE).props;
+    await act(async () => { onClick(); onClick(); });
+    assert.deepEqual([written(twice.sent), page.reads() - before], [[[PLUS_LOCK_GLOBAL, true, 0]], 2]); page.card().shows("saved");
+  });
+  // Every answer of the refresh is still held when Save is pressed, and so is the rest of the save's own read.
+  const slow = fakeCore({ build: 252, days: 10 });
+  await onPage(slow, async (page) => {
+    await on(page); slow.rollBack(); page.holding.add("admin_me"); await page.refresh(); await page.card().press(SAVE);
+    rolledBack(page, slow, "both held"); assert.equal(page.held.length, 2);
+    for (const held of page.held) { await held.release(); rolledBack(page, slow, "both held"); }
+  });
+});
+
+test("the first command of a save does not go by what is drawn, when the page has read something else a moment ago", async () => {
+  // W12, second form: the read is complete and Save is pressed within one batch, before anything of it is drawn.
+  for (const read of ["asked for by the card", "a refresh"] as const) {
+    const core = fakeCore({ build: 252, days: 10 });
+    await onPage(core, async (page) => {
+      await on(page); core.rollBack();
+      if (read === "a refresh") { page.holding.add("admin_me"); await page.refresh(); page.holding.clear(); }
+      await act(async () => {
+        if (read === "a refresh") { page.held[0].hand(); for (let turn = 0; turn < 50; turn++) await settled(); }
+        else assert.equal((await page.root.findByType(DatesPlusLockCard).props.onReload()).authority.days.status, "absent");
+        assert.equal(page.card().days(DEFAULT).props.value, "10", "not drawn yet");
+        await page.card().button(SAVE).props.onClick();
+      });
+      rolledBack(page, core, read);
+    });
+  }
+});
+
+test("a command waits for a read of its own: not for one that started before, and not for the rest of the page", async () => {
+  // The refresh was told ten days, and its answer is on its way while Core is rolled back. It answers after the save's own read, or before.
+  for (const first of ["the refresh", "the save's read"] as const) {
+    const core = fakeCore({ build: 252, days: 10 });
+    await onPage(core, async (page) => {
+      await on(page); page.holding.add("dates_configuration"); await page.refresh(); core.rollBack(); await page.card().press(SAVE);
+      assert.deepEqual([page.held.length, core.sent.length], [2, 0]);
+      for (const at of first === "the refresh" ? [0, 1] : [1, 0]) { await page.held[at].release(); assert.equal(core.sent.length, 0, first); }
+      rolledBack(page, core, first);
+    });
+  }
+  // The page asks once more while the save's read is on its way with the old settings: that later one is told of the rollback, so it counts.
+  const later = fakeCore({ build: 252, days: 10 });
+  await onPage(later, async (page) => {
+    await on(page); page.holding.add("dates_configuration"); await page.card().press(SAVE); page.holding.clear();
+    later.rollBack(); page.holding.add("admin_me"); await page.refresh(); page.holding.clear();
+    await page.held[0].release(); rolledBack(page, later, "a later refresh");
+  });
+  // Who the operator is and the reasons do not decide it: the settings must not get older while the page waits for them.
+  const prompt = fakeCore({ build: 252, days: 10 });
+  await onPage(prompt, async (page) => {
+    await on(page); page.holding.add("admin_me").add("dates_reason_list"); await page.card().press(SAVE);
+    assert.deepEqual(written(prompt.sent), [[PLUS_LOCK_GLOBAL, true, 0]]); page.card().shows("saved");
+  });
+  // No answer: nothing is sent, the edit stays, and the next good read of the page makes it possible again.
+  const silent = fakeCore({ build: 252, days: 10 });
+  await onPage(silent, async (page) => {
+    await on(page); page.control.failing = true; await page.card().press(SAVE);
+    assert.deepEqual([silent.sent.length, page.failed(), page.card().global().props.checked, page.card().button(SAVE).props.disabled], [0, true, true, true]); page.card().shows("reviewUnread"); page.card().shows("savedNothing"); page.card().shows("lastConfirmed");
+    page.control.failing = false; await page.retry(); page.card().hides("reviewUnread"); await page.card().press(SAVE);
+    assert.deepEqual(written(silent.sent), [[PLUS_LOCK_GLOBAL, true, 0]]); page.card().shows("saved");
+  });
+});
+
+test("one day row without the other is not a Core without active days: nothing that can make the lock stricter is sent", async () => {
+  for (const missing of [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]) {
+    // Before the first command, before a later one, and before the repeat of one in doubt; and where the card knew of a Core without active days.
+    for (const when of ["first", "later", "repeat", "none before"] as const) {
+      const core = fakeCore({ build: 252, days: when === "later" ? 0 : 10 }, () => when === "repeat" ? "dropped" : "answered"); if (when === "none before") core.rollBack();
+      await onPage(core, async (page) => {
+        if (when === "later") await tenDaysThenOn(page); else await on(page);
+        if (when === "repeat") await page.card().press(SAVE);
+        core.rollForward(); core.rollBack(missing);
+        if (when === "later") await page.held[0].release(); else await page.card().press(when === "repeat" ? RETRY : SAVE);
+        const sent = when === "first" || when === "none before" ? 0 : 1, name = `${when}, ${missing}`;
+        assert.deepEqual([core.sent.length, stored(core, PLUS_LOCK_GLOBAL), page.card().global().props.checked], [sent, [false, 0], true], name);
+        page.card().shows(when === "repeat" ? "reviewRetryChanged" : "reviewChanged"); page.card().shows("daysUnreadable"); page.card().hides("daysAbsent");
+        // Not by a second Save either, as long as it is like that; a readable pair, or none, makes it the operator's decision again.
+        page.card().shows("block.daysUnreadable"); assert.equal(page.card().button(SAVE).props.disabled, true); await page.card().press(SAVE); assert.equal(core.sent.length, sent, name);
+        core.rollForward(); await page.refresh(); page.card().hides("block.daysUnreadable"); assert.equal(page.card().button(SAVE).props.disabled, false);
+      });
+    }
+  }
+  // Broken from the start: what opens events is saved, without a read; what could lock is not.
+  const core = fakeCore({ global: true, fallback: true, build: 252 }); core.rollBack(PLUS_LOCK_TRIGGER_DAYS);
+  await onPage(core, async (page) => {
+    await page.card().setLock(DEFAULT, "free"); await page.card().setLock("Canada", "free"); await page.card().reason("Open");
+    page.card().hides("block.daysUnreadable"); assert.equal(page.card().button(SAVE).props.disabled, false);
+    await page.card().press(SAVE);
+    assert.deepEqual(written(core.sent), [[PLUS_LOCK_LIVE_EVENTS_OVERRIDES, '{"CAN":false,"GBR":true,"USA":true}', 0], [PLUS_LOCK_LIVE_EVENTS, false, 0]]); page.card().shows("saved");
+    await page.card().setLock("Canada", "needed"); await page.card().reason("Close"); page.card().shows("block.daysUnreadable"); await page.card().press(SAVE); assert.equal(core.sent.length, 2);
+  });
+});
+
+test("what a command can do is judged alone: a country that gives up its own answer waits for a read, although the general one was looser", async () => {
+  // Hungary gives up its 5 days for the general 10, or its own Free while everywhere is free. Meanwhile another operator has made the general answer the strictest.
+  for (const [name, values, theirs] of [["days", { global: true, build: 252, days: 10, overrides: { HUN: true }, countryDays: { HUN: 5 } }, [PLUS_LOCK_TRIGGER_DAYS, 0]],
+    ["lock", { global: true, build: 0, days: 0, overrides: { HUN: false } }, [PLUS_LOCK_LIVE_EVENTS, true]]] as const) for (const fate of ["answered", "dropped"] as const) {
+    const core = fakeCore(values, (_, at) => at === 0 ? fate : "answered");
+    await onPage(core, async (page) => {
+      if (name === "days") await page.card().setDays("Hungary", ""); else await act(async () => { page.card().group("Hungary").findAllByType("button")[0].props.onClick(); });
+      await page.card().reason("Hungary follows the default");
+      if (fate === "dropped") await page.card().press(SAVE);
+      core.write(theirs[0], theirs[1]);
+      await page.card().press(fate === "dropped" ? RETRY : SAVE);
+      assert.equal(core.sent.length, fate === "dropped" ? 1 : 0, `${name} ${fate}`); page.card().shows(fate === "dropped" ? "reviewRetryChanged" : "reviewChanged");
+      assert.deepEqual(stored(core, name === "days" ? PLUS_LOCK_TRIGGER_DAYS_OVERRIDES : PLUS_LOCK_LIVE_EVENTS_OVERRIDES), [name === "days" ? { HUN: 5 } : { HUN: false }, 0]);
+    });
+  }
+});
+
+test("a save that can only open events sends its commands without a read, also while the page cannot be read", async () => {
+  const values = { global: true, build: 252, days: 5, overrides: { HUN: true, USA: true }, countryDays: { USA: 3 } };
+  const OPENING: Array<[string, unknown, number]> = [[PLUS_LOCK_TRIGGER_DAYS, 10, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":20}', 0], [PLUS_LOCK_LIVE_EVENTS_OVERRIDES, '{"HUN":false,"USA":true}', 0]];
+  // Nothing in between; reads fail from before Save; and one that fails, or finds the switches unreadable, while the save is running.
+  for (const reads of ["work", "fail", "fail in the middle", "unreadable in the middle"] as const) {
+    const core = fakeCore(values);
+    await onPage(core, async (page) => {
+      await page.card().setDays(DEFAULT, "10"); await page.card().setDays("United States", "20"); await page.card().setLock("Hungary", "free"); await page.card().reason("More days");
+      const before = page.reads(); page.control.failing = reads === "fail";
+      if (reads.endsWith("middle")) {
+        page.holding.add("dates_configuration_save"); await page.card().press(SAVE); page.holding.clear();
+        const broken = core.rows[0].type; if (reads === "fail in the middle") page.control.failing = true; else core.rows[0].type = "text";
+        await page.refresh(); core.rows[0].type = broken; await page.held[0].release();
+      } else await page.card().press(SAVE);
+      assert.deepEqual(written(core.sent), OPENING, reads);
+      assert.equal(page.reads() - before, reads.endsWith("middle") ? 2 : 1, `${reads}: the read after the save, and the refresh`);
+      const order = page.requests.filter(({ path }) => path.startsWith("dates_configuration")).map(({ path }) => path).slice(before);
+      assert.equal(order.at(-1), "dates_configuration", "the read comes last"); assert.equal(order.slice(0, -1).filter((path) => path === "dates_configuration").length, reads.endsWith("middle") ? 1 : 0);
+      // Everything is stored, so where the page fails to read it again there is nothing the card would have to stay for.
+      assert.equal(page.failed(), reads.startsWith("fail")); if (!page.failed()) page.card().shows("saved");
+    });
+  }
+  // Off, while a refresh that will fail is on its way; and the same request again, after an answer that did not arrive.
+  const off = fakeCore({ ...values, days: 10 }, (_, at) => at === 0 ? "lost" : "answered");
+  await onPage(off, async (page) => {
+    await page.card().setGlobal(false); await page.card().reason("Off"); page.control.failing = true; page.holding.add("dates_configuration"); await page.refresh();
+    await page.card().press(SAVE); assert.deepEqual([page.reads(), stored(off, PLUS_LOCK_GLOBAL)], [2, [false, 1]]);
+    await page.card().press(RETRY); assert.deepEqual([off.sent.length, off.sent[1]], [2, off.sent[0]]); assert.equal(page.requests.filter(({ path }) => path.startsWith("dates_configuration")).at(-2)!.path, "dates_configuration_save", "sent before anything was read");
   });
 });

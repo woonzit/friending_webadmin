@@ -31,11 +31,13 @@ export const say = createTranslator({ locale: "en", messages: EN, namespace: "da
 export type Fate = "answered" | "lost" | "dropped" | "refused";
 /** A Core for the mounted card: the lock's rows with a revision each, a stale refusal, and replays by request key. */
 export function fakeCore(values: Rows, fate: (command: PlusLockCommand, at: number) => Fate | Promise<Fate> = () => "answered") {
-  const rows = copy(lockRows(values)) as Array<Record<string, any>>, receipts = new Map<string, Record<string, unknown>>(), sent: PlusLockCommand[] = [];
+  const rows = copy(lockRows(values)) as Array<Record<string, any>>, gone: typeof rows = [], receipts = new Map<string, Record<string, unknown>>(), sent: PlusLockCommand[] = [];
   const write = (key: string, value: unknown) => { const row = rows.find((item) => item.key === key)!; Object.assign(row, { value, effective_value: value, valid: true, revision: row.revision + 1 }); };
   return { rows, sent, /** Another operator's save. */ write,
-    /** Core is rolled back to a version without the active days: their rows are gone, every other row and revision stays. */
-    rollBack() { for (const key of [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]) rows.splice(rows.findIndex((item) => item.key === key), 1); },
+    /** Core is rolled back to a version without the active days: their rows are gone, every other row and revision stays. With one key: a broken pair. */
+    rollBack(...keys: string[]) { gone.push(...rows.filter((item) => (keys.length > 0 ? keys : [PLUS_LOCK_TRIGGER_DAYS, PLUS_LOCK_TRIGGER_DAYS_OVERRIDES]).includes(item.key))); for (const row of gone) if (rows.includes(row)) rows.splice(rows.indexOf(row), 1); },
+    /** And forward again: what was stored for them is still there. */
+    rollForward() { rows.push(...gone.splice(0)); },
     read: (): PlusLockRead => plusLockSettings(readWith(copy(rows))),
     async command(command: PlusLockCommand): Promise<Response> {
       sent.push(command);

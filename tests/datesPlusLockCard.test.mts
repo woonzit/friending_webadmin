@@ -266,7 +266,7 @@ const ready = (values: Rows): PlusLockRead => ({ status: "ready", authority: aut
 function render(locale: string, props: Partial<Parameters<typeof DatesPlusLockCard>[0]> & { read: PlusLockRead }) {
   const errors: string[] = [];
   const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale, messages: messagesOf(locale), timeZone: "UTC", onError: (error: unknown) => errors.push(String(error)) },
-    createElement(DatesPlusLockCard, { canManage: true, onReload: async () => null, latestRead: () => 0, onWritten: () => undefined, initialVocabulary: VOCABULARY,
+    createElement(DatesPlusLockCard, { canManage: true, onReload: async () => null, readNow: async () => null, latestRead: () => 0, onWritten: () => undefined, initialVocabulary: VOCABULARY,
       ...(props.read.status === "ready" ? { initialState: opened(props.read.authority) } : {}), ...props })));
   assert.deepEqual(errors, [], `${locale}: every message exists`);
   const t = createTranslator({ locale, messages: messagesOf(locale), namespace: "datesAdmin.configuration.plusLock" }) as (key: string, values?: Record<string, string | number>) => string;
@@ -297,7 +297,7 @@ test("the card says what holds from the gate build and what on older builds, and
   }
 });
 
-test("a Core without the active days, or with rows this console cannot read: the switches only, and that the lock closes at once", () => {
+test("a Core without the active days, or with rows this console cannot read: the switches only, and what that means for the lock", () => {
   for (const locale of ["en", "hu"]) {
     // A rolled-back Core (dd556095): the switches and the gate build, no day rows.
     const absent = render(locale, { read: ready({ ...LIVE, days: null }) });
@@ -310,7 +310,8 @@ test("a Core without the active days, or with rows this console cannot read: the
       assert.ok(shown.has("buildHintSwitches"), name); assert.equal(/inputMode="numeric"/.test(shown.html), false);
       // Whatever is said of days here is said in the one notice, which names the consequence.
       const notice = escaped(shown.t(name === "absent" ? "daysAbsent" : "daysUnreadable"));
-      assert.match(notice, locale === "en" ? /switching the lock on locks at once\./ : /a zár a bekapcsolásakor azonnal életbe lép\./);
+      assert.match(notice, name === "absent" ? locale === "en" ? /switching the lock on locks at once\./ : /a zár a bekapcsolásakor azonnal életbe lép\./
+        : locale === "en" ? /nothing that could make the lock stricter can be saved/ : /semmi olyan nem menthető, ami szigoríthatja a zárat/);
       assert.doesNotMatch(shown.html.replace(notice, ""), /active.day|aktív nap/i, name);
     }
     // No gate build in the answer: the summary does not claim to be about every build.
@@ -405,7 +406,7 @@ async function mounted(core: FakeCore, run: (card: Mounted) => Promise<void>, re
   function Page() {
     const [read, setRead] = React.useState(core.read), [failed, setFailed] = React.useState(false);
     page.reload = async () => { page.reads += 1; const next = reads.answer(); setFailed(next === null); if (next !== null) setRead(next); return next; };
-    return createElement(DatesPlusLockCard, { read, canManage: failed ? null : true, onReload: () => page.reload(), latestRead: () => 0, onWritten: () => undefined, onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
+    return createElement(DatesPlusLockCard, { read, canManage: failed ? null : true, onReload: () => page.reload(), readNow: () => page.reload(), latestRead: () => 0, onWritten: () => undefined, onHoldChange: (hold: boolean) => holds.push(hold), initialVocabulary: VOCABULARY });
   }
   await inBrowser(answer, asked, async () => {
     let tree: ReactTestRenderer | undefined;
@@ -529,10 +530,9 @@ test("the planner against every order: a plan it finds is safe, and where it fin
 });
 
 test("typed, saved, reloaded: the commands leave the browser in order, stop at the refused one, and the edits stay", async () => {
-  // Somebody else turned the global switch on and off again after the page was read: only that row has moved on.
-  const core = fakeCore({ overrides: { USA: true } });
+  // Somebody else turns the global switch on and off again while the command for it is on its way (D11): only that row has moved on.
+  const core: FakeCore = fakeCore({ overrides: { USA: true } }, ({ key }) => { if (key === PLUS_LOCK_GLOBAL) for (const value of [true, false]) core.write(key, value); return "answered"; });
   await mounted(core, async (card) => {
-    core.write(PLUS_LOCK_GLOBAL, true); core.write(PLUS_LOCK_GLOBAL, false);
     await card.reason("Three free days in the US");
     await card.setDays(DEFAULT, "1e2");
     assert.equal(card.button(SAVE).props.disabled, true); assert.equal(card.days(DEFAULT).props.value, "1e2", "the text stays as it was typed");
@@ -542,7 +542,7 @@ test("typed, saved, reloaded: the commands leave the browser in order, stop at t
     await card.setGlobal(true);
     await card.press(SAVE);
     assert.deepEqual(written(core.sent), [[PLUS_LOCK_TRIGGER_DAYS, 5, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":3}', 0], [PLUS_LOCK_GLOBAL, true, 0]]);
-    assert.equal(card.page.reads, 1, "the page reads its configuration again");
+    assert.equal(card.page.reads, 4, "before each of the three commands, and after the refusal");
     // The read that follows shows the global switch as somebody else left it; the unsaved edit is still there.
     assert.equal(card.global().props.checked, true);
     assert.match(card.text(), /Not saved: someone else changed the global switch in the meantime/);
@@ -560,11 +560,11 @@ test("the first of several commands is refused, or its answer is lost: nothing f
       assert.equal(core.rows.find((item) => item.key === PLUS_LOCK_GLOBAL)!.value, false);
       if (fate === "refused") {
         // Nothing of it was written: the page is read again, the edits stay, and Save starts a new save.
-        assert.equal(card.page.reads, 1); card.shows("refused", { setting: say(`settings.${PLUS_LOCK_TRIGGER_DAYS}`), error: "dates-configuration-value-invalid" });
+        assert.equal(card.page.reads, 2); card.shows("refused", { setting: say(`settings.${PLUS_LOCK_TRIGGER_DAYS}`), error: "dates-configuration-value-invalid" });
         await card.press(SAVE);
         assert.notEqual(core.sent[1].idempotency_key, core.sent[0].idempotency_key);
       } else {
-        assert.equal(card.page.reads, 0, "an outcome in doubt is settled by its own command, not by a read");
+        assert.equal(card.page.reads, 1, "an outcome in doubt is settled by its own command, not by a read after it");
         card.shows("unknown", { setting: say(`settings.${PLUS_LOCK_TRIGGER_DAYS}`) }); card.shows("lastConfirmed");
         await card.press(RETRY);
         assert.deepEqual(core.sent[1], core.sent[0], "the same request, the same key");
@@ -573,7 +573,8 @@ test("the first of several commands is refused, or its answer is lost: nothing f
       assert.deepEqual(written(core.sent.slice(1)), [[PLUS_LOCK_TRIGGER_DAYS, 5, 0], [PLUS_LOCK_TRIGGER_DAYS_OVERRIDES, '{"USA":3}', 0], [PLUS_LOCK_GLOBAL, true, 0]]);
       assert.deepEqual(core.rows.map((item) => item.revision), [1, 0, 0, 0, 1, 1]);
       card.shows("saved"); card.hides("lastConfirmed");
-      assert.equal(card.page.reads, 2, "after the refusal or the repeated command, and at the end");
+      // A read before each command and one at the end; the one after the repeated command is also the next command's.
+      assert.equal(card.page.reads, fate === "refused" ? 2 + 3 + 1 : 1 + 1 + 2 + 1);
     });
   }
 });
@@ -648,7 +649,7 @@ test("a review says itself what became of the edits: never that they were kept, 
   };
   const beforeRepeat = (read: PlusLockRead | null) => {
     const state = reduce(edit(opened(authorityOf()), { global: true, rows: [row("CAN", "needed"), row("GBR", "needed"), row("USA", "needed")] }), { type: "reason", value: "Launch" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
-    return reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null }, { type: "checkStarted" }, { type: "checked", read });
+    return reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null }, { type: "saveStarted", queue: [queue[0]] }, { type: "checked", read });
   };
   for (const locale of ["en", "hu"]) {
     const show = (state: PlusLockEditorState) => render(locale, { read: { status: "ready", authority: state.authority! }, initialState: state });
@@ -702,42 +703,54 @@ test("the rest of a save has no safe order after a retry: what is stored already
   });
 });
 
-test("which command in doubt can make the lock stricter: only that one waits for a read before it is sent again", () => {
-  const first = (values: Rows, patch: Partial<PlusLockDraft>, gateBuild = authorityOf(values).gateBuild) => {
-    const state = reduce(edit(opened({ ...authorityOf(values), gateBuild }), patch), { type: "reason", value: "A reason" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
-    assert.equal(queue.length, 1);
-    return plusLockReadFirst(reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null }));
-  };
-  const free: Rows = { global: true, build: 0, overrides: { HUN: false } }, days: Rows = { ...LIVE, overrides: { USA: true } };
-  assert.equal(first({ build: 252 }, { global: true }), true, "On"); assert.equal(first(LIVE, { global: false }), false, "Off");
-  assert.equal(first(days, { days: "5" }), true, "fewer days"); assert.equal(first(days, { days: "15" }), false, "more days");
-  assert.equal(first({ ...days, global: false }, { days: "5" }), false, "fewer days while the lock is off");
-  assert.equal(first(free, { rows: [row("HUN", "needed")] }), true, "a free country"); assert.equal(first({ ...free, overrides: { HUN: true } }, { rows: [row("HUN", "free")] }), false, "a country that becomes free");
-  // One country's number only: Hungary is free on older builds, so it depends on the build rule - and on whether it is known.
-  for (const [gateBuild, stricter] of [[0, false], [252, true], [null, true]] as const) assert.equal(first(free, { rows: [row("HUN", "free", "2")] }, gateBuild), stricter, `build rule ${gateBuild}`);
-  assert.equal(first(free, { rows: [row("HUN", "free", "20")] }, 252), false, "more days for one country");
+/** Whether the only command of this change waits for a read of its own; the same for its first sending and for its repeat. */
+function waits(values: Rows, patch: Partial<PlusLockDraft>, gateBuild = authorityOf(values).gateBuild): boolean {
+  const state = reduce(edit(opened({ ...authorityOf(values), gateBuild }), patch), { type: "reason", value: "A reason" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
+  assert.equal(queue.length, 1);
+  const sending = reduce(state, { type: "saveStarted", queue }), repeating = reduce(sending, { type: "commandAnswered", response: null }, { type: "saveStarted", queue });
+  assert.deepEqual([plusLockReadFirst(state), sending.busy, repeating.busy, repeating.attempts], [false, true, true, 2]);
+  assert.equal(plusLockReadFirst(sending), plusLockReadFirst(repeating));
+  return plusLockReadFirst(sending);
+}
+
+test("which command can make the lock stricter is judged by the command alone, whatever the card last read of the other rows", () => {
+  // With the lock on, and with it off, where none of this is stricter for anybody: it may be on by now.
+  for (const global of [true, false]) for (const gateBuild of [0, 252, null]) {
+    const values: Rows = { global, overrides: { HUN: false, USA: true }, countryDays: { DEU: 0, USA: 5 } }, base = plusLockDraft(authorityOf(values)).rows;
+    const change = (country: string, patch: Partial<PlusLockRow>) => ({ rows: base.map((item) => item.country === country ? { ...item, ...patch } : item) });
+    for (const [name, patch, stricter] of [
+      [global ? "Off" : "On", { global: !global }, !global], ["PLUS needed by default", { fallback: true }, true], ["fewer days", { days: "9" }, true], ["more days", { days: "11" }, false],
+      ["a free country is locked", change("HUN", { lock: "needed" }), true], ["a country without a number gets one", change("HUN", { days: "30" }), true], ["a locked country is free", change("USA", { lock: "free" }), false],
+      ["fewer days for a country", change("USA", { days: "4" }), true], ["more days for a country", change("USA", { days: "6" }), false],
+      // The default may be anything by now, although its 10 days were more than the country's 5: only what was the strictest answer already cannot become stricter with it.
+      ["a country's own number goes", change("USA", { days: "" }), true], ["a locked country follows the default", change("USA", { lock: "default" }), false],
+      ["a new free country", { rows: [...base, row("CAN", "free")] }, false], ["a new locked country", { rows: [...base, row("CAN", "needed")] }, true], ["a country without a day goes", { rows: base.filter((item) => item.country !== "DEU") }, false],
+    ] as Array<[string, Partial<PlusLockDraft>, boolean]>) assert.equal(waits(values, patch, gateBuild), stricter, `${name}, ${global ? "on" : "off"}, build rule ${gateBuild}`);
+    assert.equal(waits({ ...values, countryDays: [] }, { rows: base.filter((item) => item.country === "USA").map((item) => ({ ...item, days: "" })) }, gateBuild), true, "a free country follows the default");
+    assert.equal(waits({ ...values, fallback: true }, { fallback: false }, gateBuild), false, "free by default");
+  }
 });
 
-test("which command could make the lock stricter whatever the other rows hold: only that one waits when the page has read since the plan", () => {
-  const waits = (values: Rows, patch: Partial<PlusLockDraft>, overtaken = true) => {
-    const state = reduce(edit(opened(authorityOf(values)), patch), { type: "reason", value: "A reason" }), queue = plusLockSaveQueue(state, true, KNOWN, minter());
-    assert.equal(queue.length, 1);
-    return plusLockReadFirst(state, queue, overtaken);
-  };
-  assert.equal(waits({ build: 252 }, { global: true }, false), false, "nothing was read since");
-  // All of it with the lock off, where no change of the other rows is stricter for anybody: it may be on by now.
-  const off: Rows = { build: 252, overrides: { HUN: false, USA: true }, countryDays: { DEU: 0, USA: 5 } }, base = plusLockDraft(authorityOf(off)).rows;
-  const change = (country: string, patch: Partial<PlusLockRow>) => ({ rows: base.map((item) => item.country === country ? { ...item, ...patch } : item) });
-  for (const [name, patch, stricter] of [
-    ["On", { global: true }, true], ["PLUS needed by default", { fallback: true }, true], ["fewer days", { days: "9" }, true], ["more days", { days: "11" }, false],
-    ["a free country is locked", change("HUN", { lock: "needed" }), true], ["a free country gets a number", change("HUN", { days: "30" }), true], ["a locked country is free", change("USA", { lock: "free" }), false],
-    ["fewer days for a country", change("USA", { days: "4" }), true], ["more days for a country", change("USA", { days: "6" }), false],
-    // The default may be anything by now: only what was the strictest answer already cannot become stricter with it.
-    ["a locked country follows the default", change("USA", { lock: "default" }), false], ["a country's own number goes", change("USA", { days: "" }), true],
-    ["a new free country", { rows: [...base, row("CAN", "free")] }, false], ["a new locked country", { rows: [...base, row("CAN", "needed")] }, true], ["a country without a day goes", { rows: base.filter((item) => item.country !== "DEU") }, false],
-  ] as Array<[string, Partial<PlusLockDraft>, boolean]>) assert.equal(waits(off, patch), stricter, name);
-  assert.equal(waits({ ...off, countryDays: [] }, { rows: base.filter((item) => item.country === "USA").map((item) => ({ ...item, days: "" })) }), true, "a free country follows the default");
-  assert.equal(waits(LIVE, { global: false }), false, "Off"); assert.equal(waits({ fallback: true }, { fallback: false }), false, "free by default");
+test("the judgment against its definition: true exactly where some state of the other rows makes the command stricter for somebody", () => {
+  type Policy = { global: boolean; fallback: boolean; lock: boolean | undefined; days: number; own: number | undefined };
+  // One country beside the countries without an answer of their own. The general number can always be higher than a country's own.
+  const all = { global: [false, true], fallback: [false, true], lock: [undefined, false, true], days: [0, 5, 10, 99], own: [undefined, 0, 5, 10, 99] }, WIDER = { ...all, days: [...all.days, 100] };
+  const base = authorityOf({ build: 252 }), days = base.days as Extract<PlusLockAuthority["days"], { status: "ready" }>;
+  const authority = ({ global, fallback, lock, days: general, own }: Policy): PlusLockAuthority => ({ ...base, switches: { global, fallback, overrides: lock === undefined ? {} : { HUN: lock } }, days: { ...days, fallback: general, overrides: own === undefined ? {} : { HUN: own } } });
+  const others = (key: keyof Policy, values: typeof all) => (Object.keys(values) as Array<keyof Policy>).filter((name) => name !== key)
+    .reduce<Array<Partial<Policy>>>((states, name) => states.flatMap((state) => (values[name] as unknown[]).map((value) => ({ ...state, [name]: value }))), [{}]);
+  const stricter = (from: PlusLockAuthority, to: PlusLockAuthority) => ["", "HUN"].some((country) => [false, true].some((gated) => openFor(to, country, gated) < openFor(from, country, gated)));
+  const judged = { true: 0, false: 0 };
+  for (const key of Object.keys(all) as Array<keyof Policy>) for (const from of all[key]) for (const to of all[key]) {
+    if (from === to) continue;
+    const can = others(key, WIDER).some((state) => stricter(authority({ ...state, [key]: from } as Policy), authority({ ...state, [key]: to } as Policy)));
+    for (const state of others(key, all)) {
+      const start = opened(authority({ ...state, [key]: from } as Policy)), queue = plusLockPlan(start.authority!, plusLockDraft(authority({ ...state, [key]: to } as Policy)), "A reason", minter());
+      assert.equal(queue.length, 1); assert.equal(plusLockReadFirst(reduce(start, { type: "saveStarted", queue })), can, JSON.stringify({ key, from, to, state }));
+    }
+    judged[`${can}`]++;
+  }
+  assert.ok(judged.true > 10 && judged.false > 10, JSON.stringify(judged));
 });
 
 test("a command in doubt is not delivered blind: the lock is not turned on where the settings are no longer what it was planned on", async () => {
@@ -751,7 +764,7 @@ test("a command in doubt is not delivered blind: the lock is not turned on where
     await card.refresh();
     assert.equal(card.days(DEFAULT).props.value, "10", "a page read does not touch a command in doubt");
     await card.press(RETRY);
-    assert.deepEqual([core.sent.length, card.page.reads, global(core)], [1, 2, [false, 0]], "the switches were read, and nothing was sent");
+    assert.deepEqual([core.sent.length, card.page.reads, global(core)], [1, 3, [false, 0]], "the switches were read, and nothing was sent");
     card.shows("reviewRetryChanged"); card.shows("daysAbsent"); card.shows("summaryOff"); card.hides("rebased"); card.hides("unknown", { setting: say(`settings.${PLUS_LOCK_GLOBAL}`) });
     // The change is still there to be decided, and only an explicit Save sends it: a new request.
     assert.deepEqual([card.global().props.checked, card.days(DEFAULT), card.button(SAVE).props.disabled], [true, undefined, false]);
@@ -775,17 +788,17 @@ test("a command in doubt is not delivered blind: the lock is not turned on where
       page = card.page;
       await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE); await card.press(RETRY);
       assert.equal(same.sent.length, 2, fate); assert.deepEqual(same.sent[1], same.sent[0], "the same request, the same key");
-      assert.deepEqual([readsAtSend, card.page.reads, global(same)], [[0, 1], 2, [true, 1]], "read before the repeat, and after it"); card.shows("saved");
+      assert.deepEqual([readsAtSend, card.page.reads, global(same)], [[1, 2], 3, [true, 1]], "read before each sending, and after the repeat"); card.shows("saved");
     });
   }
   // Nothing can be read: nothing is sent, the command stays in doubt, and the next good read makes the retry possible again.
-  const blind = fakeCore({ build: 252 }, (_, at) => at === 0 ? "dropped" : "answered"), reads: { answer: () => PlusLockRead | null } = { answer: () => null };
+  const blind = fakeCore({ build: 252 }, (_, at) => at === 0 ? "dropped" : "answered"), reads: { answer: () => PlusLockRead | null } = { answer: () => blind.read() };
   await mounted(blind, async (card) => {
-    await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE); await card.press(RETRY);
+    await card.setGlobal(true); await card.reason("On, after ten days"); await card.press(SAVE); reads.answer = () => null; await card.press(RETRY);
     card.shows("reviewRetryUnread"); card.shows("block.unread"); card.hides("block.readOnly"); assert.equal(card.button(RETRY).props.disabled, true);
     reads.answer = () => ({ status: "unreadable" });
     await card.refresh(); await card.press(RETRY);
-    card.shows("block.unreadable"); assert.deepEqual([blind.sent.length, card.page.reads, card.global().props.checked], [1, 2, true]);
+    card.shows("block.unreadable"); assert.deepEqual([blind.sent.length, card.page.reads, card.global().props.checked], [1, 3, true]);
     reads.answer = blind.read;
     await card.refresh();
     card.shows("unknown", { setting: say(`settings.${PLUS_LOCK_GLOBAL}`) }); card.hides("reviewRetryUnread");
@@ -818,11 +831,14 @@ test("the switches come back unreadable under a draft: the draft stays, the valu
       const queue = plusLockSaveQueue(state, true, KNOWN, minter()), doubt = reduce(state, { type: "saveStarted", queue }, { type: "commandAnswered", response: null });
       assert.equal(disabled(render(locale, { read: ready(values), initialState: doubt }).html), false); assert.equal(disabled(render(locale, { read: unreadable, initialState: doubt }).html), true);
     }
-    // Only the day rows are missing or unreadable: the switches can still be saved.
-    for (const rows of [lockRows({ days: null }), [...lockRows({ days: null }), dayRows()[0]]]) {
-      const read = plusLockSettings(readWith(rows)); assert.ok(read.status === "ready");
-      const shown = render(locale, { read, initialState: reduce(edit(opened(read.authority), { global: true }), { type: "reason", value: "Switch it" }) });
-      assert.equal(disabled(shown.html) || shown.has("lastConfirmed") || shown.has("unreadable"), false);
+    // Only the day rows are missing: the switches can still be saved. Only one of the two, or one that cannot be read: what turns the
+    // lock on cannot, and the card says so beside the button; what turns it off can.
+    const [number, countries] = dayRows();
+    for (const [rows, broken] of [[[], false], [[number], true], [[countries], true], [[number, { ...countries, type: "text" }], true]] as const) for (const global of [true, false]) {
+      const read = plusLockSettings(readWith([...lockRows({ global: !global, days: null }), ...rows])); assert.ok(read.status === "ready");
+      const shown = render(locale, { read, initialState: reduce(edit(opened(read.authority), { global }), { type: "reason", value: "Switch it" }) });
+      assert.deepEqual([disabled(shown.html), shown.has("block.daysUnreadable"), shown.has("daysUnreadable")], [broken && global, broken && global, broken]);
+      assert.equal(shown.has("lastConfirmed") || shown.has("unreadable"), false);
     }
   }
   // On the page: no save, until a readable set is back.
@@ -836,10 +852,10 @@ test("the switches come back unreadable under a draft: the draft stays, the valu
   }, reads);
   // Between two commands of a save: the one that is on its way is answered, the next one does not leave.
   let release = () => {};
-  const running = fakeCore({ build: 252 }, async (_, at) => { if (at === 0) await new Promise<void>((resolve) => { release = resolve; }); return "answered"; }), during: typeof reads = { answer: () => unreadable };
+  const running = fakeCore({ build: 252 }, async (_, at) => { if (at === 0) await new Promise<void>((resolve) => { release = resolve; }); return "answered"; }), during: typeof reads = { answer: () => running.read() };
   await mounted(running, async (card) => {
     await card.setDays(DEFAULT, "5"); await card.setGlobal(true); await card.reason("Five days, then on"); await card.press(SAVE);
-    await card.refresh();
+    during.answer = () => unreadable; await card.refresh();
     await act(async () => { release(); });
     assert.deepEqual(written(running.sent), [[PLUS_LOCK_TRIGGER_DAYS, 5, 0]]);
     card.shows("reviewUnread"); card.shows("savedSoFar", { settings: say(`settings.${PLUS_LOCK_TRIGGER_DAYS}`) }); assert.equal(card.global().props.checked, true);
