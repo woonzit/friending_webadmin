@@ -3,7 +3,7 @@
     "contract": "dates-active-days-v1",
     "source_commit": "60f6b2cd5b40ad2d5aeb123ab78e20b7f5389075",
     "generator": "tests/dates_active_days_storage_test.php",
-    "generator_sha256": "57cdfb2d52a686bf18841e1bf4e0056f28b02f248c6981a1bf44c93727faf67e",
+    "generator_sha256": "8708ac0ee8db26ac7bb9e383dc62194792229f4e893df375091f7e94e53868b0",
     "provenance": {
         "source_paths": [
             "config/routes.php",
